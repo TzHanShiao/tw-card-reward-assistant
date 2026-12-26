@@ -1,0 +1,384 @@
+[
+  {
+    "id": "7-eleven",
+    "name": "7-ELEVEN",
+    "aliases": ["7-11", "711", "小七", "統一超商", "7-eleven"],
+    "category": "convenience_store",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["cvs", "7-11", "cube_2026_select", "cube_2027_formosa", "taishin_pay_cvs"]
+  },
+  {
+    "id": "familymart",
+    "name": "全家便利商店",
+    "aliases": ["全家", "familymart", "fami"],
+    "category": "convenience_store",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["cvs", "familymart", "cube_select", "taishin_pay_cvs"]
+  },
+  {
+    "id": "pxmart",
+    "name": "全聯福利中心",
+    "aliases": ["全聯", "pxmart", "px pay", "pxpay"],
+    "category": "supermarket",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["pxmart", "cube_2026_select", "cube_2027_pxpay_plus"]
+  },
+  {
+    "id": "carrefour",
+    "name": "家樂福",
+    "aliases": ["家樂福", "carrefour"],
+    "category": "hypermarket",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["cube_select", "taishin_everyday"]
+  },
+  {
+    "id": "sushiro",
+    "name": "壽司郎",
+    "aliases": ["壽司郎", "sushiro"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "kurasushi",
+    "name": "藏壽司",
+    "aliases": ["藏壽司", "kura", "kurasushi"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "kebuke",
+    "name": "可不可熟成紅茶",
+    "aliases": ["可不可", "kebuke"],
+    "category": "dining_small",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "small_payment_dining", "cube_dining", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "louisa",
+    "name": "路易莎咖啡",
+    "aliases": ["路易莎", "louisa"],
+    "category": "dining_small",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "small_payment_dining", "cube_dining", "taishin_chill_2027_5"]
+  },
+  {
+    "id": "starbucks",
+    "name": "星巴克",
+    "aliases": ["星巴克", "starbucks"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining"]
+  },
+  {
+    "id": "mcdonalds",
+    "name": "麥當勞",
+    "aliases": ["麥當勞", "mcdonald", "mcdonalds", "老麥"],
+    "category": "dining_small",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "small_payment_dining", "cube_dining"]
+  },
+  {
+    "id": "momo",
+    "name": "momo 購物網",
+    "aliases": ["momo", "富邦momo", "momo購物"],
+    "category": "ecommerce_tw",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "cube_digital", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "pchome",
+    "name": "PChome 24h 購物",
+    "aliases": ["pchome", "pc home", "pchome24h"],
+    "category": "ecommerce_tw",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "cube_digital", "taishin_digital", "ubear_online", "mixed_cart_warning"]
+  },
+  {
+    "id": "shopee",
+    "name": "蝦皮購物",
+    "aliases": ["蝦皮", "shopee"],
+    "category": "ecommerce_tw",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "cube_digital", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "taobao",
+    "name": "淘寶 / 天貓",
+    "aliases": ["淘寶", "天貓", "taobao", "tmall"],
+    "category": "ecommerce_foreign",
+    "defaultChannel": "online",
+    "defaultRegion": "OTHER_FOREIGN",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "foreign_ecommerce", "cube_2026_digital", "sinopac_dual_selected", "taishin_chill_2026", "ubear_online"]
+  },
+  {
+    "id": "amazon",
+    "name": "Amazon 海外網購",
+    "aliases": ["amazon", "亞馬遜", "日亞", "美亞"],
+    "category": "ecommerce_foreign",
+    "defaultChannel": "online",
+    "defaultRegion": "US",
+    "defaultCurrency": "USD",
+    "tags": ["online", "foreign_ecommerce", "cube_digital", "sinopac_dual_selected", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "netflix",
+    "name": "Netflix",
+    "aliases": ["netflix", "網飛"],
+    "category": "digital_subscription",
+    "defaultChannel": "online",
+    "defaultRegion": "OTHER_FOREIGN",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "ubear_10pct_sub", "cube_digital", "taishin_digital"]
+  },
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT / OpenAI",
+    "aliases": ["chatgpt", "openai", "gpt"],
+    "category": "digital_subscription",
+    "defaultChannel": "online",
+    "defaultRegion": "US",
+    "defaultCurrency": "USD",
+    "tags": ["online", "ubear_10pct_sub", "cube_digital", "taishin_digital"]
+  },
+  {
+    "id": "gemini",
+    "name": "Google One / Gemini",
+    "aliases": ["gemini", "google one", "google services", "google ai"],
+    "category": "digital_subscription",
+    "defaultChannel": "online",
+    "defaultRegion": "US",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "ubear_10pct_sub", "cube_digital", "taishin_digital"]
+  },
+  {
+    "id": "steam",
+    "name": "Steam",
+    "aliases": ["steam"],
+    "category": "digital_subscription",
+    "defaultChannel": "online",
+    "defaultRegion": "US",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "ubear_10pct_sub", "cube_digital", "taishin_digital"]
+  },
+  {
+    "id": "disney_plus",
+    "name": "Disney+",
+    "aliases": ["disney+", "disney", "迪士尼"],
+    "category": "streaming_other",
+    "defaultChannel": "online",
+    "defaultRegion": "OTHER_FOREIGN",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "ubear_removed_10pct", "cube_digital", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "spotify",
+    "name": "Spotify",
+    "aliases": ["spotify"],
+    "category": "streaming_other",
+    "defaultChannel": "online",
+    "defaultRegion": "OTHER_FOREIGN",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "ubear_removed_10pct", "cube_digital", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "thsr",
+    "name": "台灣高鐵",
+    "aliases": ["高鐵", "thsr", "台灣高鐵"],
+    "category": "transit",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["cube_travel", "taishin_everyday", "ubear_online"]
+  },
+  {
+    "id": "department_store",
+    "name": "百貨公司（新光三越/SOGO/遠百）",
+    "aliases": ["百貨", "百貨公司", "百貨專櫃", "購物中心", "新光三越", "sogo", "遠百", "遠東百貨", "101", "微風", "漢神", "夢時代", "巨城", "lalaport"],
+    "category": "department_store",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["cube_dining", "taishin_big_spend"]
+  },
+  {
+    "id": "airline",
+    "name": "航空公司（華航/長榮/星宇/日航）",
+    "aliases": ["機票", "航空", "華航", "長榮", "星宇", "日航", "ana", "jal", "eva", "airline"],
+    "category": "travel_airline",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["travel", "cube_travel", "sinopac_dual_selected", "taishin_travel", "ubear_online"]
+  },
+  {
+    "id": "booking",
+    "name": "Booking.com",
+    "aliases": ["booking", "booking.com"],
+    "category": "travel_ota",
+    "defaultChannel": "online",
+    "defaultRegion": "OTHER_FOREIGN",
+    "defaultCurrency": "TWD",
+    "tags": ["travel", "cube_2026_travel", "sinopac_dual_selected", "taishin_travel", "ubear_online"]
+  },
+  {
+    "id": "agoda",
+    "name": "Agoda",
+    "aliases": ["agoda"],
+    "category": "travel_ota",
+    "defaultChannel": "online",
+    "defaultRegion": "OTHER_FOREIGN",
+    "defaultCurrency": "TWD",
+    "tags": ["travel", "cube_travel", "sinopac_dual_selected", "taishin_travel", "ubear_online"]
+  },
+  {
+    "id": "jp_retail",
+    "name": "日本實體消費（藥妝/百貨/餐廳）",
+    "aliases": ["日本", "藥妝", "唐吉訶德", "松本清", "bic camera", "東京", "大阪", "京都", "jp"],
+    "category": "overseas_physical",
+    "defaultChannel": "physical",
+    "defaultRegion": "JP",
+    "defaultCurrency": "JPY",
+    "tags": ["overseas_physical", "cube_travel", "sinopac_dual_selected", "taishin_travel"]
+  },
+  {
+    "id": "suica",
+    "name": "Suica / PASMO / ICOCA 儲值",
+    "aliases": ["suica", "西瓜卡", "pasmo", "icoca"],
+    "category": "overseas_transit_online",
+    "defaultChannel": "online",
+    "defaultRegion": "JP",
+    "defaultCurrency": "JPY",
+    "defaultPaymentMethod": "apple_pay",
+    "tags": ["overseas_online", "sinopac_dual_selected", "cube_travel", "taishin_travel"]
+  },
+  {
+    "id": "eu_retail",
+    "name": "歐洲 / 英國實體消費",
+    "aliases": ["歐洲", "法國", "德國", "義大利", "英國", "倫敦", "巴黎", "歐元"],
+    "category": "overseas_physical",
+    "defaultChannel": "physical",
+    "defaultRegion": "EU_UK",
+    "defaultCurrency": "EUR",
+    "tags": ["overseas_physical", "cube_travel", "sinopac_dual_selected", "taishin_travel"]
+  },
+  {
+    "id": "us_retail",
+    "name": "美國實體消費",
+    "aliases": ["美國", "紐約", "洛杉磯", "美金", "美元"],
+    "category": "overseas_physical",
+    "defaultChannel": "physical",
+    "defaultRegion": "US",
+    "defaultCurrency": "USD",
+    "tags": ["overseas_physical", "cube_travel", "sinopac_dual_selected", "taishin_travel"]
+  },
+  {
+    "id": "insurance",
+    "name": "保費（壽險/產險）",
+    "aliases": ["保費", "保險", "壽險", "產險", "insurance"],
+    "category": "insurance",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["insurance"]
+  },
+  {
+    "id": "easycard_autoload",
+    "name": "悠遊卡自動加值",
+    "aliases": ["悠遊卡", "自動加值", "easycard", "捷運"],
+    "category": "easycard_autoload",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "defaultPaymentMethod": "easycard_autoload",
+    "tags": ["easycard_autoload"]
+  },
+  {
+    "id": "generic_dining",
+    "name": "一般餐廳／餐飲",
+    "aliases": ["餐廳", "餐飲", "吃飯", "聚餐", "美食", "火鍋", "燒肉", "拉麵", "餐館", "早午餐", "咖啡廳", "dining", "restaurant"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining"]
+  },
+  {
+    "id": "generic_dining_small",
+    "name": "小額餐飲／速食／手搖飲",
+    "aliases": ["手搖", "手搖飲", "飲料", "速食", "小額餐飲", "小吃", "早餐", "咖啡"],
+    "category": "dining_small",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "small_payment_dining", "cube_dining"]
+  },
+  {
+    "id": "generic_ecommerce_tw",
+    "name": "國內一般網購",
+    "aliases": ["國內網購", "台灣網購", "網購", "電商", "購物網"],
+    "category": "ecommerce_tw",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "cube_digital", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "generic_ecommerce_foreign",
+    "name": "海外一般網購",
+    "aliases": ["海外網購", "國外網購", "跨境網購"],
+    "category": "ecommerce_foreign",
+    "defaultChannel": "online",
+    "defaultRegion": "OTHER_FOREIGN",
+    "defaultCurrency": "USD",
+    "tags": ["online", "foreign_ecommerce", "cube_digital", "sinopac_dual_selected", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "generic_hotel",
+    "name": "飯店／住宿（國內）",
+    "aliases": ["飯店", "住宿", "旅館", "民宿", "hotel"],
+    "category": "travel_airline",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["travel", "cube_travel", "sinopac_dual_selected", "taishin_travel"]
+  },
+  {
+    "id": "general_tw",
+    "name": "一般通路消費",
+    "aliases": ["一般通路消費", "一般通路", "一般消費", "其他", "一般", "門市", "零售"],
+    "category": "general",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["general"]
+  }
+]

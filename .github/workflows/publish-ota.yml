@@ -1,0 +1,57 @@
+name: Publish Static OTA & Web Preview to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/data/cards.json'
+      - 'public/ota/**'
+      - 'src/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build_and_publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm run typecheck && npm test
+
+      - name: Refresh OTA Snapshot & SHA-256 Manifest
+        run: npx tsx scripts/monthly-rule-audit/runAudit.ts --sync-ota-only
+
+      - name: Build Production Web Preview + Static OTA
+        run: npm run build
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Create Rollback Tag on Rules Update
+        run: |
+          TAG="rules-v$(TZ=Asia/Taipei date +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
+          git tag -a "$TAG" -m "Verified ruleset OTA release ${TAG}" || true
+          git push origin "$TAG" || true

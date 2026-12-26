@@ -1,0 +1,144 @@
+import { describe, it, expect } from 'vitest';
+import { parseQuickQuery } from '../engine/queryParser';
+import { recommendCards } from '../engine/recommender';
+import { isLastDayOfMonth, buildOfficial2026To2027Diffs } from '../engine/ruleDiffer';
+import { createDefaultProfile, getBundledRuleset } from '../state/walletStore';
+
+const ruleset = getBundledRuleset();
+
+describe('M2 Deterministic 8-Card Reward Engine & Parser', () => {
+  it('parses zh-TW natural language with merchant, currency, payment method, and amount', () => {
+    const parsed = parseQuickQuery('日本藥妝 50000 日幣 Apple Pay', { txDate: '2026-12-24' });
+    expect(parsed.query.txCurrency).toBe('JPY');
+    expect(parsed.query.region).toBe('JP');
+    expect(parsed.query.paymentMethod).toBe('apple_pay');
+    expect(parsed.query.originalAmount).toBe(50000);
+    expect(parsed.query.amountTWD).toBe(Math.round(50000 * ruleset.fxReferenceRates.JPY));
+  });
+
+  it('switches CUBE 7-11 plan from 集精選 (2026 H2) to 台塑家 (2027 H1)', () => {
+    const profile = createDefaultProfile();
+    const q2026 = parseQuickQuery('7-11 500', { txDate: '2026-12-24' }).query;
+    const out2026 = recommendCards(q2026, profile, ruleset);
+    const cube2026 = out2026.results.find((r) => r.cardId === 'cathay-cube')!;
+    expect(cube2026.appliedPlanName).toBe('集精選');
+    expect(cube2026.grossRewardTWD).toBe(10);
+
+    const q2027 = parseQuickQuery('7-11 500', { txDate: '2027-01-05' }).query;
+    const out2027 = recommendCards(q2027, profile, ruleset);
+    const cube2027 = out2027.results.find((r) => r.cardId === 'cathay-cube')!;
+    expect(cube2027.appliedPlanName).toBe('台塑家');
+    expect(cube2027.grossRewardTWD).toBe(10);
+  });
+
+  it('recommends 台新 Richart Chill刷 2.0 (10%) for 壽司郎 in 2027 Q1', () => {
+    const profile = createDefaultProfile();
+    const q = parseQuickQuery('壽司郎 1200', { txDate: '2027-01-15' }).query;
+    const out = recommendCards(q, profile, ruleset);
+    expect(out.topPick?.cardId).toBe('taishin-richart');
+    expect(out.topPick?.appliedPlanName).toBe('Chill刷 2.0');
+    expect(out.topPick?.grossRewardTWD).toBe(120);
+  });
+
+  it('matches currency-specific 永豐幣倍卡 (EUR -> 歐元, JPY -> 日圓) and enforces shared +4% cap', () => {
+    const profile = createDefaultProfile();
+    const qEur = parseQuickQuery('歐洲 1000 歐元', { txDate: '2026-12-24' }).query;
+    const outEur = recommendCards(qEur, profile, ruleset);
+    // EUR 1000 * 34.8 = NT$34,800 -> +4% capped at NT$800; EUR card wins tie-breaker over JPY/USD
+    const eurCard = outEur.results.find((r) => r.cardId === 'sinopac-dual-eur')!;
+    expect(eurCard.currencyMatchBonus).toBe(true);
+    expect(eurCard.capImpacts[0].earnedRewardTWD).toBe(800);
+    expect(eurCard.capImpacts[0].clippedRewardTWD).toBeGreaterThan(0);
+
+    // Exhaust shared +4% cap completely across all 3 dual-currency cards
+    profile.capUsage['sinopac-dual-selected-4pct'] = {
+      usedRewardTWD: 800,
+      usedSpendTWD: 20000,
+      periodKey: '2026-12',
+    };
+    const outExhausted = recommendCards(qEur, profile, ruleset);
+    const eurExhausted = outExhausted.results.find((r) => r.cardId === 'sinopac-dual-eur')!;
+    expect(eurExhausted.capImpacts[0].earnedRewardTWD).toBe(0);
+    // HSBC unlimited NT$10/mile (5% gross - 1.5% FX = 3.5% net) should outrank exhausted dual-currency (0.5% net)
+    expect(outExhausted.topPick?.cardId).toBe('hsbc-travel-infinite');
+  });
+
+  it('enforces 玉山 U Bear 10% subscription HARD CLIFF -> 0% above NT$1,000 and warns on Disney+', () => {
+    const profile = createDefaultProfile();
+    const qSub = parseQuickQuery('ChatGPT 2000 台幣', { txDate: '2026-12-24' }).query;
+    const outSub = recommendCards(qSub, profile, ruleset);
+    const ubear = outSub.results.find((r) => r.cardId === 'esun-ubear')!;
+    expect(ubear.grossRewardTWD).toBe(100); // Hard cliff at NT$100, NOT 100 + 10 (1% base)
+    expect(ubear.capImpacts[0].hardCliffApplied).toBe(true);
+
+    const qDisney = parseQuickQuery('Disney+ 300 台幣', { txDate: '2026-12-24' }).query;
+    const outDisney = recommendCards(qDisney, profile, ruleset);
+    const ubearDisney = outDisney.results.find((r) => r.cardId === 'esun-ubear')!;
+    expect(ubearDisney.grossRewardTWD).toBe(9); // 1% (3) + 2% (6), no longer 10%
+    expect(ubearDisney.warnings.some((w) => w.includes('Disney+'))).toBe(true);
+  });
+
+  it('calculates 台新Pay+ Japan 0% FX fee waiver cleanly', () => {
+    const profile = createDefaultProfile();
+    const q = parseQuickQuery('日本 10000 日幣 台新Pay+', { txDate: '2026-12-24' }).query;
+    const out = recommendCards(q, profile, ruleset);
+    const taishin = out.results.find((r) => r.cardId === 'taishin-richart')!;
+    expect(taishin.fxFeeTWD).toBe(0);
+    expect(taishin.grossRate).toBeCloseTo(0.038, 3);
+    expect(taishin.currencyMatchBonus).toBe(true);
+  });
+
+  it('handles leap-year and non-leap-year month-end audit gate accurately', () => {
+    expect(isLastDayOfMonth('2026-12-31')).toBe(true);
+    expect(isLastDayOfMonth('2026-12-30')).toBe(false);
+    expect(isLastDayOfMonth('2027-02-28')).toBe(true);
+    expect(isLastDayOfMonth('2028-02-28')).toBe(false);
+    expect(isLastDayOfMonth('2028-02-29')).toBe(true);
+    expect(buildOfficial2026To2027Diffs().length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('classifies generic categories (餐廳 / 百貨 / 一般通路消費) accurately without brand names', () => {
+    const profile = createDefaultProfile();
+    const diningQ = parseQuickQuery('餐廳 1000', { txDate: '2026-12-25' }).query;
+    expect(diningQ.category).toBe('dining');
+    const diningOut = recommendCards(diningQ, profile, ruleset);
+    const cubeDining = diningOut.results.find((r) => r.cardId === 'cathay-cube')!;
+    const taishinDining = diningOut.results.find((r) => r.cardId === 'taishin-richart')!;
+    expect(cubeDining.appliedPlanName).toBe('樂饗購');
+    expect(taishinDining.appliedPlanName).toBe('好饗刷');
+
+    const deptQ = parseQuickQuery('百貨公司 5000', { txDate: '2026-12-25' }).query;
+    expect(deptQ.category).toBe('department_store');
+    const deptOut = recommendCards(deptQ, profile, ruleset);
+    expect(deptOut.results.find((r) => r.cardId === 'cathay-cube')?.appliedPlanName).toBe('樂饗購');
+    expect(deptOut.results.find((r) => r.cardId === 'taishin-richart')?.appliedPlanName).toBe('大筆刷');
+
+    const generalQ = parseQuickQuery('一般通路消費 1000', { txDate: '2026-12-25' }).query;
+    expect(generalQ.category).toBe('general');
+    const generalOut = recommendCards(generalQ, profile, ruleset);
+    expect(generalOut.topPick?.cardId).toBe('sinopac-dawho');
+  });
+
+  it('compares dual-currency avg FX cost against spot rate and falls back when no deposit', () => {
+    const profileNoDep = createDefaultProfile();
+    const qJpy = parseQuickQuery('日本藥妝 10000 日幣', { txDate: '2026-12-25' }).query;
+    const outNoDep = recommendCards(qJpy, profileNoDep, ruleset);
+    const jpyNoDep = outNoDep.results.find((r) => r.cardId === 'sinopac-dual-jpy')!;
+    expect(jpyNoDep.fxSpreadSavingTWD).toBeUndefined();
+    expect(jpyNoDep.fxBasisLabel).toContain('無JPY外幣存款');
+
+    const profileWithDep = createDefaultProfile();
+    // Spot rate in cards.json is 0.215 -> avg 0.205 saves 10,000 * 0.01 = NT$100
+    profileWithDep.sinopac.fxDeposits.JPY = { hasDeposit: true, avgRate: 0.205 };
+    const outWithDep = recommendCards(qJpy, profileWithDep, ruleset);
+    const jpyWithDep = outWithDep.results.find((r) => r.cardId === 'sinopac-dual-jpy')!;
+    expect(jpyWithDep.fxSpreadSavingTWD).toBe(100);
+    expect(jpyWithDep.netRewardTWD).toBe(jpyNoDep.netRewardTWD + 100);
+    expect(jpyWithDep.fxBasisLabel).toContain('+NT$100');
+
+    // Every card result carries bonusConditions
+    for (const r of outWithDep.results) {
+      expect(r.bonusConditions?.length ?? 0).toBeGreaterThanOrEqual(1);
+    }
+  });
+});

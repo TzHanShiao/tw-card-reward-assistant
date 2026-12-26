@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-single/
+
+# Test & Playwright artifacts
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Local env & secrets
+.env
+.env.local
+.env.*.local
+
+# OS / Editor / Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Workspace-local agent & home environment state
+.agents/
+.gemini/
+.cache/
+.config/
+.local/
+.npm/
+.android/
+.gradle/
+.bash_logout
+.bashrc
+.profile
+.gitconfig

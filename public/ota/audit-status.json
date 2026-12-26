@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "rulesetVersion": "2026.12.24-v1",
+  "auditedAt": "2026-12-26T16:12:59.190Z",
+  "nextScheduledAuditUtc8": "2026-12-31 22:17 (UTC+8)",
+  "rulesUrl": "./cards-rules.v1.json",
+  "rulesSha256": "617c6250033bd94158e364e316a3be5b4e5c1ec570d216d6c391f3f026fa2577",
+  "governanceMode": "manual_pr",
+  "changesCount": 0,
+  "changesSummary": "已同步 2026 H2 / 2027 H1 驗證規則至靜態 OTA。",
+  "sourceHealth": [
+    {
+      "issuerCode": "cathay",
+      "bank": "國泰世華銀行",
+      "status": "ok",
+      "checkedAt": "2026-12-26T16:12:59.160Z",
+      "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
+    },
+    {
+      "issuerCode": "sinopac",
+      "bank": "永豐銀行",
+      "status": "ok",
+      "checkedAt": "2026-12-26T16:12:59.160Z",
+      "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
+    },
+    {
+      "issuerCode": "taishin",
+      "bank": "台新銀行",
+      "status": "ok",
+      "checkedAt": "2026-12-26T16:12:59.160Z",
+      "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
+    },
+    {
+      "issuerCode": "hsbc",
+      "bank": "滙豐銀行",
+      "status": "ok",
+      "checkedAt": "2026-12-26T16:12:59.160Z",
+      "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
+    },
+    {
+      "issuerCode": "esun",
+      "bank": "玉山銀行",
+      "status": "ok",
+      "checkedAt": "2026-12-26T16:12:59.160Z",
+      "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
+    }
+  ]
+}

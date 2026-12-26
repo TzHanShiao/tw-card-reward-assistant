@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tw-card-reward-assistant.local/schemas/cards-rules.v1.schema.json",
+  "title": "Taiwan Credit Card Ruleset v1",
+  "description": "Canonical 8-card Taiwan credit card ruleset shared across Web Preview, Monthly AI Audit Backend, and Phase 2 Kotlin Jetpack Compose Android App.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "rulesetVersion",
+    "updatedAt",
+    "verifiedDate",
+    "fxReferenceRates",
+    "dgpaHolidays2026_2027",
+    "capGroups",
+    "cards"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "rulesetVersion": { "type": "string", "minLength": 3 },
+    "updatedAt": { "type": "string", "minLength": 10 },
+    "verifiedDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "fxReferenceRates": {
+      "type": "object",
+      "required": ["JPY", "EUR", "USD"],
+      "properties": {
+        "JPY": { "type": "number", "exclusiveMinimum": 0 },
+        "EUR": { "type": "number", "exclusiveMinimum": 0 },
+        "USD": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "dgpaHolidays2026_2027": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+    },
+    "capGroups": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "cardIds", "resetCadence", "description"],
+        "properties": {
+          "id": { "type": "string", "minLength": 2 },
+          "name": { "type": "string", "minLength": 2 },
+          "cardIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "resetCadence": { "type": "string", "enum": ["billing_cycle", "calendar_month"] },
+          "maxRewardTWD": { "type": "number", "minimum": 0 },
+          "maxSpendTWD": { "type": "number", "minimum": 0 },
+          "hardCliffFallbackRate": { "type": "number", "minimum": 0, "maximum": 0.25 },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "shortName",
+          "issuer",
+          "issuerCode",
+          "accentColor",
+          "rewardCurrency",
+          "rewardUnit",
+          "roundingMode",
+          "foreignFeeRate",
+          "settlementCurrency",
+          "euUkPhysicalIncluded",
+          "effectiveFrom",
+          "effectiveTo",
+          "nextMilestoneDate",
+          "nextMilestoneLabel",
+          "switchablePlans",
+          "plans",
+          "generalHighlights",
+          "exclusions",
+          "officialLinks"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "cathay-cube",
+              "sinopac-dawho",
+              "sinopac-dual-eur",
+              "sinopac-dual-jpy",
+              "sinopac-dual-usd",
+              "taishin-richart",
+              "hsbc-travel-infinite",
+              "esun-ubear"
+            ]
+          },
+          "name": { "type": "string", "minLength": 2 },
+          "shortName": { "type": "string", "minLength": 2 },
+          "issuer": { "type": "string", "minLength": 2 },
+          "issuerCode": { "type": "string", "enum": ["cathay", "sinopac", "taishin", "hsbc", "esun"] },
+          "accentColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "rewardCurrency": { "type": "string" },
+          "rewardUnit": { "type": "string" },
+          "roundingMode": { "type": "string", "enum": ["floor", "round_half_up", "ceil", "none"] },
+          "foreignFeeRate": { "type": "number", "minimum": 0, "maximum": 0.05 },
+          "settlementCurrency": { "type": "string", "enum": ["TWD", "JPY", "EUR", "USD", "OTHER"] },
+          "euUkPhysicalIncluded": { "type": "boolean" },
+          "effectiveFrom": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "effectiveTo": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "nextMilestoneDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "nextMilestoneLabel": { "type": "string" },
+          "switchablePlans": { "type": "boolean" },
+          "plans": { "type": "array", "minItems": 1 },
+          "generalHighlights": { "type": "array", "minItems": 1 },
+          "exclusions": { "type": "array", "minItems": 1 },
+          "officialLinks": { "type": "array", "minItems": 1 }
+        }
+      }
+    }
+  }
+}

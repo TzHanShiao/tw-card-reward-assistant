@@ -1,0 +1,97 @@
+name: Monthly Credit Card Rules AI Audit
+
+on:
+  schedule:
+    # 14:17 UTC = 22:17 Asia/Taipei (avoids top-of-hour queue delays, leaves 103m buffer before midnight)
+    - cron: '17 14 28-31 * *'
+  workflow_dispatch:
+    inputs:
+      force_run:
+        description: '略過月底最後一日日期檢查（立即手動執行）'
+        required: false
+        default: 'true'
+        type: choice
+        options: ['true', 'false']
+      governance_mode:
+        description: '上線治理模式'
+        required: false
+        default: 'manual_pr'
+        type: choice
+        options: ['manual_pr', 'conditional_auto']
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Exact Last Day of Month (Asia/Taipei)
+        id: date_gate
+        run: |
+          TOMORROW_DAY=$(TZ=Asia/Taipei date -d "+1 day" +%d)
+          TODAY_TW=$(TZ=Asia/Taipei date +%Y-%m-%d)
+          echo "today_tw=$TODAY_TW" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_run }}" = "true" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          elif [ "$TOMORROW_DAY" = "01" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not last day of month in Asia/Taipei (today=$TODAY_TW, tomorrow day=$TOMORROW_DAY). Skipping."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.date_gate.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: steps.date_gate.outputs.should_run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        if: steps.date_gate.outputs.should_run == 'true'
+        run: npm ci
+
+      - name: Run Two-Stage Helium -> Neon AI Rule Audit
+        if: steps.date_gate.outputs.should_run == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOVERNANCE_MODE: ${{ inputs.governance_mode || 'manual_pr' }}
+        run: npx tsx scripts/monthly-rule-audit/runAudit.ts
+
+      - name: Run Layer 3 Deterministic Regression Tests
+        if: steps.date_gate.outputs.should_run == 'true'
+        run: npm run typecheck && npm test
+
+      - name: Open Review PR if Rules Changed or Commit Monthly Heartbeat
+        if: steps.date_gate.outputs.should_run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          MONTH_TAG=$(TZ=Asia/Taipei date +%Y-%m)
+          if ! git diff --quiet src/data/cards.json; then
+            BRANCH="chore/rule-audit-${MONTH_TAG}"
+            git config user.name "credit-card-ai-auditor[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -B "$BRANCH"
+            git add src/data/cards.json public/ota/
+            git commit -m "chore(rules): monthly AI audit candidate ${MONTH_TAG}"
+            git push -f origin "$BRANCH"
+            gh pr create \
+              --title "chore(rules): ${MONTH_TAG} 月底 AI 信用卡權益比對更新（待人工核可）" \
+              --body-file audit-report.md \
+              --head "$BRANCH" || true
+          else
+            git config user.name "credit-card-ai-auditor[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/ota/audit-status.json || true
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(ota): monthly audit heartbeat ${MONTH_TAG} [skip ci]"
+              git push origin HEAD
+            fi
+          fi

@@ -1,0 +1,894 @@
+{
+  "schemaVersion": 1,
+  "rulesetVersion": "2026.12.24-v1",
+  "updatedAt": "2026-12-24T00:00:00+08:00",
+  "verifiedDate": "2026-12-23",
+  "fxReferenceRates": {
+    "JPY": 0.215,
+    "EUR": 34.8,
+    "USD": 32.5
+  },
+  "dgpaHolidays2026_2027": [
+    "2026-12-25",
+    "2027-01-01",
+    "2027-02-05",
+    "2027-02-06",
+    "2027-02-07",
+    "2027-02-08",
+    "2027-02-09",
+    "2027-02-10",
+    "2027-02-28",
+    "2027-03-01",
+    "2027-04-04",
+    "2027-04-05",
+    "2027-05-01",
+    "2027-06-09",
+    "2027-09-15",
+    "2027-10-10"
+  ],
+  "capGroups": [
+    {
+      "id": "dawho-tier-bonus",
+      "name": "永豐 DAWHO 等級加碼上限",
+      "cardIds": [
+        "sinopac-dawho"
+      ],
+      "resetCadence": "billing_cycle",
+      "maxRewardTWD": 400,
+      "description": "大戶 +2.5% 上限 NT$400/期（刷 NT$16,000）；大戶Plus +4% 上限 NT$1,000/期（刷 NT$25,000），依個人等級動態套用。"
+    },
+    {
+      "id": "dawho-easycard",
+      "name": "永豐 DAWHO 悠遊卡自動加值上限",
+      "cardIds": [
+        "sinopac-dawho"
+      ],
+      "resetCadence": "billing_cycle",
+      "maxRewardTWD": 100,
+      "description": "大戶 3% 上限 NT$100/期；大戶Plus 5% 上限 NT$500/期，獨立於一般消費計算。"
+    },
+    {
+      "id": "sinopac-dual-selected-4pct",
+      "name": "永豐幣倍卡（歐/日/美）共用精選 +4% 上限",
+      "cardIds": [
+        "sinopac-dual-eur",
+        "sinopac-dual-jpy",
+        "sinopac-dual-usd"
+      ],
+      "resetCadence": "billing_cycle",
+      "maxRewardTWD": 800,
+      "description": "歐元、日圓、美金三張幣倍卡歸戶合併計算，每帳單週期上限 NT$800（合計刷 NT$20,000）。"
+    },
+    {
+      "id": "sinopac-dual-newapp-2pct",
+      "name": "永豐幣倍卡（歐/日/美）共用新戶 Apple/Google Pay +2% 上限",
+      "cardIds": [
+        "sinopac-dual-eur",
+        "sinopac-dual-jpy",
+        "sinopac-dual-usd"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 200,
+      "description": "三張幣倍卡歸戶合併計算，每「消費曆月」上限 NT$200（合計刷 NT$10,000），重置週期與 +4% 帳單週期不同。"
+    },
+    {
+      "id": "esun-ubear-online-2pct",
+      "name": "玉山 U Bear 網購/行動支付 +2% 上限",
+      "cardIds": [
+        "esun-ubear"
+      ],
+      "resetCadence": "billing_cycle",
+      "maxRewardTWD": 150,
+      "description": "每期帳單上限 NT$150（刷 NT$7,500），超額後回落基本回饋（0.5% 或 1.0%）。"
+    },
+    {
+      "id": "esun-ubear-sub-10pct",
+      "name": "玉山 U Bear 指定數位訂閱 10% 上限（超額歸 0%）",
+      "cardIds": [
+        "esun-ubear"
+      ],
+      "resetCadence": "billing_cycle",
+      "maxRewardTWD": 100,
+      "hardCliffFallbackRate": 0,
+      "description": "限 6 家指定訂閱（Netflix/ChatGPT/Gemini/Steam/Nintendo/PlayStation），每期上限 NT$100（刷 NT$1,000），超額硬斷崖歸 0%。"
+    }
+  ],
+  "cards": [
+    {
+      "id": "cathay-cube",
+      "name": "國泰世華 CUBE 卡",
+      "shortName": "國泰 CUBE",
+      "issuer": "國泰世華銀行",
+      "issuerCode": "cathay",
+      "accentColor": "#059669",
+      "rewardCurrency": "小樹點（信用卡）",
+      "rewardUnit": "點",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-01-01",
+      "nextMilestoneLabel": "2027/1/1 7-11/全聯通路搬家；2027/3/1 月上限縮減",
+      "switchablePlans": true,
+      "plans": [
+        {
+          "id": "play_digital",
+          "name": "玩數位",
+          "rateLabel": "L1 2% / L2 3% / L3 3.3%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": true,
+          "highlights": [
+            "momo、PChome、蝦皮、Amazon、串流與 AI 訂閱",
+            "2027/1/1 起移除淘寶/天貓"
+          ]
+        },
+        {
+          "id": "happy_dining",
+          "name": "樂饗購",
+          "rateLabel": "L1 2% / L2 3% / L3 3.3%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": true,
+          "highlights": [
+            "國內外餐飲、百貨、藥妝",
+            "少見涵蓋小額支付餐飲（麥當勞、手搖飲、路易莎等）"
+          ]
+        },
+        {
+          "id": "fun_travel",
+          "name": "趣旅行",
+          "rateLabel": "L1 2% / L2 3% / L3 3.3%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": true,
+          "highlights": [
+            "海外實體（含歐盟/英國）、航空、高鐵、Agoda",
+            "2027/1/1 起移除 Booking.com、Airbnb、租車，國內飯店限 10 集團"
+          ]
+        },
+        {
+          "id": "select_daily",
+          "name": "集精選",
+          "rateLabel": "固定 2%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": true,
+          "highlights": [
+            "全家、家樂福、IKEA、中油直營",
+            "2027/1/1 起 7-11 移至台塑家、全聯移至全支付"
+          ]
+        },
+        {
+          "id": "formosa_home",
+          "name": "台塑家",
+          "rateLabel": "固定 2%",
+          "effectiveFrom": "2027-01-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": true,
+          "highlights": [
+            "2027/1/1 新承接 7-ELEVEN 2%",
+            "台亞加油、台塑生醫等"
+          ]
+        },
+        {
+          "id": "pxpay_plus_plan",
+          "name": "全支付",
+          "rateLabel": "固定 2%",
+          "effectiveFrom": "2027-01-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": true,
+          "highlights": [
+            "2027/1/1 新承接全聯福利中心（含 PXPay 與全支付）2%"
+          ]
+        },
+        {
+          "id": "fixed_reward",
+          "name": "固定回饋",
+          "rateLabel": "國內 1.2%（含 LINE Pay）/ 海外實體 2.5%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": true,
+          "lockNote": "切換後半年內無法再改回每日切換方案",
+          "highlights": [
+            "國內一般與 LINE Pay 1.2%",
+            "海外實體 2.5%"
+          ]
+        },
+        {
+          "id": "birthday_month",
+          "name": "慶生月",
+          "rateLabel": "3.5% / 5% / 10%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-03-31",
+          "switchable": true,
+          "highlights": [
+            "限當月壽星切換，指定餐飲/百貨/娛樂最高 10%"
+          ]
+        },
+        {
+          "id": "kids_club",
+          "name": "童樂匯",
+          "rateLabel": "保費 1% / 指定 5% / 10%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": true,
+          "highlights": [
+            "需具親子解鎖資格，保費 1%、指定親子通路 5–10%"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "1 天限切換 1 次（依台灣時間授權日回溯當日所有交易）",
+        "2027/3/1 起指定方案月消費上限由「永久額度+50萬」縮減為「永久額度+20萬」",
+        "歐盟／英國實體消費不排除，單筆四捨五入回饋小樹點"
+      ],
+      "exclusions": [
+        "特店分期僅 0.3%（銀行分期 0%）",
+        "PChome / 小樹購 / 康是美若混結電子票券或儲值，整筆降為 0.3%",
+        "非指定方案之一般消費僅 0.3%；LINE Pay 除固定回饋方案外不享切換加碼"
+      ],
+      "bonusConditions": [
+        {
+          "title": "Level 2 / Level 3 等級加碼條件",
+          "requiresRegistration": false,
+          "condition": "Level 1 (2%) 免條件；Level 2 (3%) 須持有國泰世華帳戶並登入 CUBE App；Level 3 (3.3%) 須為財富管理貴賓（資產達門檻）。",
+          "period": "2026/7/1–2027/6/30"
+        },
+        {
+          "title": "每日切換方案與慶生月／童樂匯登錄條件",
+          "requiresRegistration": true,
+          "condition": "1 天限切換 1 次（依台灣時間授權日回溯當日全筆）。「慶生月」限當月壽星切換；「童樂匯」須具親子資格認證；「固定回饋」切換後鎖定半年。",
+          "capNote": "2027/3/1 起月上限由額度+50萬縮為額度+20萬"
+        }
+      ],
+      "periodChanges2027": [
+        {
+          "effectiveDate": "2027-01-01",
+          "summary": "7-11 移出集精選至「台塑家」、全聯移至「全支付」（含 PXPay）；移除淘寶、Booking.com、Airbnb、租車",
+          "removed": [
+            "淘寶/天貓（玩數位）",
+            "Booking.com / Airbnb / 租車（趣旅行）"
+          ],
+          "moved": [
+            "7-ELEVEN（集精選 → 台塑家）",
+            "全聯（集精選 → 全支付，納入 PXPay）"
+          ]
+        },
+        {
+          "effectiveDate": "2027-03-01",
+          "summary": "指定權益方案每月消費回饋上限由「永久額度 + NT$50 萬」縮減為「永久額度 + NT$20 萬」",
+          "capChange": "永久額度 + 50 萬 → 永久額度 + 20 萬"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "國泰 CUBE 權益 JSON",
+          "url": "https://www.cathay-cube.com.tw/content/cub-aem-cs/zh-tw/cathaybk/personal/product/credit-card/cards/cube.model.json",
+          "type": "json"
+        },
+        {
+          "label": "2027 權益與上限公告",
+          "url": "https://www.cathay-cube.com.tw/content/cub-aem-cs/zh-tw/cathaybk/personal/about/news/announcement/announcement/2026/1215.model.json",
+          "type": "json"
+        }
+      ]
+    },
+    {
+      "id": "sinopac-dawho",
+      "name": "永豐 DAWHO 現金回饋卡",
+      "shortName": "永豐 DAWHO",
+      "issuer": "永豐銀行",
+      "issuerCode": "sinopac",
+      "accentColor": "#B45309",
+      "rewardCurrency": "現金（直入 DAWHO 台幣帳戶）",
+      "rewardUnit": "元",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "2026/7/1–2027/6/30 全期一致（舊七大通路已廢除）",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "dawho_dada",
+          "name": "大大等級",
+          "rateLabel": "國內 1% / 國外 2% 無上限",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "無須切換，全通路一般消費適用"
+          ]
+        },
+        {
+          "id": "dawho_tier",
+          "name": "大戶等級",
+          "rateLabel": "國內 3.5% / 國外 4.5%（+2.5% 上限 NT$400/期）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "一般通路含 LINE Pay / 街口同享 3.5%",
+            "悠遊卡自動加值獨立 3%（上限 NT$100/期）"
+          ]
+        },
+        {
+          "id": "dawho_plus",
+          "name": "大戶Plus 等級",
+          "rateLabel": "國內 5% / 國外 6%（+4% 上限 NT$1,000/期）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "一般通路含 LINE Pay / 街口同享 5%",
+            "悠遊卡自動加值獨立 5%（上限 NT$500/期）"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "舊制「七大指定通路」已廢除，改為全通路一般消費分級，免切換方案",
+        "綁定 LINE Pay / 街口於一般實體或線上商家同享大戶 3.5% / Plus 5%",
+        "悠遊卡自動加值採獨立回饋池（大戶 3% 上限 NT$100 / Plus 5% 上限 NT$500）"
+      ],
+      "exclusions": [
+        "超商、全聯、小額支付平台、分期交易、保費均為 0%",
+        "國外基本 2% 需同時符合「非台灣且非台幣」，外商刷台幣（DCC）降回 1% 且照收 1.5% 手續費"
+      ],
+      "bonusConditions": [
+        {
+          "title": "大戶 / 大戶Plus 等級加碼條件",
+          "requiresRegistration": false,
+          "condition": "須同時完成「電子帳單＋永豐帳戶自動扣繳」，且大戶須月均財富 ≥30萬（或單筆換匯≥5千）；大戶Plus 須月均財富 ≥100萬＋換匯或台股交易1筆。",
+          "capNote": "大戶 +2.5% 上限 NT$400/期；Plus +4% 上限 NT$1,000/期",
+          "period": "2026/7/1–2027/6/30"
+        },
+        {
+          "title": "悠遊卡自動加值獨立回饋",
+          "requiresRegistration": false,
+          "condition": "須具大戶 (3%) 或大戶Plus (5%) 等級，獨立於一般消費上限池計算。",
+          "capNote": "大戶上限 NT$100/期；Plus 上限 NT$500/期"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "永豐 DAWHO 官網",
+          "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/DAWHO.html",
+          "type": "html"
+        },
+        {
+          "label": "DAWHO 2027 H1 活動頁",
+          "url": "https://dawho.tw/hot/2027h1offer/",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "sinopac-dual-eur",
+      "name": "永豐 歐元幣倍卡",
+      "shortName": "幣倍卡(歐元)",
+      "issuer": "永豐銀行",
+      "issuerCode": "sinopac",
+      "accentColor": "#2563EB",
+      "rewardCurrency": "台幣 / 歐元原幣入帳",
+      "rewardUnit": "元",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "EUR",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "三張幣倍卡共用上限至 2027/6/30",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "dual_selected",
+          "name": "精選通路 +4%（歐元直扣首選）",
+          "rateLabel": "海外 6% / 國內旅遊 5%（三卡共用 NT$800/期）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "歐元消費直接由永豐歐元外幣帳戶扣款，免即時匯差",
+            "國外 2% 回饋原幣存入歐元帳戶；歐盟/英國實體不排除"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "舊制懂匯/超匯與 NT$2,000 低消已廢除，完成任務即享精選通路 +4%",
+        "刷歐元優先配對歐元幣倍卡：原幣直扣免匯差＋換匯減分優惠",
+        "保費代繳 1.2% 無上限；新申辦/加辦幣別 Apple/Google Pay +2%（三卡共用 NT$200/曆月）"
+      ],
+      "exclusions": [
+        "歐/日/美三張幣倍卡歸戶合併計算 +4%（NT$800/帳單期）與 +2%（NT$200/曆月）上限",
+        "外幣消費不可分期；海外商戶選台幣結帳（DCC）照轉外幣且仍收 1.5% 手續費"
+      ],
+      "bonusConditions": [
+        {
+          "title": "精選通路 +4% 任務條件",
+          "requiresRegistration": false,
+          "condition": "須同時設定「電子帳單＋台外幣帳戶自動扣繳」，且往來資產 ≥10萬（或符合 DAWHO 大戶 / 大戶Plus）。免手動登錄。",
+          "capNote": "歐/日/美三張幣倍卡共用 NT$800/帳單週期（刷 2 萬）",
+          "period": "2026/7/1–2027/6/30"
+        },
+        {
+          "title": "新申辦/加辦幣別 Apple/Google Pay +2% 加碼",
+          "requiresRegistration": false,
+          "condition": "限活動期間新申辦（含加辦新幣別）綁定 Apple Pay / Google Pay 消費。",
+          "capNote": "三張幣倍卡共用 NT$200/消費曆月（刷 1 萬）"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "永豐幣倍卡官網",
+          "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/dual-currency-card.html",
+          "type": "html"
+        },
+        {
+          "label": "幣倍卡費率圖表 (PNG)",
+          "url": "https://bank.sinopac.com/upload/sinopac/picture/1a2643ccbe900000a516.png",
+          "type": "png"
+        }
+      ]
+    },
+    {
+      "id": "sinopac-dual-jpy",
+      "name": "永豐 日圓幣倍卡",
+      "shortName": "幣倍卡(日圓)",
+      "issuer": "永豐銀行",
+      "issuerCode": "sinopac",
+      "accentColor": "#DC2626",
+      "rewardCurrency": "台幣 / 日圓原幣入帳",
+      "rewardUnit": "元",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "JPY",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "三張幣倍卡共用上限至 2027/6/30",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "dual_selected",
+          "name": "精選通路 +4%（日圓直扣首選）",
+          "rateLabel": "海外 6% / 國內旅遊 5%（三卡共用 NT$800/期）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "日本實體與 Suica/PASMO/ICOCA/日本 Amazon 同享 6%",
+            "日圓帳戶直扣免即時匯差＋換匯減分（-0.0006）"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "刷日圓優先配對日圓幣倍卡：原幣直扣免匯差，國外 2% 原幣入日圓帳戶",
+        "13 大海外網購涵蓋 Suica / PASMO / ICOCA 儲值與 Amazon",
+        "與歐元/美金幣倍卡歸戶共用 +4%（NT$800/帳單期）與 +2%（NT$200/曆月）上限"
+      ],
+      "exclusions": [
+        "外幣帳款不可分期；海外商戶刷台幣（DCC）仍有匯損與 1.5% 手續費",
+        "非精選通路之國內一般消費僅 1%"
+      ],
+      "bonusConditions": [
+        {
+          "title": "精選通路 +4% 任務條件",
+          "requiresRegistration": false,
+          "condition": "須同時設定「電子帳單＋台外幣帳戶自動扣繳」，且往來資產 ≥10萬（或符合 DAWHO 大戶 / 大戶Plus）。日圓消費直扣日圓帳戶享換匯減分 -0.0006。",
+          "capNote": "歐/日/美三張幣倍卡共用 NT$800/帳單週期（刷 2 萬）",
+          "period": "2026/7/1–2027/6/30"
+        },
+        {
+          "title": "新申辦/加辦幣別 Apple/Google Pay +2% 加碼",
+          "requiresRegistration": false,
+          "condition": "限活動期間新申辦（含加辦新幣別）綁定 Apple Pay / Google Pay 消費。",
+          "capNote": "三張幣倍卡共用 NT$200/消費曆月（刷 1 萬）"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "永豐幣倍卡官網",
+          "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/dual-currency-card.html",
+          "type": "html"
+        },
+        {
+          "label": "DAWHO 幣倍卡頁",
+          "url": "https://dawho.tw/about/dual-currency-card/",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "sinopac-dual-usd",
+      "name": "永豐 美金幣倍卡",
+      "shortName": "幣倍卡(美金)",
+      "issuer": "永豐銀行",
+      "issuerCode": "sinopac",
+      "accentColor": "#0D9488",
+      "rewardCurrency": "台幣 / 美金原幣入帳",
+      "rewardUnit": "元",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "USD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "三張幣倍卡共用上限至 2027/6/30",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "dual_selected",
+          "name": "精選通路 +4%（美金/其他外幣首選）",
+          "rateLabel": "海外 6% / 國內旅遊 5%（三卡共用 NT$800/期）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "美金消費直扣美金帳戶（換匯 -0.03 減分）",
+            "非歐/日/美之其他外幣消費優先推薦美金卡以減少二次換匯"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "刷美金或第三國外幣首選美金幣倍卡，國外 2% 原幣存入美金帳戶",
+        "全航空、旅行社、10 大 OTA（Agoda/Booking 等）國內台幣同享 5%",
+        "保費代繳 1.2% 無上限；三卡歸戶共用 +4% / +2% 額度"
+      ],
+      "exclusions": [
+        "外幣帳款不可分期；海外商戶刷台幣（DCC）將產生雙重轉換風險",
+        "超商、全聯、小額支付不回饋"
+      ],
+      "bonusConditions": [
+        {
+          "title": "精選通路 +4% 任務條件",
+          "requiresRegistration": false,
+          "condition": "須同時設定「電子帳單＋台外幣帳戶自動扣繳」，且往來資產 ≥10萬（或符合 DAWHO 大戶 / 大戶Plus）。美金消費直扣美金帳戶享換匯減分 -0.03。",
+          "capNote": "歐/日/美三張幣倍卡共用 NT$800/帳單週期（刷 2 萬）",
+          "period": "2026/7/1–2027/6/30"
+        },
+        {
+          "title": "新申辦/加辦幣別 Apple/Google Pay +2% 加碼",
+          "requiresRegistration": false,
+          "condition": "限活動期間新申辦（含加辦新幣別）綁定 Apple Pay / Google Pay 消費。",
+          "capNote": "三張幣倍卡共用 NT$200/消費曆月（刷 1 萬）"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "永豐幣倍卡官網",
+          "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/dual-currency-card.html",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "taishin-richart",
+      "name": "台新 Richart 卡",
+      "shortName": "台新 Richart",
+      "issuer": "台新銀行",
+      "issuerCode": "taishin",
+      "accentColor": "#E11D48",
+      "rewardCurrency": "台新 Point（信用卡）",
+      "rewardUnit": "點",
+      "roundingMode": "floor",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-12-31",
+      "nextMilestoneDate": "2027-01-01",
+      "nextMilestoneLabel": "2027/1/1–3/31 Chill刷 2.0 新上線（壽司郎/藏壽司/可不可 10%）",
+      "switchablePlans": true,
+      "plans": [
+        {
+          "id": "chill_brush",
+          "name": "Chill刷",
+          "rateLabel": "10% / 5% / 3.3%",
+          "effectiveFrom": "2027-01-01",
+          "effectiveTo": "2027-03-31",
+          "switchable": true,
+          "highlights": [
+            "2027 Q1 Chill刷 2.0：壽司郎/藏壽司/可不可 10%、路易莎 5%",
+            "移除舊期淘寶/Apple直營/PUMA"
+          ]
+        },
+        {
+          "id": "pay_brush",
+          "name": "Pay著刷",
+          "rateLabel": "台新Pay/TWQR/台新Pay+ 3.8%｜LINE Pay 2.3%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-12-31",
+          "switchable": true,
+          "highlights": [
+            "台新Pay+ 於日韓免 1.5% 海外手續費再享 3.8%",
+            "7-11/全家限台新Pay（單筆上限 NT$3,000）"
+          ]
+        },
+        {
+          "id": "everyday_brush",
+          "name": "天天刷",
+          "rateLabel": "3.3%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-12-31",
+          "switchable": true,
+          "highlights": [
+            "家樂福、高鐵、通勤加油與藥妝"
+          ]
+        },
+        {
+          "id": "big_spend_brush",
+          "name": "大筆刷",
+          "rateLabel": "3.3%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-12-31",
+          "switchable": true,
+          "highlights": [
+            "指定百貨（新光三越/SOGO/遠百/101）、居家"
+          ]
+        },
+        {
+          "id": "dining_brush",
+          "name": "好饗刷",
+          "rateLabel": "3.3%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-12-31",
+          "switchable": true,
+          "highlights": [
+            "全台餐飲、外送、飯店"
+          ]
+        },
+        {
+          "id": "digital_brush",
+          "name": "數趣刷",
+          "rateLabel": "3.3%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-12-31",
+          "switchable": true,
+          "highlights": [
+            "momo、PChome、蝦皮、Amazon、數位串流與 AI 訂閱"
+          ]
+        },
+        {
+          "id": "travel_brush",
+          "name": "玩旅刷",
+          "rateLabel": "3.3%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-12-31",
+          "switchable": true,
+          "highlights": [
+            "海外實體（含歐盟/英國）、航空、Agoda、Booking.com"
+          ]
+        },
+        {
+          "id": "holiday_brush",
+          "name": "假日刷",
+          "rateLabel": "2%（國定例假日不限通路）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-12-31",
+          "switchable": true,
+          "highlights": [
+            "依人事行政總處週末/國定假日判定，含手動刷保費與 LINE Pay"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "整合 7+1 切換刷平台，設定台新帳戶自動扣繳達 LEVEL 2（否則降為 1.3%）",
+        "全方案與保費共用高上限「永久額度 + NT$30 萬/期」，逐筆無條件捨去",
+        "常駐保費 1.3% 免切換（假日切假日刷手動刷保費享 2%）"
+      ],
+      "exclusions": [
+        "街口支付、全支付、獨立台灣Pay 不適用 7+1 方案（僅 0.3%）",
+        "7-11 / 全家僅限台新Pay 且單筆上限 NT$3,000",
+        "0 利率分期 0%；PChome 混結票券整筆降 0.3%"
+      ],
+      "bonusConditions": [
+        {
+          "title": "LEVEL 2 帳戶自動扣繳任務（解鎖 3.3% / 3.8%）",
+          "requiresRegistration": false,
+          "condition": "須設定台新帳戶自動扣繳信用卡帳單始達 LEVEL 2（否則指定方案統一降為 1.3%）。1 天限於 Richart Life App 切換 1 次（23:59 前）。",
+          "capNote": "全方案＋保費共用額度+30萬/期"
+        },
+        {
+          "title": "Chill刷 2.0 期間限定加碼活動",
+          "requiresRegistration": true,
+          "condition": "須於 Richart Life App 切換至「Chill刷」方案，且達 LEVEL 2，壽司郎/藏壽司/可不可 10%、路易莎 5%。",
+          "period": "2027/1/1–2027/3/31"
+        },
+        {
+          "title": "台新Pay+ 日韓免 1.5% 海外手續費",
+          "requiresRegistration": false,
+          "condition": "須切換至「Pay著刷」並於日韓支援商家以台新Pay+ 掃碼結帳（免 1.5% 海外交易服務費兼享 3.8%）。"
+        }
+      ],
+      "periodChanges2027": [
+        {
+          "effectiveDate": "2027-01-01",
+          "summary": "Chill刷 2.0（2027/1/1–3/31）新增壽司郎/藏壽司/可不可 10%、路易莎 5%，移除淘寶/Apple直營/PUMA",
+          "added": [
+            "壽司郎 10%",
+            "藏壽司 10%",
+            "可不可 10%",
+            "路易莎 5%"
+          ],
+          "removed": [
+            "淘寶",
+            "Apple 直營",
+            "PUMA"
+          ]
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "台新 Richart 卡官網",
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
+          "type": "html"
+        },
+        {
+          "label": "Chill刷 2.0 預告頁",
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "hsbc-travel-infinite",
+      "name": "滙豐 旅人無限卡",
+      "shortName": "滙豐旅人無限",
+      "issuer": "滙豐銀行",
+      "issuerCode": "hsbc",
+      "accentColor": "#991B1B",
+      "rewardCurrency": "旅遊積分（哩程）",
+      "rewardUnit": "哩",
+      "roundingMode": "floor",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-10-01",
+      "effectiveTo": "2027-03-31",
+      "nextMilestoneDate": "2027-03-31",
+      "nextMilestoneLabel": "權益展延至 2027/3/31（華航已升回 1:1）",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "hsbc_unlimited",
+          "name": "無上限哩程累積",
+          "rateLabel": "國內 NT$18/哩｜國外 NT$10/哩（無上限）",
+          "effectiveFrom": "2026-10-01",
+          "effectiveTo": "2027-03-31",
+          "switchable": false,
+          "highlights": [
+            "16 家航空（含華航 1:1）+ 3 大飯店集團 1:1 兌換",
+            "預設 NT$0.50/哩 = 國內 2.78% / 國外毛 5.00%（淨 3.50%）"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "免切換、無任務、無上限，最適合大額消費、保費與海外大額刷卡",
+        "保費全險種無上限享 NT$18/哩；支援 LINE Pay / 街口 / Apple·Google·Samsung Pay",
+        "折抵帳單保底 NT$0.30/哩；轉雅高飯店約 NT$0.68/哩（36 個月效期）"
+      ],
+      "exclusions": [
+        "排除特店 0 利率分期、超商專屬錢包（iCash pay / FAMI PAY）、稅費、學費、水電費與公立醫院",
+        "哩程兌換門檻最低 3,000 哩（每單位 500 哩）"
+      ],
+      "bonusConditions": [
+        {
+          "title": "無切換、免登錄、無上限哩程累積",
+          "requiresRegistration": false,
+          "condition": "一般消費與保費皆免任務免切換直接累積（國內 NT$18/哩、國外 NT$10/哩）。",
+          "capNote": "兌換門檻最低 3,000 哩（每單位 500 哩）；36 個月效期",
+          "period": "2026/10/1–2027/3/31"
+        }
+      ],
+      "travelPerks": [
+        "每年 4 次免費國際機場接送",
+        "每年 8 次免費機場貴賓室",
+        "全年最高 60 天免費國際機場停車",
+        "年費 NT$8,000，續卡贈 8,000 哩旅遊積分"
+      ],
+      "officialLinks": [
+        {
+          "label": "滙豐旅人無限卡官網",
+          "url": "https://www.hsbc.com.tw/credit-cards/products/travel/visa-infinite/",
+          "type": "html"
+        },
+        {
+          "label": "回饋辦法 PDF",
+          "url": "https://www.hsbc.com.tw/content/dam/hsbc/tw/docs/credit-cards/instruction.pdf",
+          "type": "pdf"
+        }
+      ]
+    },
+    {
+      "id": "esun-ubear",
+      "name": "玉山 U Bear 信用卡",
+      "shortName": "玉山 U Bear",
+      "issuer": "玉山銀行",
+      "issuerCode": "esun",
+      "accentColor": "#047857",
+      "rewardCurrency": "現金（當期帳單直接折抵）",
+      "rewardUnit": "元",
+      "roundingMode": "floor",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-09-01",
+      "effectiveTo": "2027-02-28",
+      "nextMilestoneDate": "2027-02-28",
+      "nextMilestoneLabel": "2027/2/28 權益到期，月底 AI 排程將提前預警",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "ubear_sub_10",
+          "name": "指定數位訂閱 10%",
+          "rateLabel": "10%（上限 NT$100/期，超額斷崖歸 0%）",
+          "effectiveFrom": "2026-09-01",
+          "effectiveTo": "2027-02-28",
+          "switchable": false,
+          "highlights": [
+            "僅限 6 家：Netflix、ChatGPT、Gemini (Google One/Services)、Steam、Nintendo、PlayStation",
+            "⚠️ Disney+ 與 Spotify 已移除！"
+          ]
+        },
+        {
+          "id": "ubear_online_3",
+          "name": "網購 / 指定行動支付最高 3%",
+          "rateLabel": "基本 1%（無上限）+ 網購加碼 2%（上限 NT$150/期）",
+          "effectiveFrom": "2026-09-01",
+          "effectiveTo": "2027-02-28",
+          "switchable": false,
+          "highlights": [
+            "LINE Pay、街口、全支付、玉山 Wallet TWQR、悠遊付均認列網購 +2%",
+            "基本 1% 與加碼 2% 分開逐筆無條件捨去"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "當期帳單直接折抵現金，免手動兌換點數",
+        "特店 0 利率網購分期雖無基本 1%，但網購加碼 +2% 仍於首期計入一次（排除 Apple 官網）",
+        "基本回饋需帳單 e 化＋玉山台幣自扣達 1%（擇一為 0.5%）"
+      ],
+      "exclusions": [
+        "實體感應 Apple Pay / Google Pay / Samsung Pay 視為實體卡僅享基本 1%（不享網購 +2%）",
+        "數位訂閱 10% 超過 NT$1,000 後直接斷崖歸 0%（不回落基本 1%）",
+        "Disney+ 與 Spotify 已移出 10% 名單，僅以一般網購 3% 計算"
+      ],
+      "bonusConditions": [
+        {
+          "title": "基本回饋 0.5% / 1.0% 雙重任務條件",
+          "requiresRegistration": false,
+          "condition": "帳單 e 化或玉山台幣帳戶自動扣繳擇一享 0.5%，兩者同時設定享 1.0% 無上限（皆未設定為 0%）。",
+          "period": "2026/9/1–2027/2/28"
+        },
+        {
+          "title": "網購 / 指定行動支付 +2% 加碼條件",
+          "requiresRegistration": false,
+          "condition": "須設定帳單 e 化（免登錄）。實體門市感應 Apple/Google/Samsung Pay 不認列網購 +2%。",
+          "capNote": "上限 NT$150/期（刷 NT$7,500）"
+        },
+        {
+          "title": "指定 6 大數位訂閱 10% 限額活動",
+          "requiresRegistration": false,
+          "condition": "僅限 Netflix、ChatGPT、Gemini (Google One/Services)、Steam、Nintendo、PlayStation（Disney+ 與 Spotify 已移除）。",
+          "capNote": "上限 NT$100/期（刷 NT$1,000，超額硬斷崖歸 0%）"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "玉山 U Bear 官網",
+          "url": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/u-bear",
+          "type": "html"
+        }
+      ]
+    }
+  ]
+}
