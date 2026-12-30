@@ -10,7 +10,7 @@ describe('M1 Data Contract & Schema Validation', () => {
   it('validates cards.json against Zod schema and domain invariants', () => {
     const result = validateCardRuleset(cardsJson);
     expect(result.ok, result.errors.join('; ')).toBe(true);
-    expect(result.data?.cards).toHaveLength(8);
+    expect(result.data?.cards).toHaveLength(18);
   });
 
   it('validates cards.json against JSON Schema 2020-12 via Ajv', () => {
@@ -20,11 +20,14 @@ describe('M1 Data Contract & Schema Validation', () => {
     expect(valid, JSON.stringify(validate.errors)).toBe(true);
   });
 
-  it('contains all 16 official sources covering all 8 cards', () => {
-    expect(sourcesJson).toHaveLength(16);
+  it('contains all 26 official sources covering all 18 cards', () => {
+    expect(sourcesJson).toHaveLength(26);
     const coveredCards = new Set(sourcesJson.flatMap((s) => s.cardIds));
     for (const id of REQUIRED_CARD_IDS) {
       expect(coveredCards.has(id)).toBe(true);
+    }
+    for (const card of cardsJson.cards) {
+      expect(coveredCards.has(card.id)).toBe(true);
     }
   });
 

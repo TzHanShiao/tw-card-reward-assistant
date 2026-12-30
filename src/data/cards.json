@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "rulesetVersion": "2026.12.24-v1",
-  "updatedAt": "2026-12-24T00:00:00+08:00",
-  "verifiedDate": "2026-12-23",
+  "rulesetVersion": "2026.12.30-v2",
+  "updatedAt": "2026-12-30T11:30:00+08:00",
+  "verifiedDate": "2026-12-30",
   "fxReferenceRates": {
     "JPY": 0.215,
     "EUR": 34.8,
@@ -91,6 +91,86 @@
       "maxRewardTWD": 100,
       "hardCliffFallbackRate": 0,
       "description": "限 6 家指定訂閱（Netflix/ChatGPT/Gemini/Steam/Nintendo/PlayStation），每期上限 NT$100（刷 NT$1,000），超額硬斷崖歸 0%。"
+    },
+    {
+      "id": "fubon-j-jpkrth-3pct",
+      "name": "富邦 J 卡日韓泰實體 +3% 加碼（每季）",
+      "cardIds": [
+        "fubon-j"
+      ],
+      "resetCadence": "billing_cycle",
+      "maxRewardTWD": 1000,
+      "description": "日韓泰實體單筆滿 NT$1,000 且當季登錄，加碼 +3% 每季上限 NT$1,000（刷約 NT$33,333）。"
+    },
+    {
+      "id": "sinopac-sport-5pct",
+      "name": "永豐 SPORT 卡指定行動支付/運動加碼上限",
+      "cardIds": [
+        "sinopac-sport"
+      ],
+      "resetCadence": "billing_cycle",
+      "maxRewardTWD": 200,
+      "description": "運動達標 7,000 卡路里 + 永豐自扣：基本 1% 無上限 + 任務加碼 1%（上限 50 豐點）+ 指定通路 3%（上限 150 豐點），月最高刷 NT$5,000。"
+    },
+    {
+      "id": "ubot-jiho-jp-pay",
+      "name": "聯邦吉鶴卡日本 Apple/Google Pay +2.5% 加碼",
+      "cardIds": [
+        "ubot-jiho"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 600,
+      "description": "2027 H1 新制：日本實體商店綁定 Apple Pay / Google Pay 加碼 +2.5%，月上限 NT$600（刷 NT$24,000）。"
+    },
+    {
+      "id": "esun-unicard-bonus",
+      "name": "玉山 Unicard 百大特店加碼上限",
+      "cardIds": [
+        "esun-unicard"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 1000,
+      "description": "簡單選（+2%）與任意選（+2.5%）每月上限 1,000 e point；UP 選（+3.5%）每月上限 5,000 e point。"
+    },
+    {
+      "id": "esun-kumamon-jp-6pct",
+      "name": "玉山熊本熊卡指定日本商店 +6% 加碼",
+      "cardIds": [
+        "esun-kumamon"
+      ],
+      "resetCadence": "billing_cycle",
+      "maxRewardTWD": 500,
+      "description": "日本指定商店 / Suica 儲值登錄後加碼 +6%，每期上限 NT$500（刷約 NT$8,333）。"
+    },
+    {
+      "id": "hsbc-diamond-3pct",
+      "name": "滙豐匯鑽卡指定通路 3%（可翻倍 6%）上限",
+      "cardIds": [
+        "hsbc-diamond"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 2000,
+      "description": "街口支付、momo、Uber Eats、PayPal、Agoda 等 20+ 指定通路享 3%，每月上限 NT$2,000（達翻倍條件等值 6%）。"
+    },
+    {
+      "id": "dbs-eco-overseas-4pct",
+      "name": "星展 eco 永續卡指定海外實體 +4% 加碼",
+      "cardIds": [
+        "dbs-eco"
+      ],
+      "resetCadence": "billing_cycle",
+      "maxRewardTWD": 600,
+      "description": "日/韓/泰/新/美/歐實體商店 1% 無上限 + 4% 加碼，每期帳單上限 600 點（刷 NT$15,000）。"
+    },
+    {
+      "id": "firstbank-ileo-bonus",
+      "name": "第一銀行 iLEO 卡指定通路/行動支付加碼",
+      "cardIds": [
+        "firstbank-ileo"
+      ],
+      "resetCadence": "billing_cycle",
+      "maxRewardTWD": 500,
+      "description": "外幣/指定通路/LINE Pay/街口享 0.5% 無上限 + 1.5% 加碼，每期帳單上限 NT$500（刷 NT$33,333）。"
     }
   ],
   "cards": [
@@ -887,6 +967,631 @@
           "requiresRegistration": false,
           "condition": "僅限 Netflix、ChatGPT、Gemini (Google One/Services)、Steam、Nintendo、PlayStation（Disney+ 與 Spotify 已移除）。",
           "capNote": "上限 NT$100/期（刷 NT$1,000，超額硬斷崖歸 0%）"
+        }
+      ]
+    },
+    {
+      "id": "fubon-j",
+      "name": "台北富邦 J 卡",
+      "shortName": "富邦 J 卡",
+      "issuer": "台北富邦銀行",
+      "issuerCode": "fubon",
+      "accentColor": "#0284C7",
+      "rewardCurrency": "LINE POINTS / 現金（依卡別）",
+      "rewardUnit": "元/點",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": "2026-12-31",
+      "nextMilestoneDate": "2026-12-31",
+      "nextMilestoneLabel": "2026/12/31 到期，月底 AI 排程追蹤 2027 續延",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "fubon_j_jpkrth",
+          "name": "日韓泰實體最高 6%",
+          "rateLabel": "基本 3% 無上限 + 登錄滿千 3%（季上限 NT$1,000）",
+          "effectiveFrom": "2026-04-01",
+          "effectiveTo": "2026-12-31",
+          "switchable": false,
+          "highlights": [
+            "日本、韓國、泰國一般消費 3% 無上限",
+            "當地實體單筆滿 NT$1,000 並登錄再加碼 3%（合計 6%）",
+            "Apple Pay 儲值 Suica/PASMO/ICOCA 單筆滿 NT$2,000 登錄最高 10%"
+          ]
+        },
+        {
+          "id": "fubon_j_domestic",
+          "name": "國內一般消費",
+          "rateLabel": "1% 無上限",
+          "effectiveFrom": "2026-04-01",
+          "effectiveTo": "2026-12-31",
+          "switchable": false,
+          "highlights": [
+            "免切換，國內一般消費 1% 無上限（須設定指定帳單條件）"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "台灣最熱門旅日/旅韓/旅泰神卡，免切換享 3% 無上限",
+        "日本三大交通卡（Suica/PASMO/ICOCA）Apple Pay 儲值登錄享最高 10%"
+      ],
+      "exclusions": [
+        "加碼 3% 需單筆滿 NT$1,000 且當季完成限量登錄",
+        "超商、全聯等非一般消費不計回饋"
+      ],
+      "bonusConditions": [
+        {
+          "title": "日韓泰實體單筆滿千 +3% 活動",
+          "requiresRegistration": true,
+          "condition": "日、韓、泰實體商店單筆消費滿 NT$1,000 且於當季完成限量登錄。",
+          "capNote": "每季每戶加碼上限 NT$1,000",
+          "period": "2026/10/1–2026/12/31"
+        },
+        {
+          "title": "Suica / PASMO / ICOCA Apple Pay 儲值最高 10%",
+          "requiresRegistration": true,
+          "condition": "以 Apple Pay 綁定 JCB 版 J 卡單筆儲值滿 NT$2,000 並於指定時段完成登錄。",
+          "capNote": "加碼 +7% 上限 NT$200"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "富邦 J 卡日韓泰活動頁",
+          "url": "https://cardpromote.taipeifubon.com.tw/promotion/Detail?sn=C000307",
+          "type": "html"
+        },
+        {
+          "label": "富邦 J 卡交通卡 10%",
+          "url": "https://cardpromote.taipeifubon.com.tw/promotion/Detail?sn=C000305",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "sinopac-sport",
+      "name": "永豐 SPORT 卡",
+      "shortName": "永豐 SPORT",
+      "issuer": "永豐銀行",
+      "issuerCode": "sinopac",
+      "accentColor": "#F97316",
+      "rewardCurrency": "豐點（1 點 = NT$1）",
+      "rewardUnit": "點",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-11-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "2027 H1 延續 5% 行動支付權益",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "sport_mobile_pay",
+          "name": "指定行動支付 / 運動通路 5%",
+          "rateLabel": "基本 1% 無上限 + 任務 1% + 通路 3% = 5%",
+          "effectiveFrom": "2026-11-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "綁定 Apple Pay / Google Pay / Samsung Pay / Garmin Pay 最高 5%",
+            "免切換方案，國內外一般消費最高 2%"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "台灣熱門 Apple Pay / Google Pay 感應行動支付高回饋卡",
+        "每月運動達 7,000 卡路里 + 永豐帳戶自動扣繳即可解鎖最高 5%"
+      ],
+      "exclusions": [
+        "加碼部分有上限（1% 上限 50 點、3% 上限 150 點，月刷 NT$5,000 封頂）",
+        "LINE Pay / 街口支付不適用指定 3% 加碼（僅計一般最高 2%）",
+        "超商、全聯、保費與分期不回饋"
+      ],
+      "bonusConditions": [
+        {
+          "title": "汗水不白流運動任務 + 自扣",
+          "requiresRegistration": false,
+          "condition": "下載汗水不白流 App 同步每月消耗 7,000 卡路里（或 Apple Watch 圓滿畫圈 10 次）＋永豐帳戶自動扣繳信用卡費。",
+          "capNote": "加碼 1% 上限 50 豐點 + 通路 3% 上限 150 豐點（月刷 NT$5,000）",
+          "period": "2026/11/1–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "永豐 SPORT 卡官網",
+          "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/sportcard.html",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "ubot-jiho",
+      "name": "聯邦 吉鶴卡",
+      "shortName": "聯邦吉鶴卡",
+      "issuer": "聯邦銀行",
+      "issuerCode": "ubot",
+      "accentColor": "#0891B2",
+      "rewardCurrency": "刷卡金（現金折抵）",
+      "rewardUnit": "元",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2027-01-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "2027/1/1 新升級：日本實體 3.5%、國內無腦 2%",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "jiho_japan",
+          "name": "日本旅遊最高 6%",
+          "rateLabel": "日本 2.5% 無上限 + 自扣登錄 1% + 行動支付 2.5%",
+          "effectiveFrom": "2027-01-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "日本消費 2.5% 無上限；綁聯邦自扣 + 登錄實體 3.5% 無上限",
+            "日本實體綁定 Apple Pay / Google Pay 再加碼 2.5%（最高 6%，月上限 NT$600）"
+          ]
+        },
+        {
+          "id": "jiho_domestic",
+          "name": "國內無腦一般消費",
+          "rateLabel": "最高 2% 無上限",
+          "effectiveFrom": "2027-01-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "基本 1% 無上限 + 聯邦帳戶自動扣繳加碼 1% = 國內無腦 2%"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "2027 年全新升級：免切換、國內一般消費 2% 無上限",
+        "日本實體消費自扣登錄 3.5% 無上限，行動支付最高 6%"
+      ],
+      "exclusions": [
+        "超商、全聯與部分代收付非一般消費回饋項目",
+        "日本行動支付 +2.5% 每月上限 NT$600"
+      ],
+      "bonusConditions": [
+        {
+          "title": "聯邦自扣 + 日本實體登錄加碼",
+          "requiresRegistration": true,
+          "condition": "綁定聯邦存款帳戶自動扣繳信用卡款，且於活動頁完成登錄。",
+          "capNote": "日本實體 +1% 無上限；Apple/Google Pay +2.5% 月上限 NT$600",
+          "period": "2027/1/1–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "聯邦吉鶴卡 2027 官方活動頁",
+          "url": "https://activity.ubot.com.tw/2027JiHoCard/japan.htm",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "ubot-laidian",
+      "name": "聯邦 賴點卡",
+      "shortName": "聯邦賴點卡",
+      "issuer": "聯邦銀行",
+      "issuerCode": "ubot",
+      "accentColor": "#16A34A",
+      "rewardCurrency": "LINE POINTS",
+      "rewardUnit": "點",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2027-01-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "2027/1/1 新升級：國內 LINE Pay 免切 2%、國外 3% 無上限",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "laidian_all",
+          "name": "國內免切換 2% / 國外 3% 無上限",
+          "rateLabel": "國內最高 2% 無上限｜國外 3% 無上限",
+          "effectiveFrom": "2027-01-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "主打免切換直覺刷，國內一般消費最高 2% LINE POINTS 無上限",
+            "國外消費（含歐洲指定國家實體）3% 無上限",
+            "指定餐飲速食 LINE Pay 消費再加碼最高 5%（月上限 100 點）"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "LINE POINTS 免切換無腦代表卡，2027 年國內 2% / 國外 3% 無上限",
+        "含歐洲實體消費 3% 無上限，簡單好懂"
+      ],
+      "exclusions": [
+        "指定餐飲 5% 加碼需透過 LINE Pay 付款且受每月 100 點上限限制",
+        "需綁定聯邦帳戶自扣始達最高國內 2%"
+      ],
+      "bonusConditions": [
+        {
+          "title": "聯邦帳戶自扣加碼條件",
+          "requiresRegistration": false,
+          "condition": "原始 1% 無上限，綁定聯邦銀行存款帳戶自動扣繳信用卡款再享國內 +1%（合計 2% 無上限）。",
+          "period": "2027/1/1–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "聯邦賴點卡 2027 官方活動頁",
+          "url": "https://activity.ubot.com.tw/2027LaiDianCard/index.htm",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "esun-unicard",
+      "name": "玉山 Unicard",
+      "shortName": "玉山 Unicard",
+      "issuer": "玉山銀行",
+      "issuerCode": "esun",
+      "accentColor": "#0F766E",
+      "rewardCurrency": "玉山 e point（1 點 = NT$1）",
+      "rewardUnit": "點",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "2027 H1 延續三大方案（簡單選 3% / 任意選 3.5% / UP選 4.5%）",
+      "switchablePlans": true,
+      "plans": [
+        {
+          "id": "unicard_simple",
+          "name": "簡單選",
+          "rateLabel": "百大特店 3%（加碼上限 1,000 點/月）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": true,
+          "highlights": [
+            "免選預設方案，涵蓋 LINE Pay、蝦皮、momo、新光三越、遠百、華航、日韓泰等"
+          ]
+        },
+        {
+          "id": "unicard_choice",
+          "name": "任意選（自選 8 家）",
+          "rateLabel": "3.5%（加碼上限 1,000 點/月）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": true,
+          "highlights": [
+            "從百大特店自選最多 8 家最常消費通路享 3.5%"
+          ]
+        },
+        {
+          "id": "unicard_up",
+          "name": "UP 選（任務或訂閱制）",
+          "rateLabel": "4.5%（加碼上限 5,000 點/月）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": true,
+          "highlights": [
+            "完成上月刷 3 萬+平均資產任務，或扣 199 e point 訂閱解鎖百大特店 4.5%"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "玉山主力全方位點數卡，百大特店涵蓋 LINE Pay、百貨、航空、網購與海外",
+        "一般消費最高 1% 無上限（須帳單 e 化＋玉山台幣自扣）"
+      ],
+      "exclusions": [
+        "每月切換簡單選/任意選/變更特店上限 30 次；訂閱 UP 選當月不可切回",
+        "超商、全聯、保費（除指定聯名壽險活動外）不適用百大加碼"
+      ],
+      "bonusConditions": [
+        {
+          "title": "基本 1% 與 UP 選任務條件",
+          "requiresRegistration": false,
+          "condition": "須申請帳單 e 化＋玉山台幣帳戶自動扣繳享基本 1% 無上限。UP 選需達成任務或以 199 e point 訂閱。",
+          "capNote": "簡單/任意選加碼上限 1,000 點/月；UP 選 5,000 點/月",
+          "period": "2026/7/1–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "玉山 Unicard 官網",
+          "url": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/unicard",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "esun-kumamon",
+      "name": "玉山 熊本熊卡（日圓雙幣）",
+      "shortName": "玉山熊本熊",
+      "issuer": "玉山銀行",
+      "issuerCode": "esun",
+      "accentColor": "#111827",
+      "rewardCurrency": "現金（當期帳單直接折抵）",
+      "rewardUnit": "元",
+      "roundingMode": "floor",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "JPY",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2026-12-31",
+      "nextMilestoneDate": "2026-12-31",
+      "nextMilestoneLabel": "日本指定商店最高 8.5%，月底追蹤 2027 續期",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "kumamon_jp",
+          "name": "日本旅遊最高 8.5%",
+          "rateLabel": "日本一般 2.5% 無上限 + 指定商店 6%（上限 NT$500/期）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2026-12-31",
+          "switchable": false,
+          "highlights": [
+            "日本地區消費筆筆 2.5% 現金回饋無上限",
+            "Suica 儲值、藥妝/電器等指定日本商店登錄再加碼 6% = 8.5%"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "台灣最夯可愛卡面日圓雙幣卡，日本旅遊現金回饋王者",
+        "國內一般消費 0.5% 無上限（需帳單 e 化 + 玉山自扣）"
+      ],
+      "exclusions": [
+        "指定商店 +6% 活動需登錄，每歸戶每期回饋上限 NT$500",
+        "台灣國內回饋率僅 0.5%，主要適合日本消費"
+      ],
+      "bonusConditions": [
+        {
+          "title": "指定日本商店 / Suica 儲值 +6% 活動",
+          "requiresRegistration": true,
+          "condition": "須至玉山官網完成活動登錄，並於指定日本藥妝/電器/交通卡通路消費。",
+          "capNote": "每期加碼上限 NT$500",
+          "period": "2026/7/1–2026/12/31"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "玉山熊本熊卡官網",
+          "url": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/kumamon_card",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "hsbc-diamond",
+      "name": "滙豐 匯鑽卡",
+      "shortName": "滙豐匯鑽卡",
+      "issuer": "滙豐銀行",
+      "issuerCode": "hsbc",
+      "accentColor": "#B91C1C",
+      "rewardCurrency": "現金積點（滿門檻可翻倍）",
+      "rewardUnit": "元",
+      "roundingMode": "floor",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2026-12-31",
+      "nextMilestoneDate": "2026-12-31",
+      "nextMilestoneLabel": "指定通路 3% / 翻倍 6%，月底追蹤 2027 續延",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "diamond_selected",
+          "name": "20+ 指定通路 3%（達成翻倍 6%）",
+          "rateLabel": "一般/保費 1% 無上限｜指定 3%（可翻倍 6%）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2026-12-31",
+          "switchable": false,
+          "highlights": [
+            "涵蓋街口支付、momo、Uber Eats、PayPal、Agoda、Booking.com、Netflix、Disney+",
+            "每月回饋上限 NT$2,000（刷 NT$66,666 才頂滿！）"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "街口支付綁定神卡！免切換即享 3%（達成條件翻倍等效 6%）",
+        "保費不限險種 1% 現金積點無上限；電子帳單終身免年費"
+      ],
+      "exclusions": [
+        "點數翻倍 6% 須累積滿 5,000 點且持有滙豐帳戶資產達 NT$10 萬",
+        "LINE Pay 已非指定 3% 通路（僅計一般 1%）"
+      ],
+      "bonusConditions": [
+        {
+          "title": "點數翻倍 6% 忠實客戶條件",
+          "requiresRegistration": false,
+          "condition": "累積現金積點達 5,000 點，且持有滙豐銀行帳戶往來資產達新台幣 10 萬元以上，即可 5,000 點兌換 NT$10,000（等值翻倍 6%）。",
+          "capNote": "3% 每月上限 NT$2,000",
+          "period": "2026/7/1–2026/12/31"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "滙豐匯鑽卡官網",
+          "url": "https://www.hsbc.com.tw/credit-cards/products/cashback-titanium/",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "dbs-eco",
+      "name": "星展 eco 永續卡",
+      "shortName": "星展 eco",
+      "issuer": "星展銀行",
+      "issuerCode": "dbs",
+      "accentColor": "#059669",
+      "rewardCurrency": "現金積點",
+      "rewardUnit": "點",
+      "roundingMode": "floor",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "nextMilestoneDate": "2026-12-31",
+      "nextMilestoneLabel": "2026/12/31 到期，月底追蹤 2027 新權益",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "dbs_eco_overseas",
+          "name": "日韓泰新美歐實體 5%",
+          "rateLabel": "1% 無上限 + 4% 加碼（每期上限 600 點）",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "switchable": false,
+          "highlights": [
+            "日本、韓國、泰國、新加坡、美洲、歐洲實體商店最高 5%",
+            "國內外一般消費、保費與超商街口皆享 1% 無上限"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "涵蓋歐美日韓泰新 6 大旅遊地區實體 5% 的熱門旅遊卡",
+        "Tesla 充電 / Gogoro 電池資費等綠色通路最高 10%"
+      ],
+      "exclusions": [
+        "海外實體 +4% 每期帳單上限 600 點（刷 NT$15,000 封頂）",
+        "線上海外網購僅享基本 1% 無上限"
+      ],
+      "bonusConditions": [
+        {
+          "title": "指定 6 大地區海外實體 +4% 加碼",
+          "requiresRegistration": false,
+          "condition": "限日本、韓國、泰國、新加坡、美洲、歐洲地區之「實體商店」刷卡消費（免登錄）。",
+          "capNote": "每期帳單上限 600 點（刷 NT$15,000）",
+          "period": "2026/1/1–2026/12/31"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "星展 eco 永續卡官網",
+          "url": "https://www.dbs.com.tw/personal-zh/cards/dbs_eco/index.html",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "ctbc-linepay",
+      "name": "中國信託 LINE Pay 卡",
+      "shortName": "中信 LINE Pay",
+      "issuer": "中國信託銀行",
+      "issuerCode": "ctbc",
+      "accentColor": "#0D9488",
+      "rewardCurrency": "LINE POINTS",
+      "rewardUnit": "點",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "nextMilestoneDate": "2026-12-31",
+      "nextMilestoneLabel": "國外實體 2.8% 無上限，月底追蹤 2027 權益",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "ctbc_lp_base",
+          "name": "國外實體 2.8% / 一般 1% 無上限",
+          "rateLabel": "國外實體 2.8% 無上限｜國內外一般 1% 無上限",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-12-31",
+          "switchable": false,
+          "highlights": [
+            "台灣流通量最高的 LINE POINTS 信用卡之一",
+            "國外實體商店 2.8% 無上限，不定期搭配脆自遊登錄最高 5%+"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "免切換無腦累積 LINE POINTS（1 點 = NT$1）",
+        "國外實體 2.8% 無上限，適合懶人出國大額消費"
+      ],
+      "exclusions": [
+        "脆自遊國外實體 5% 限量登錄活動排除部分歐洲地區國家",
+        "超商、全聯不計 LINE POINTS 回饋"
+      ],
+      "bonusConditions": [
+        {
+          "title": "綁定 LINE Pay 帳戶與國外登錄加碼",
+          "requiresRegistration": false,
+          "condition": "需將卡片綁定至 LINE Pay 會員帳戶始可正常入點；國外實體 2.8% 免登錄無上限。",
+          "period": "2026/1/1–2026/12/31"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "中信 LINE Pay 卡官網",
+          "url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/index.html",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "firstbank-ileo",
+      "name": "第一銀行 iLEO 卡",
+      "shortName": "一銀 iLEO",
+      "issuer": "第一銀行",
+      "issuerCode": "firstbank",
+      "accentColor": "#059669",
+      "rewardCurrency": "現金回饋",
+      "rewardUnit": "元",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "指定行動支付與外幣通路最高 2%",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "ileo_bonus",
+          "name": "行動支付 / 外幣 / 指定通路 2%",
+          "rateLabel": "基本 0.5% 無上限 + 1.5% 加碼（上限 NT$500/期）",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "綁定 LINE Pay / 街口支付享 2% 現金回饋",
+            "外幣消費、航空與指定網購同享 2%（每期加碼上限 NT$500）"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "小資族愛用低門檻數位現金回饋卡",
+        "LINE Pay / 街口支付免切換享 2%（含 0.5% 無上限 + 1.5% 上限 NT$500）"
+      ],
+      "exclusions": [
+        "超商、全聯與特約商店分期不回饋",
+        "國內非指定一般消費僅 0.5%"
+      ],
+      "bonusConditions": [
+        {
+          "title": "指定行動支付與外幣通路加碼",
+          "requiresRegistration": false,
+          "condition": "綁定 LINE Pay、街口支付或於外幣/指定通路一般消費免登錄享 +1.5%。",
+          "capNote": "每期帳單加碼上限 NT$500（刷 NT$33,333）",
+          "period": "2026/1/1–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "一銀 iLEO 卡官網",
+          "url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690685937",
+          "type": "html"
         }
       ]
     }

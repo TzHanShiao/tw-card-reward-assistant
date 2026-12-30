@@ -76,11 +76,13 @@ export default function App() {
         <header className="sticky top-0 z-20 flex items-center justify-between bg-[#0f52ba] px-4 py-3 text-white shadow-xs">
           <div>
             <h1 className="text-[15px] font-extrabold tracking-tight leading-tight">
-              刷卡回饋快查｜台灣 8 卡助理
+              刷卡回饋快查｜台灣信用卡助理
             </h1>
             <p className="text-[11px] text-blue-100">
-              {profile.preview2027 ? '2027 H1 新制預覽模式' : '2026 H2 現行條款'} ·{' '}
-              {profile.enabledCardIds.length} 張卡比價中
+              {profile.preview2027 ? '2027 H1 新制預覽' : '2026 H2 現行條款'} ·{' '}
+              {profile.compareScope === 'all_cards'
+                ? `比較全部 ${rulesetState.ruleset.cards.length} 張收錄卡`
+                : `僅比對持有 ${profile.enabledCardIds.length} / ${rulesetState.ruleset.cards.length} 張`}
             </p>
           </div>
           <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold">

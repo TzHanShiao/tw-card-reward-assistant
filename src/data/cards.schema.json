@@ -54,7 +54,7 @@
     "cards": {
       "type": "array",
       "minItems": 8,
-      "maxItems": 8,
+      "maxItems": 30,
       "items": {
         "type": "object",
         "required": [
@@ -91,13 +91,37 @@
               "sinopac-dual-usd",
               "taishin-richart",
               "hsbc-travel-infinite",
-              "esun-ubear"
+              "esun-ubear",
+              "fubon-j",
+              "sinopac-sport",
+              "ubot-jiho",
+              "ubot-laidian",
+              "esun-unicard",
+              "esun-kumamon",
+              "hsbc-diamond",
+              "dbs-eco",
+              "ctbc-linepay",
+              "firstbank-ileo"
             ]
           },
           "name": { "type": "string", "minLength": 2 },
           "shortName": { "type": "string", "minLength": 2 },
           "issuer": { "type": "string", "minLength": 2 },
-          "issuerCode": { "type": "string", "enum": ["cathay", "sinopac", "taishin", "hsbc", "esun"] },
+          "issuerCode": {
+            "type": "string",
+            "enum": [
+              "cathay",
+              "sinopac",
+              "taishin",
+              "hsbc",
+              "esun",
+              "fubon",
+              "ubot",
+              "dbs",
+              "ctbc",
+              "firstbank"
+            ]
+          },
           "accentColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
           "rewardCurrency": { "type": "string" },
           "rewardUnit": { "type": "string" },

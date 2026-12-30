@@ -13,7 +13,7 @@ test.describe('Taiwan 8-Card Reward Assistant E2E (Mobile 390x844 & Single-File)
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('http://127.0.0.1:4173');
 
-    await expect(page.getByText('刷卡回饋快查｜台灣 8 卡助理')).toBeVisible();
+    await expect(page.getByText('刷卡回饋快查｜台灣信用卡助理')).toBeVisible();
     // Verify no horizontal overflow on 390px Android viewport
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -23,6 +23,12 @@ test.describe('Taiwan 8-Card Reward Assistant E2E (Mobile 390x844 & Single-File)
     // Tab 1: Switch to 2027 preview and verify 壽司郎 -> 台新 Richart Chill刷 2.0 (10% = NT$120)
     await page.getByTestId('toggle-preview-2027').click();
     await expect(page.getByTestId('card-result-taishin-richart')).toContainText('+NT$120');
+
+    // Toggle compare scope to all 18 cards and back to owned 8 cards
+    await page.getByTestId('toggle-compare-scope').click();
+    await expect(page.getByTestId('toggle-compare-scope')).toContainText('比對全部 (18 張)');
+    await page.getByTestId('toggle-compare-scope').click();
+    await expect(page.getByTestId('toggle-compare-scope')).toContainText('僅比對持有 (8)');
 
     // Test interactive Category Picker bottom sheet & separated amount input
     await page.getByTestId('btn-open-category-picker').click();
@@ -44,7 +50,7 @@ test.describe('Taiwan 8-Card Reward Assistant E2E (Mobile 390x844 & Single-File)
 
     // Tab 2: Wallet Rules Compendium
     await page.getByTestId('nav-tab-rules').click();
-    await expect(page.getByText('8 張主力卡官方權益庫')).toBeVisible();
+    await expect(page.getByText('熱門信用卡官方權益庫（18 張）')).toBeVisible();
 
     // Tab 3: AI Monitor -> check OTA & run manual offline audit & toggle 2027 diff rollback
     await page.getByTestId('nav-tab-monitor').click();
@@ -54,12 +60,15 @@ test.describe('Taiwan 8-Card Reward Assistant E2E (Mobile 390x844 & Single-File)
     await page.getByTestId('btn-run-manual-audit').click();
     await expect(page.getByTestId('manual-audit-output')).toContainText('離線確定性稽核完成');
 
-    // Tab 4: Settings persistence across reload
+    // Tab 4: Settings card holding selector & persistence across reload
     await page.getByTestId('nav-tab-settings').click();
+    await expect(page.getByTestId('card-holding-selector')).toBeVisible();
+    await page.getByTestId('holding-card-fubon-j').click();
     await page.getByTestId('select-dawho-tier').selectOption('DAWHO_PLUS');
     await page.reload();
     await page.getByTestId('nav-tab-settings').click();
     await expect(page.getByTestId('select-dawho-tier')).toHaveValue('DAWHO_PLUS');
+    await expect(page.getByTestId('card-holding-selector')).toContainText('9 / 18');
 
     // Tab 5: AI Studio Export
     await page.getByTestId('nav-tab-export').click();
@@ -74,7 +83,7 @@ test.describe('Taiwan 8-Card Reward Assistant E2E (Mobile 390x844 & Single-File)
     await page.setViewportSize({ width: 390, height: 844 });
     const singleFileUrl = pathToFileURL(path.resolve(process.cwd(), 'dist-single/index.html')).href;
     await page.goto(singleFileUrl);
-    await expect(page.getByText('刷卡回饋快查｜台灣 8 卡助理')).toBeVisible();
+    await expect(page.getByText('刷卡回饋快查｜台灣信用卡助理')).toBeVisible();
     await page.getByTestId('quick-query-input').fill('歐洲 500 歐元');
     await expect(page.getByTestId('card-result-sinopac-dual-eur')).toContainText('歐元幣倍卡');
     expect(errors).toEqual([]);

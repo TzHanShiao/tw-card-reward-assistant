@@ -8,12 +8,17 @@ interface WalletRulesViewProps {
 }
 
 const ISSUER_FILTERS = [
-  { id: 'all', label: '全部 8 卡' },
+  { id: 'all', label: '全部' },
   { id: 'cathay', label: '國泰' },
-  { id: 'sinopac', label: '永豐 (4)' },
+  { id: 'sinopac', label: '永豐' },
   { id: 'taishin', label: '台新' },
   { id: 'hsbc', label: '滙豐' },
   { id: 'esun', label: '玉山' },
+  { id: 'fubon', label: '富邦' },
+  { id: 'ubot', label: '聯邦' },
+  { id: 'dbs', label: '星展' },
+  { id: 'ctbc', label: '中信' },
+  { id: 'firstbank', label: '一銀' },
 ] as const;
 
 export function WalletRulesView({ ruleset }: WalletRulesViewProps) {
@@ -30,7 +35,9 @@ export function WalletRulesView({ ruleset }: WalletRulesViewProps) {
       <div className="rounded-2xl bg-white p-3.5 shadow-xs border border-slate-200/80">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900">8 張主力卡官方權益庫</h2>
+            <h2 className="text-base font-extrabold text-slate-900">
+              熱門信用卡官方權益庫（{ruleset.cards.length} 張）
+            </h2>
             <p className="text-xs text-slate-500">
               驗證基準日：{ruleset.verifiedDate}｜版本 {ruleset.rulesetVersion}
             </p>

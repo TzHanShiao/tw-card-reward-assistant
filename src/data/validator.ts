@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { CardId, CardRuleset } from '../types/card';
 
+/** The original 8 core cards held by default */
 export const REQUIRED_CARD_IDS: readonly CardId[] = [
   'cathay-cube',
   'sinopac-dawho',
@@ -10,6 +11,20 @@ export const REQUIRED_CARD_IDS: readonly CardId[] = [
   'taishin-richart',
   'hsbc-travel-infinite',
   'esun-ubear',
+] as const;
+
+export const ALL_SUPPORTED_CARD_IDS: readonly CardId[] = [
+  ...REQUIRED_CARD_IDS,
+  'fubon-j',
+  'sinopac-sport',
+  'ubot-jiho',
+  'ubot-laidian',
+  'esun-unicard',
+  'esun-kumamon',
+  'hsbc-diamond',
+  'dbs-eco',
+  'ctbc-linepay',
+  'firstbank-ileo',
 ] as const;
 
 const DateRegex = /^\d{4}-\d{2}-\d{2}$/;
@@ -51,6 +66,29 @@ const CardIdSchema = z.enum([
   'taishin-richart',
   'hsbc-travel-infinite',
   'esun-ubear',
+  'fubon-j',
+  'sinopac-sport',
+  'ubot-jiho',
+  'ubot-laidian',
+  'esun-unicard',
+  'esun-kumamon',
+  'hsbc-diamond',
+  'dbs-eco',
+  'ctbc-linepay',
+  'firstbank-ileo',
+]);
+
+const IssuerCodeSchema = z.enum([
+  'cathay',
+  'sinopac',
+  'taishin',
+  'hsbc',
+  'esun',
+  'fubon',
+  'ubot',
+  'dbs',
+  'ctbc',
+  'firstbank',
 ]);
 
 const CapGroupSchema = z.object({
@@ -77,7 +115,7 @@ const CardRuleSchema = z.object({
   name: z.string().min(2),
   shortName: z.string().min(2),
   issuer: z.string().min(2),
-  issuerCode: z.enum(['cathay', 'sinopac', 'taishin', 'hsbc', 'esun']),
+  issuerCode: IssuerCodeSchema,
   accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   rewardCurrency: z.string().min(1),
   rewardUnit: z.string().min(1),
@@ -111,7 +149,7 @@ export const CardRulesetSchema = z.object({
   }),
   dgpaHolidays2026_2027: z.array(z.string().regex(DateRegex)),
   capGroups: z.array(CapGroupSchema).min(4),
-  cards: z.array(CardRuleSchema).length(8),
+  cards: z.array(CardRuleSchema).min(8).max(30),
 });
 
 export interface ValidationResult {
@@ -122,7 +160,6 @@ export interface ValidationResult {
 
 /**
  * Layer 1 (Zod schema) + Layer 2 (Domain Invariants) validation.
- * Used by both client JSON import/OTA sync and the monthly AI audit pipeline.
  */
 export function validateCardRuleset(raw: unknown): ValidationResult {
   const parsed = CardRulesetSchema.safeParse(raw);
@@ -136,8 +173,14 @@ export function validateCardRuleset(raw: unknown): ValidationResult {
   const ruleset = parsed.data as CardRuleset;
   const invariantErrors: string[] = [];
 
-  // Invariant 1: All 8 required card IDs must exist exactly once (prevents silent card drops)
-  const seenIds = new Set(ruleset.cards.map((c) => c.id));
+  // Invariant 1: All 8 core card IDs must exist (prevents silent card drops)
+  const seenIds = new Set<string>();
+  for (const card of ruleset.cards) {
+    if (seenIds.has(card.id)) {
+      invariantErrors.push(`Duplicate cardId: ${card.id}`);
+    }
+    seenIds.add(card.id);
+  }
   for (const requiredId of REQUIRED_CARD_IDS) {
     if (!seenIds.has(requiredId)) {
       invariantErrors.push(`Missing required cardId: ${requiredId}`);
@@ -156,7 +199,7 @@ export function validateCardRuleset(raw: unknown): ValidationResult {
     }
   }
 
-  // Invariant 3: SinoPac 3 dual-currency cards MUST share both billing_cycle (+4%) & calendar_month (+2%) cap groups
+  // Invariant 3: SinoPac 3 dual-currency cards share both billing_cycle (+4%) & calendar_month (+2%) cap groups
   const dual4Cap = ruleset.capGroups.find((g) => g.id === 'sinopac-dual-selected-4pct');
   const dual2Cap = ruleset.capGroups.find((g) => g.id === 'sinopac-dual-newapp-2pct');
   const dualIds: CardId[] = ['sinopac-dual-eur', 'sinopac-dual-jpy', 'sinopac-dual-usd'];

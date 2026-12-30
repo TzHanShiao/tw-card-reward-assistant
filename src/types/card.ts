@@ -36,7 +36,29 @@ export type CardId =
   | 'sinopac-dual-usd'
   | 'taishin-richart'
   | 'hsbc-travel-infinite'
-  | 'esun-ubear';
+  | 'esun-ubear'
+  | 'fubon-j'
+  | 'sinopac-sport'
+  | 'ubot-jiho'
+  | 'ubot-laidian'
+  | 'esun-unicard'
+  | 'esun-kumamon'
+  | 'hsbc-diamond'
+  | 'dbs-eco'
+  | 'ctbc-linepay'
+  | 'firstbank-ileo';
+
+export type IssuerCode =
+  | 'cathay'
+  | 'sinopac'
+  | 'taishin'
+  | 'hsbc'
+  | 'esun'
+  | 'fubon'
+  | 'ubot'
+  | 'dbs'
+  | 'ctbc'
+  | 'firstbank';
 
 export type RoundingMode = 'floor' | 'round_half_up' | 'ceil' | 'none';
 export type CapResetCadence = 'billing_cycle' | 'calendar_month';
@@ -109,7 +131,7 @@ export interface CardRuleDefinition {
   name: string;
   shortName: string;
   issuer: string;
-  issuerCode: 'cathay' | 'sinopac' | 'taishin' | 'hsbc' | 'esun';
+  issuerCode: IssuerCode;
   accentColor: string;
   rewardCurrency: string;
   rewardUnit: string;
@@ -145,7 +167,7 @@ export interface CardRuleset {
 export interface OfficialSourceEntry {
   id: string;
   bank: string;
-  issuerCode: 'cathay' | 'sinopac' | 'taishin' | 'hsbc' | 'esun';
+  issuerCode: IssuerCode;
   cardIds: CardId[];
   title: string;
   url: string;
@@ -175,6 +197,7 @@ export interface CapUsageEntry {
 
 export interface UserProfile {
   enabledCardIds: CardId[];
+  compareScope: 'owned_only' | 'all_cards';
   cube: {
     level: 1 | 2 | 3;
     network: 'VISA' | 'MC' | 'JCB';
@@ -206,6 +229,15 @@ export interface UserProfile {
   esun: {
     hasEBill: boolean;
     hasAutoDebit: boolean;
+  };
+  popularCards: {
+    unicardPlan: 'simple' | 'choice' | 'up';
+    sportMissionMet: boolean;
+    diamondDoubled: boolean;
+    fubonJRegistered: boolean;
+    ubotAutoDebit: boolean;
+    ubotRegistered: boolean;
+    kumamonRegistered: boolean;
   };
   planMode: 'optimal_switch' | 'current_plan_only';
   includeFxFeeInNet: boolean;

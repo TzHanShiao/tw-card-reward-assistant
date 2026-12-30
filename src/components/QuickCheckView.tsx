@@ -339,6 +339,26 @@ export function QuickCheckView({ ruleset, profile, onUpdateProfile }: QuickCheck
         >
           {profile.includeFxFeeInNet ? '已扣 1.5% 海外費' : '未扣海外費'}
         </button>
+
+        <button
+          type="button"
+          data-testid="toggle-compare-scope"
+          onClick={() =>
+            onUpdateProfile({
+              ...profile,
+              compareScope: profile.compareScope === 'owned_only' ? 'all_cards' : 'owned_only',
+            })
+          }
+          className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+            profile.compareScope === 'owned_only'
+              ? 'bg-amber-50 text-amber-900 border border-amber-200'
+              : 'bg-purple-50 text-purple-900 border border-purple-200'
+          }`}
+        >
+          {profile.compareScope === 'owned_only'
+            ? `僅比對持有 (${profile.enabledCardIds.length})`
+            : `比對全部 (${ruleset.cards.length} 張)`}
+        </button>
       </div>
 
       {/* Section 1: 通路 / 商家 (Separated Search Bar + Interactive Category Picker Trigger) */}

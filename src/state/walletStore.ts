@@ -32,6 +32,7 @@ export function getBundledRuleset(): CardRuleset {
 export function createDefaultProfile(): UserProfile {
   return {
     enabledCardIds: [...REQUIRED_CARD_IDS],
+    compareScope: 'owned_only',
     cube: {
       level: 2,
       network: 'VISA',
@@ -64,6 +65,15 @@ export function createDefaultProfile(): UserProfile {
       hasEBill: true,
       hasAutoDebit: true,
     },
+    popularCards: {
+      unicardPlan: 'simple',
+      sportMissionMet: true,
+      diamondDoubled: false,
+      fubonJRegistered: true,
+      ubotAutoDebit: true,
+      ubotRegistered: true,
+      kumamonRegistered: true,
+    },
     planMode: 'optimal_switch',
     includeFxFeeInNet: true,
     preview2027: false,
@@ -82,6 +92,7 @@ export function loadUserProfile(): UserProfile {
     return {
       ...defaults,
       ...parsed,
+      compareScope: parsed.compareScope === 'all_cards' ? 'all_cards' : 'owned_only',
       cube: { ...defaults.cube, ...(parsed.cube ?? {}) },
       sinopac: {
         ...defaults.sinopac,
@@ -95,6 +106,7 @@ export function loadUserProfile(): UserProfile {
       taishin: { ...defaults.taishin, ...(parsed.taishin ?? {}) },
       hsbc: { ...defaults.hsbc, ...(parsed.hsbc ?? {}) },
       esun: { ...defaults.esun, ...(parsed.esun ?? {}) },
+      popularCards: { ...defaults.popularCards, ...(parsed.popularCards ?? {}) },
       capUsage: { ...(parsed.capUsage ?? {}) },
       enabledCardIds:
         Array.isArray(parsed.enabledCardIds) && parsed.enabledCardIds.length > 0

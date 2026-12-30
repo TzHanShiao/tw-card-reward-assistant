@@ -17,8 +17,12 @@ export function recommendCards(
   };
 
   const enabledSet = new Set(profile.enabledCardIds);
-  const results = ruleset.cards
-    .filter((card) => enabledSet.has(card.id))
+  const cardsToEvaluate =
+    profile.compareScope === 'all_cards'
+      ? ruleset.cards
+      : ruleset.cards.filter((card) => enabledSet.has(card.id));
+
+  const results = cardsToEvaluate
     .map((card) => evaluateCard(card, effectiveQuery, profile, ruleset))
     .sort((a, b) => {
       // Eligible cards always rank above excluded cards

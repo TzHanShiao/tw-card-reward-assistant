@@ -141,4 +141,24 @@ describe('M2 Deterministic 8-Card Reward Engine & Parser', () => {
       expect(r.bonusConditions?.length ?? 0).toBeGreaterThanOrEqual(1);
     }
   });
+
+  it('filters by owned_only vs all_cards and evaluates newly added popular Taiwan cards', () => {
+    const profile = createDefaultProfile();
+    const qJp = parseQuickQuery('日本藥妝 10000 日幣 Apple Pay', { txDate: '2026-12-30' }).query;
+
+    const ownedOut = recommendCards(qJp, { ...profile, compareScope: 'owned_only' }, ruleset);
+    expect(ownedOut.results).toHaveLength(8);
+
+    const allOut = recommendCards(qJp, { ...profile, compareScope: 'all_cards' }, ruleset);
+    expect(allOut.results).toHaveLength(18);
+
+    const kumamon = allOut.results.find((r) => r.cardId === 'esun-kumamon')!;
+    const fubonJ = allOut.results.find((r) => r.cardId === 'fubon-j')!;
+    const sport = allOut.results.find((r) => r.cardId === 'sinopac-sport')!;
+    const jiho = allOut.results.find((r) => r.cardId === 'ubot-jiho')!;
+    expect(kumamon.grossRate).toBeCloseTo(0.085, 2);
+    expect(fubonJ.grossRate).toBeCloseTo(0.06, 2);
+    expect(sport.grossRate).toBeCloseTo(0.05, 2);
+    expect(jiho.grossRate).toBeCloseTo(0.06, 2);
+  });
 });

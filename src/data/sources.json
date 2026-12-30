@@ -3,7 +3,9 @@
     "id": "cathay-cube-main",
     "bank": "國泰世華銀行",
     "issuerCode": "cathay",
-    "cardIds": ["cathay-cube"],
+    "cardIds": [
+      "cathay-cube"
+    ],
     "title": "CUBE 卡權益介紹（AEM JSON）",
     "url": "https://www.cathay-cube.com.tw/content/cub-aem-cs/zh-tw/cathaybk/personal/product/credit-card/cards/cube.model.json",
     "format": "json",
@@ -15,7 +17,9 @@
     "id": "cathay-cube-list",
     "bank": "國泰世華銀行",
     "issuerCode": "cathay",
-    "cardIds": ["cathay-cube"],
+    "cardIds": [
+      "cathay-cube"
+    ],
     "title": "CUBE 卡各方案通路清單（AEM JSON）",
     "url": "https://www.cathay-cube.com.tw/content/cub-aem-cs/zh-tw/cathaybk/personal/product/credit-card/cards/cube-list.model.json",
     "format": "json",
@@ -27,7 +31,9 @@
     "id": "cathay-cube-20261215-notice",
     "bank": "國泰世華銀行",
     "issuerCode": "cathay",
-    "cardIds": ["cathay-cube"],
+    "cardIds": [
+      "cathay-cube"
+    ],
     "title": "CUBE 卡 2027 H1 權益與 2027/3/1 上限公告",
     "url": "https://www.cathay-cube.com.tw/content/cub-aem-cs/zh-tw/cathaybk/personal/about/news/announcement/announcement/2026/1215.model.json",
     "format": "json",
@@ -39,7 +45,9 @@
     "id": "cathay-cube-conditions",
     "bank": "國泰世華銀行",
     "issuerCode": "cathay",
-    "cardIds": ["cathay-cube"],
+    "cardIds": [
+      "cathay-cube"
+    ],
     "title": "國泰世華一般消費排除項目",
     "url": "https://www.cathay-cube.com.tw/content/cub-aem-cs/zh-tw/cathaybk/personal/event/overview/credit-card/bonus/rule/conditions.model.json",
     "format": "json",
@@ -51,7 +59,9 @@
     "id": "sinopac-dawho-official",
     "bank": "永豐銀行",
     "issuerCode": "sinopac",
-    "cardIds": ["sinopac-dawho"],
+    "cardIds": [
+      "sinopac-dawho"
+    ],
     "title": "永豐 DAWHO 現金回饋卡官方介紹",
     "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/DAWHO.html",
     "format": "html",
@@ -63,7 +73,9 @@
     "id": "sinopac-dawho-2027h1",
     "bank": "永豐銀行",
     "issuerCode": "sinopac",
-    "cardIds": ["sinopac-dawho"],
+    "cardIds": [
+      "sinopac-dawho"
+    ],
     "title": "DAWHO 2027 上半年優惠活動頁",
     "url": "https://dawho.tw/hot/2027h1offer/",
     "format": "html",
@@ -75,7 +87,11 @@
     "id": "sinopac-dual-official",
     "bank": "永豐銀行",
     "issuerCode": "sinopac",
-    "cardIds": ["sinopac-dual-eur", "sinopac-dual-jpy", "sinopac-dual-usd"],
+    "cardIds": [
+      "sinopac-dual-eur",
+      "sinopac-dual-jpy",
+      "sinopac-dual-usd"
+    ],
     "title": "永豐幣倍卡官方介紹（歐元/日圓/美金）",
     "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/dual-currency-card.html",
     "format": "html",
@@ -87,7 +103,11 @@
     "id": "sinopac-dual-dawho-page",
     "bank": "永豐銀行",
     "issuerCode": "sinopac",
-    "cardIds": ["sinopac-dual-eur", "sinopac-dual-jpy", "sinopac-dual-usd"],
+    "cardIds": [
+      "sinopac-dual-eur",
+      "sinopac-dual-jpy",
+      "sinopac-dual-usd"
+    ],
     "title": "DAWHO 幣倍卡權益說明頁",
     "url": "https://dawho.tw/about/dual-currency-card/",
     "format": "html",
@@ -99,7 +119,11 @@
     "id": "sinopac-dual-rate-table-png",
     "bank": "永豐銀行",
     "issuerCode": "sinopac",
-    "cardIds": ["sinopac-dual-eur", "sinopac-dual-jpy", "sinopac-dual-usd"],
+    "cardIds": [
+      "sinopac-dual-eur",
+      "sinopac-dual-jpy",
+      "sinopac-dual-usd"
+    ],
     "title": "永豐幣倍卡權益費率圖表（PNG）",
     "url": "https://bank.sinopac.com/upload/sinopac/picture/1a2643ccbe900000a516.png",
     "format": "png",
@@ -111,7 +135,12 @@
     "id": "sinopac-general-notice",
     "bank": "永豐銀行",
     "issuerCode": "sinopac",
-    "cardIds": ["sinopac-dawho", "sinopac-dual-eur", "sinopac-dual-jpy", "sinopac-dual-usd"],
+    "cardIds": [
+      "sinopac-dawho",
+      "sinopac-dual-eur",
+      "sinopac-dual-jpy",
+      "sinopac-dual-usd"
+    ],
     "title": "永豐信用卡一般消費與排除公告",
     "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/news/20260421090303483000000000000890.html",
     "format": "html",
@@ -123,7 +152,9 @@
     "id": "taishin-richart-main",
     "bank": "台新銀行",
     "issuerCode": "taishin",
-    "cardIds": ["taishin-richart"],
+    "cardIds": [
+      "taishin-richart"
+    ],
     "title": "台新 Richart 卡 7+1 切換刷官方權益頁",
     "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/",
     "format": "html",
@@ -135,7 +166,9 @@
     "id": "taishin-chill-2027q1",
     "bank": "台新銀行",
     "issuerCode": "taishin",
-    "cardIds": ["taishin-richart"],
+    "cardIds": [
+      "taishin-richart"
+    ],
     "title": "台新 Richart 卡 Chill 刷 2.0（2027 Q1 預告）",
     "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/ab46dfa7-5d88-11f1-b50f-0050568c09e3",
     "format": "html",
@@ -147,7 +180,9 @@
     "id": "taishin-restricted-items",
     "bank": "台新銀行",
     "issuerCode": "taishin",
-    "cardIds": ["taishin-richart"],
+    "cardIds": [
+      "taishin-richart"
+    ],
     "title": "台新銀行不回饋項目說明",
     "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/rights/notice/restricteditems/",
     "format": "html",
@@ -159,7 +194,9 @@
     "id": "hsbc-travel-infinite-main",
     "bank": "滙豐銀行",
     "issuerCode": "hsbc",
-    "cardIds": ["hsbc-travel-infinite"],
+    "cardIds": [
+      "hsbc-travel-infinite"
+    ],
     "title": "滙豐旅人無限卡官方產品與優惠頁",
     "url": "https://www.hsbc.com.tw/credit-cards/products/travel/visa-infinite/",
     "format": "html",
@@ -171,7 +208,9 @@
     "id": "hsbc-travel-instruction-pdf",
     "bank": "滙豐銀行",
     "issuerCode": "hsbc",
-    "cardIds": ["hsbc-travel-infinite"],
+    "cardIds": [
+      "hsbc-travel-infinite"
+    ],
     "title": "滙豐旅人卡回饋辦法與排除項目（PDF）",
     "url": "https://www.hsbc.com.tw/content/dam/hsbc/tw/docs/credit-cards/instruction.pdf",
     "format": "pdf",
@@ -183,12 +222,154 @@
     "id": "esun-ubear-main",
     "bank": "玉山銀行",
     "issuerCode": "esun",
-    "cardIds": ["esun-ubear"],
+    "cardIds": [
+      "esun-ubear"
+    ],
     "title": "玉山 U Bear 信用卡官方權益頁",
     "url": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/u-bear",
     "format": "html",
     "fetchMode": "http1_browser_headers",
     "effectiveTo": "2027-02-28",
     "notes": "基本 0.5%/1%、網購+2%（上限 NT$150）、數位訂閱 10% 僅限 6 家（上限 NT$100 硬斷崖）"
+  },
+  {
+    "id": "fubon-j-jpkrth",
+    "bank": "台北富邦銀行",
+    "issuerCode": "fubon",
+    "cardIds": [
+      "fubon-j"
+    ],
+    "title": "富邦 J 卡日韓泰旅遊最高 6%",
+    "url": "https://cardpromote.taipeifubon.com.tw/promotion/Detail?sn=C000307",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2026-12-31",
+    "notes": "日韓泰基本 3% 無上限 + 滿千登錄 3%"
+  },
+  {
+    "id": "sinopac-sport-main",
+    "bank": "永豐銀行",
+    "issuerCode": "sinopac",
+    "cardIds": [
+      "sinopac-sport"
+    ],
+    "title": "永豐 SPORT 卡官方介紹",
+    "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/sportcard.html",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "運動 7,000 卡路里最高 5% 豐點"
+  },
+  {
+    "id": "ubot-jiho-2027",
+    "bank": "聯邦銀行",
+    "issuerCode": "ubot",
+    "cardIds": [
+      "ubot-jiho"
+    ],
+    "title": "聯邦吉鶴卡 2027 活動頁",
+    "url": "https://activity.ubot.com.tw/2027JiHoCard/japan.htm",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "日本實體 3.5% / 國內無腦 2%"
+  },
+  {
+    "id": "ubot-laidian-2027",
+    "bank": "聯邦銀行",
+    "issuerCode": "ubot",
+    "cardIds": [
+      "ubot-laidian"
+    ],
+    "title": "聯邦賴點卡 2027 活動頁",
+    "url": "https://activity.ubot.com.tw/2027LaiDianCard/index.htm",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "國內 LINE Pay 2% / 國外 3% 無上限"
+  },
+  {
+    "id": "esun-unicard-main",
+    "bank": "玉山銀行",
+    "issuerCode": "esun",
+    "cardIds": [
+      "esun-unicard"
+    ],
+    "title": "玉山 Unicard 官方權益頁",
+    "url": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/unicard",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "簡單選 3% / 任意選 3.5% / UP 選 4.5%"
+  },
+  {
+    "id": "esun-kumamon-main",
+    "bank": "玉山銀行",
+    "issuerCode": "esun",
+    "cardIds": [
+      "esun-kumamon"
+    ],
+    "title": "玉山熊本熊卡官方權益頁",
+    "url": "https://www.esunbank.com/zh-tw/personal/credit-card/intro/bank-card/kumamon_card",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2026-12-31",
+    "notes": "日本一般 2.5% 無上限 + 指定商店 6%"
+  },
+  {
+    "id": "hsbc-diamond-main",
+    "bank": "滙豐銀行",
+    "issuerCode": "hsbc",
+    "cardIds": [
+      "hsbc-diamond"
+    ],
+    "title": "滙豐匯鑽卡官方權益頁",
+    "url": "https://www.hsbc.com.tw/credit-cards/products/cashback-titanium/",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2026-12-31",
+    "notes": "街口/momo/Uber Eats 等 3%（可翻倍 6%）"
+  },
+  {
+    "id": "dbs-eco-main",
+    "bank": "星展銀行",
+    "issuerCode": "dbs",
+    "cardIds": [
+      "dbs-eco"
+    ],
+    "title": "星展 eco 永續卡官方權益頁",
+    "url": "https://www.dbs.com.tw/personal-zh/cards/dbs_eco/index.html",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2026-12-31",
+    "notes": "日韓泰新美歐實體 5%（上限 600 點）"
+  },
+  {
+    "id": "ctbc-linepay-main",
+    "bank": "中國信託銀行",
+    "issuerCode": "ctbc",
+    "cardIds": [
+      "ctbc-linepay"
+    ],
+    "title": "中信 LINE Pay 卡官方活動頁",
+    "url": "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/index.html",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2026-12-31",
+    "notes": "國外實體 2.8% 無上限 / 國內外 1%"
+  },
+  {
+    "id": "firstbank-ileo-main",
+    "bank": "第一銀行",
+    "issuerCode": "firstbank",
+    "cardIds": [
+      "firstbank-ileo"
+    ],
+    "title": "第一銀行 iLEO 卡官方權益頁",
+    "url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690685937",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "LINE Pay/街口/外幣最高 2%"
   }
 ]

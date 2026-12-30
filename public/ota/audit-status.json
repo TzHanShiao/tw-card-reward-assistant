@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "rulesetVersion": "2026.12.24-v1",
-  "auditedAt": "2026-12-26T16:12:59.190Z",
+  "rulesetVersion": "2026.12.30-v2",
+  "auditedAt": "2026-12-30T03:41:08.296Z",
   "nextScheduledAuditUtc8": "2026-12-31 22:17 (UTC+8)",
   "rulesUrl": "./cards-rules.v1.json",
-  "rulesSha256": "617c6250033bd94158e364e316a3be5b4e5c1ec570d216d6c391f3f026fa2577",
+  "rulesSha256": "ae4c936e0e4ad43eb79ce16cde581038d9cec0fd76a8768af96ddd06882a6c32",
   "governanceMode": "manual_pr",
   "changesCount": 0,
   "changesSummary": "已同步 2026 H2 / 2027 H1 驗證規則至靜態 OTA。",
@@ -13,35 +13,70 @@
       "issuerCode": "cathay",
       "bank": "國泰世華銀行",
       "status": "ok",
-      "checkedAt": "2026-12-26T16:12:59.160Z",
+      "checkedAt": "2026-12-30T03:41:08.249Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "sinopac",
       "bank": "永豐銀行",
       "status": "ok",
-      "checkedAt": "2026-12-26T16:12:59.160Z",
+      "checkedAt": "2026-12-30T03:41:08.250Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "taishin",
       "bank": "台新銀行",
       "status": "ok",
-      "checkedAt": "2026-12-26T16:12:59.160Z",
+      "checkedAt": "2026-12-30T03:41:08.250Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "hsbc",
       "bank": "滙豐銀行",
       "status": "ok",
-      "checkedAt": "2026-12-26T16:12:59.160Z",
+      "checkedAt": "2026-12-30T03:41:08.250Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "esun",
       "bank": "玉山銀行",
       "status": "ok",
-      "checkedAt": "2026-12-26T16:12:59.160Z",
+      "checkedAt": "2026-12-30T03:41:08.250Z",
+      "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
+    },
+    {
+      "issuerCode": "fubon",
+      "bank": "台北富邦銀行",
+      "status": "ok",
+      "checkedAt": "2026-12-30T03:41:08.250Z",
+      "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
+    },
+    {
+      "issuerCode": "ubot",
+      "bank": "聯邦銀行",
+      "status": "ok",
+      "checkedAt": "2026-12-30T03:41:08.250Z",
+      "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
+    },
+    {
+      "issuerCode": "dbs",
+      "bank": "星展銀行",
+      "status": "ok",
+      "checkedAt": "2026-12-30T03:41:08.250Z",
+      "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
+    },
+    {
+      "issuerCode": "ctbc",
+      "bank": "中國信託銀行",
+      "status": "ok",
+      "checkedAt": "2026-12-30T03:41:08.250Z",
+      "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
+    },
+    {
+      "issuerCode": "firstbank",
+      "bank": "第一銀行",
+      "status": "ok",
+      "checkedAt": "2026-12-30T03:41:08.250Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     }
   ]

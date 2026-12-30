@@ -1267,6 +1267,869 @@ function evaluateEsunUBear(
   });
 }
 
+/**
+ * 9. 台北富邦 J 卡
+ */
+function evaluateFubonJ(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+
+  if (query.category === 'convenience_store' || query.category === 'supermarket') {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '超商與全聯非富邦 J 卡一般消費回饋通路（0%）',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '元/點',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings,
+      formulaExplanation: '排除通路 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  // Suica / PASMO / ICOCA Apple Pay >= NT$2,000 -> up to 10% (3% base + 7% cap NT$200)
+  if (query.merchantId === 'suica' && query.paymentMethod === 'apple_pay') {
+    const baseReward = roundReward(amount * 0.03, 'round_half_up');
+    const bonusEligible = amount >= 2000 && profile.popularCards.fubonJRegistered;
+    const bonusReward = bonusEligible ? Math.min(200, roundReward(amount * 0.07, 'round_half_up')) : 0;
+    const grossRewardTWD = baseReward + bonusReward;
+    const netRewardTWD = grossRewardTWD - fxFeeTWD;
+    if (amount < 2000) warnings.push('日本交通卡加碼 7% 須單筆滿 NT$2,000 並登錄');
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: bonusEligible ? '交通卡儲值最高 10%' : '日本一般 3%',
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : 0.03,
+      fxFeeRate,
+      netRate: amount > 0 ? netRewardTWD / amount : 0.03 - fxFeeRate,
+      grossRewardTWD,
+      fxFeeTWD,
+      netRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '元/點',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings,
+      formulaExplanation: `基本 3% NT$${baseReward}${bonusReward > 0 ? ` + 交通卡加碼7% NT$${bonusReward}（上限200）` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+      matchedRuleLabel: bonusEligible ? '交通卡最高 10%' : '日本一般 3%',
+    });
+  }
+
+  const isJpKrTh = query.region === 'JP' || query.txCurrency === 'JPY';
+  if (isJpKrTh) {
+    const baseReward = roundReward(amount * 0.03, 'round_half_up');
+    const used = getUsedReward(profile, 'fubon-j-jpkrth-3pct');
+    const rem = Math.max(0, 1000 - used);
+    const qualifiesBonus = query.channel === 'physical' && amount >= 1000 && profile.popularCards.fubonJRegistered;
+    const rawBonus = qualifiesBonus ? roundReward(amount * 0.03, 'round_half_up') : 0;
+    const earnedBonus = Math.min(rawBonus, rem);
+    if (query.channel === 'physical' && amount < 1000) {
+      warnings.push('富邦 J 卡日韓泰 +3% 加碼須單筆滿 NT$1,000 並登錄');
+    }
+    const grossRewardTWD = baseReward + earnedBonus;
+    const netRewardTWD = grossRewardTWD - fxFeeTWD;
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: qualifiesBonus ? '日韓泰實體 6%' : '日韓泰一般 3%',
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : 0.03,
+      fxFeeRate,
+      netRate: amount > 0 ? netRewardTWD / amount : 0.03 - fxFeeRate,
+      grossRewardTWD,
+      fxFeeTWD,
+      netRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '元/點',
+      currencyMatchBonus: false,
+      capImpacts: qualifiesBonus
+        ? [
+            {
+              capGroupId: 'fubon-j-jpkrth-3pct',
+              capGroupName: '富邦 J 卡日韓泰 +3% 季上限',
+              resetCadence: 'billing_cycle',
+              maxRewardTWD: 1000,
+              usedRewardBeforeTWD: used,
+              remainingBeforeTWD: rem,
+              earnedRewardTWD: earnedBonus,
+              clippedRewardTWD: Math.max(0, rawBonus - earnedBonus),
+              hardCliffApplied: false,
+            },
+          ]
+        : [],
+      warnings,
+      formulaExplanation: `日韓泰基本 3% NT$${baseReward}${earnedBonus > 0 ? ` + 滿千登錄3% NT$${earnedBonus}` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+      matchedRuleLabel: qualifiesBonus ? '日韓泰最高 6%' : '日韓泰 3% 無上限',
+    });
+  }
+
+  const baseReward = roundReward(amount * 0.01, 'round_half_up');
+  const netRewardTWD = baseReward - fxFeeTWD;
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: '一般消費 1%',
+    requiresPlanSwitch: false,
+    grossRate: 0.01,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : 0.01 - fxFeeRate,
+    grossRewardTWD: baseReward,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: baseReward,
+    rewardUnitLabel: '元/點',
+    currencyMatchBonus: false,
+    capImpacts: [],
+    warnings,
+    formulaExplanation: `一般消費 1% = NT$${baseReward}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: '一般 1% 無上限',
+  });
+}
+
+/**
+ * 10. 永豐 SPORT 卡
+ */
+function evaluateSinopacSport(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+
+  if (
+    query.category === 'convenience_store' ||
+    query.category === 'supermarket' ||
+    query.category === 'insurance' ||
+    query.installmentType !== 'none'
+  ) {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '超商、全聯、保費與分期非永豐 SPORT 卡回饋項目（0%）',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '豐點',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings,
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  const missionMet = profile.popularCards.sportMissionMet;
+  const isTapWallet = PHYSICAL_TAP_WALLETS.has(query.paymentMethod);
+  const base1 = roundReward(amount * 0.01, 'round_half_up');
+  const used = getUsedReward(profile, 'sinopac-sport-5pct');
+  const rem = Math.max(0, 200 - used);
+  const missionBonus = missionMet ? Math.min(50, roundReward(amount * 0.01, 'round_half_up')) : 0;
+  const channelBonus = missionMet && isTapWallet ? Math.min(150, roundReward(amount * 0.03, 'round_half_up')) : 0;
+  const cappedAdd = Math.min(rem, missionBonus + channelBonus);
+  const grossRewardTWD = base1 + cappedAdd;
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  if (!missionMet) {
+    warnings.push('尚未勾選「SPORT 運動達 7,000 卡路里任務」，目前僅計基本 1%');
+  } else if (isTapWallet && amount > 5000) {
+    warnings.push('SPORT 卡行動支付 5% 月刷 NT$5,000 達加碼上限，超額回落 1%');
+  }
+
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: missionMet && isTapWallet ? '行動支付 5%' : missionMet ? '任務一般 2%' : '基本 1%',
+    requiresPlanSwitch: false,
+    grossRate: amount > 0 ? grossRewardTWD / amount : 0.01,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : 0.01 - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: '豐點',
+    currencyMatchBonus: false,
+    capImpacts:
+      missionMet && isTapWallet
+        ? [
+            {
+              capGroupId: 'sinopac-sport-5pct',
+              capGroupName: 'SPORT 卡加碼上限（任務+通路）',
+              resetCadence: 'billing_cycle',
+              maxRewardTWD: 200,
+              usedRewardBeforeTWD: used,
+              remainingBeforeTWD: rem,
+              earnedRewardTWD: cappedAdd,
+              clippedRewardTWD: Math.max(0, missionBonus + channelBonus - cappedAdd),
+              hardCliffApplied: false,
+            },
+          ]
+        : [],
+    warnings,
+    formulaExplanation: `基本 1% NT$${base1}${cappedAdd > 0 ? ` + 任務/支付加碼 NT$${cappedAdd}` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: missionMet && isTapWallet ? '行動支付最高 5%' : missionMet ? '一般 2%' : '基本 1%',
+  });
+}
+
+/**
+ * 11. 聯邦 吉鶴卡 (2027 H1 升級)
+ */
+function evaluateUbotJiho(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+
+  if (query.category === 'convenience_store' || query.category === 'supermarket') {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '超商與全聯非聯邦吉鶴卡一般回饋項目（0%）',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings,
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  const isJp = query.region === 'JP' || query.txCurrency === 'JPY';
+  if (isJp) {
+    const autoBonus = profile.popularCards.ubotAutoDebit && profile.popularCards.ubotRegistered && query.channel === 'physical' ? 0.01 : 0;
+    const baseJp = roundReward(amount * (0.025 + autoBonus), 'round_half_up');
+    const isPay = APPLE_GOOGLE_PAY.has(query.paymentMethod) && query.channel === 'physical';
+    const used = getUsedReward(profile, 'ubot-jiho-jp-pay');
+    const rem = Math.max(0, 600 - used);
+    const rawPay = isPay ? roundReward(amount * 0.025, 'round_half_up') : 0;
+    const earnedPay = Math.min(rawPay, rem);
+    const grossRewardTWD = baseJp + earnedPay;
+    const netRewardTWD = grossRewardTWD - fxFeeTWD;
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: isPay ? '日本行動支付最高 6%' : autoBonus > 0 ? '日本實體 3.5%' : '日本一般 2.5%',
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : 0.025,
+      fxFeeRate,
+      netRate: amount > 0 ? netRewardTWD / amount : 0.025 - fxFeeRate,
+      grossRewardTWD,
+      fxFeeTWD,
+      netRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: false,
+      capImpacts: isPay
+        ? [
+            {
+              capGroupId: 'ubot-jiho-jp-pay',
+              capGroupName: '吉鶴卡日本 Apple/Google Pay +2.5%',
+              resetCadence: 'calendar_month',
+              maxRewardTWD: 600,
+              usedRewardBeforeTWD: used,
+              remainingBeforeTWD: rem,
+              earnedRewardTWD: earnedPay,
+              clippedRewardTWD: Math.max(0, rawPay - earnedPay),
+              hardCliffApplied: false,
+            },
+          ]
+        : [],
+      warnings,
+      formulaExplanation: `日本 ${(2.5 + autoBonus * 100).toFixed(1)}% NT$${baseJp}${earnedPay > 0 ? ` + Pay2.5% NT$${earnedPay}` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+      matchedRuleLabel: isPay ? '日本最高 6%' : autoBonus > 0 ? '日本實體 3.5% 無上限' : '日本 2.5% 無上限',
+    });
+  }
+
+  const domRate = profile.popularCards.ubotAutoDebit ? 0.02 : 0.01;
+  const grossRewardTWD = roundReward(amount * domRate, 'round_half_up');
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: domRate === 0.02 ? '國內無腦 2%' : '國內基本 1%',
+    requiresPlanSwitch: false,
+    grossRate: domRate,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : domRate - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: '元',
+    currencyMatchBonus: false,
+    capImpacts: [],
+    warnings,
+    formulaExplanation: `國內免切換 ${(domRate * 100).toFixed(0)}% = NT$${grossRewardTWD}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: domRate === 0.02 ? '國內無腦 2% 無上限' : '國內基本 1%',
+  });
+}
+
+/**
+ * 12. 聯邦 賴點卡 (2027 H1 升級)
+ */
+function evaluateUbotLaidian(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+
+  if (query.category === 'convenience_store' || query.category === 'supermarket') {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '超商與全聯不計聯邦賴點卡 LINE POINTS 回饋',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '點',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings,
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  const rate = foreign ? 0.03 : profile.popularCards.ubotAutoDebit ? 0.02 : 0.01;
+  const grossRewardTWD = roundReward(amount * rate, 'round_half_up');
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: foreign ? '國外 3% 無上限' : rate === 0.02 ? '國內免切換 2%' : '國內基本 1%',
+    requiresPlanSwitch: false,
+    grossRate: rate,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : rate - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: 'LINE POINTS',
+    currencyMatchBonus: false,
+    capImpacts: [],
+    warnings,
+    formulaExplanation: `${foreign ? '國外 3% 無上限' : `國內 ${(rate * 100).toFixed(0)}%`} = ${grossRewardTWD} 點${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: foreign ? '國外 3% 無上限' : rate === 0.02 ? '國內免切換 2%' : '基本 1%',
+  });
+}
+
+/**
+ * 13. 玉山 Unicard
+ */
+function evaluateEsunUnicard(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+
+  if (query.category === 'convenience_store' || query.category === 'supermarket') {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '超商與全聯非玉山 Unicard 百大特店加碼項目',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: 'e point',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings,
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  const baseRate = profile.esun.hasEBill && profile.esun.hasAutoDebit ? 0.01 : 0;
+  const isSelected =
+    query.paymentMethod === 'line_pay' ||
+    query.category === 'department_store' ||
+    query.category === 'ecommerce_tw' ||
+    query.category === 'travel_airline' ||
+    foreign;
+
+  const plan = profile.popularCards.unicardPlan;
+  const bonusRate = isSelected ? (plan === 'up' ? 0.035 : plan === 'choice' ? 0.025 : 0.02) : 0;
+  const capMax = plan === 'up' ? 5000 : 1000;
+  const used = getUsedReward(profile, 'esun-unicard-bonus');
+  const rem = Math.max(0, capMax - used);
+  const baseReward = roundReward(amount * baseRate, 'round_half_up');
+  const rawBonus = roundReward(amount * bonusRate, 'round_half_up');
+  const earnedBonus = Math.min(rawBonus, rem);
+  const grossRewardTWD = baseReward + earnedBonus;
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  const planName = plan === 'up' ? 'UP 選' : plan === 'choice' ? '任意選' : '簡單選';
+  if (plan === 'up') {
+    warnings.push('UP 選需符合上月刷 3 萬+資產任務或扣 199 e point 訂閱');
+  }
+
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: isSelected ? `${planName} ${((baseRate + bonusRate) * 100).toFixed(1).replace(/\.0$/, '')}%` : '一般 1%',
+    requiresPlanSwitch: false,
+    grossRate: amount > 0 ? grossRewardTWD / amount : baseRate + bonusRate,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : baseRate + bonusRate - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: 'e point',
+    currencyMatchBonus: false,
+    capImpacts: isSelected
+      ? [
+          {
+            capGroupId: 'esun-unicard-bonus',
+            capGroupName: `Unicard ${planName} 加碼上限`,
+            resetCadence: 'calendar_month',
+            maxRewardTWD: capMax,
+            usedRewardBeforeTWD: used,
+            remainingBeforeTWD: rem,
+            earnedRewardTWD: earnedBonus,
+            clippedRewardTWD: Math.max(0, rawBonus - earnedBonus),
+            hardCliffApplied: false,
+          },
+        ]
+      : [],
+    warnings,
+    formulaExplanation: `基本 ${(baseRate * 100).toFixed(0)}% NT$${baseReward}${earnedBonus > 0 ? ` + ${planName}加碼 NT$${earnedBonus}` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: isSelected ? `${planName} ${((baseRate + bonusRate) * 100).toFixed(1).replace(/\.0$/, '')}%` : `一般 ${(baseRate * 100).toFixed(0)}%`,
+  });
+}
+
+/**
+ * 14. 玉山 熊本熊卡（日圓雙幣）
+ */
+function evaluateEsunKumamon(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+
+  const isJp = query.region === 'JP' || query.txCurrency === 'JPY';
+  if (isJp) {
+    const baseReward = roundReward(amount * 0.025, 'floor');
+    const qualifiesBonus =
+      profile.popularCards.kumamonRegistered &&
+      (query.merchantId === 'jp_retail' || query.merchantId === 'suica');
+    const used = getUsedReward(profile, 'esun-kumamon-jp-6pct');
+    const rem = Math.max(0, 500 - used);
+    const rawBonus = qualifiesBonus ? roundReward(amount * 0.06, 'floor') : 0;
+    const earnedBonus = Math.min(rawBonus, rem);
+    const grossRewardTWD = baseReward + earnedBonus;
+    const netRewardTWD = grossRewardTWD - fxFeeTWD;
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: qualifiesBonus ? '日本指定最高 8.5%' : '日本一般 2.5%',
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : 0.025,
+      fxFeeRate,
+      netRate: amount > 0 ? netRewardTWD / amount : 0.025 - fxFeeRate,
+      grossRewardTWD,
+      fxFeeTWD,
+      netRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '元折抵',
+      currencyMatchBonus: query.txCurrency === 'JPY',
+      currencyMatchBadge: query.txCurrency === 'JPY' ? '🎯 日圓雙幣直扣選項' : undefined,
+      capImpacts: qualifiesBonus
+        ? [
+            {
+              capGroupId: 'esun-kumamon-jp-6pct',
+              capGroupName: '熊本熊卡指定日本商店 +6% 上限',
+              resetCadence: 'billing_cycle',
+              maxRewardTWD: 500,
+              usedRewardBeforeTWD: used,
+              remainingBeforeTWD: rem,
+              earnedRewardTWD: earnedBonus,
+              clippedRewardTWD: Math.max(0, rawBonus - earnedBonus),
+              hardCliffApplied: false,
+            },
+          ]
+        : [],
+      warnings,
+      formulaExplanation: `日本基本 2.5% NT$${baseReward}${earnedBonus > 0 ? ` + 指定商店6% NT$${earnedBonus}` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+      matchedRuleLabel: qualifiesBonus ? '日本指定最高 8.5%' : '日本 2.5% 無上限',
+    });
+  }
+
+  const baseReward = roundReward(amount * 0.005, 'floor');
+  const netRewardTWD = baseReward - fxFeeTWD;
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: '國內一般 0.5%',
+    requiresPlanSwitch: false,
+    grossRate: 0.005,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : 0.005 - fxFeeRate,
+    grossRewardTWD: baseReward,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: baseReward,
+    rewardUnitLabel: '元折抵',
+    currencyMatchBonus: false,
+    capImpacts: [],
+    warnings,
+    formulaExplanation: `國內一般 0.5% = NT$${baseReward}`,
+    matchedRuleLabel: '一般 0.5% 無上限',
+  });
+}
+
+/**
+ * 15. 滙豐 匯鑽卡
+ */
+function evaluateHsbcDiamond(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+
+  const isSelected =
+    query.paymentMethod === 'jkopay' ||
+    query.merchantId === 'momo' ||
+    query.merchantId === 'agoda' ||
+    query.merchantId === 'booking' ||
+    query.merchantId === 'netflix' ||
+    query.merchantId === 'disney_plus';
+
+  if (isSelected) {
+    const used = getUsedReward(profile, 'hsbc-diamond-3pct');
+    const rem = Math.max(0, 2000 - used);
+    const mult = profile.popularCards.diamondDoubled ? 2 : 1;
+    const raw = roundReward(amount * 0.03, 'floor');
+    const earnedBase = Math.min(raw, rem);
+    const grossRewardTWD = earnedBase * mult;
+    const netRewardTWD = grossRewardTWD - fxFeeTWD;
+    if (profile.popularCards.diamondDoubled) {
+      warnings.push('已套用「帳戶達 10 萬 + 滿 5,000 點翻倍」等值 6% 試算');
+    }
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: mult === 2 ? '指定通路翻倍 6%' : '指定通路 3%',
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : 0.03 * mult,
+      fxFeeRate,
+      netRate: amount > 0 ? netRewardTWD / amount : 0.03 * mult - fxFeeRate,
+      grossRewardTWD,
+      fxFeeTWD,
+      netRewardTWD,
+      rawPointsOrMiles: earnedBase,
+      rewardUnitLabel: mult === 2 ? '點（翻倍×2）' : '元/點',
+      currencyMatchBonus: false,
+      capImpacts: [
+        {
+          capGroupId: 'hsbc-diamond-3pct',
+          capGroupName: '匯鑽卡指定通路 3% 上限',
+          resetCadence: 'calendar_month',
+          maxRewardTWD: 2000,
+          usedRewardBeforeTWD: used,
+          remainingBeforeTWD: rem,
+          earnedRewardTWD: earnedBase,
+          clippedRewardTWD: Math.max(0, raw - earnedBase),
+          hardCliffApplied: false,
+        },
+      ],
+      warnings,
+      formulaExplanation: `指定通路 3% = ${earnedBase} 點${mult === 2 ? ' × 2（翻倍）' : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+      matchedRuleLabel: mult === 2 ? '指定通路翻倍 6%' : '指定通路 3%',
+    });
+  }
+
+  const baseReward = roundReward(amount * 0.01, 'floor');
+  const netRewardTWD = baseReward - fxFeeTWD;
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: '一般/保費 1% 無上限',
+    requiresPlanSwitch: false,
+    grossRate: 0.01,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : 0.01 - fxFeeRate,
+    grossRewardTWD: baseReward,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: baseReward,
+    rewardUnitLabel: '元/點',
+    currencyMatchBonus: false,
+    capImpacts: [],
+    warnings,
+    formulaExplanation: `一般消費 1% = NT$${baseReward}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: '一般 1% 無上限',
+  });
+}
+
+/**
+ * 16. 星展 eco 永續卡
+ */
+function evaluateDbsEco(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const isSelectedOverseas =
+    foreign &&
+    query.channel === 'physical' &&
+    (query.region === 'JP' || query.region === 'EU_UK' || query.region === 'US' || query.region === 'OTHER_FOREIGN');
+
+  const base1 = roundReward(amount * 0.01, 'floor');
+  if (isSelectedOverseas) {
+    const used = getUsedReward(profile, 'dbs-eco-overseas-4pct');
+    const rem = Math.max(0, 600 - used);
+    const raw4 = roundReward(amount * 0.04, 'floor');
+    const earned4 = Math.min(raw4, rem);
+    const grossRewardTWD = base1 + earned4;
+    const netRewardTWD = grossRewardTWD - fxFeeTWD;
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: '指定海外實體 5%',
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : 0.05,
+      fxFeeRate,
+      netRate: amount > 0 ? netRewardTWD / amount : 0.05 - fxFeeRate,
+      grossRewardTWD,
+      fxFeeTWD,
+      netRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '現金積點',
+      currencyMatchBonus: false,
+      capImpacts: [
+        {
+          capGroupId: 'dbs-eco-overseas-4pct',
+          capGroupName: '星展 eco 海外實體 +4% 上限',
+          resetCadence: 'billing_cycle',
+          maxRewardTWD: 600,
+          usedRewardBeforeTWD: used,
+          remainingBeforeTWD: rem,
+          earnedRewardTWD: earned4,
+          clippedRewardTWD: Math.max(0, raw4 - earned4),
+          hardCliffApplied: false,
+        },
+      ],
+      warnings: [],
+      formulaExplanation: `基本 1% NT$${base1} + 海外實體4% NT$${earned4}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+      matchedRuleLabel: '海外實體最高 5%',
+    });
+  }
+
+  const netRewardTWD = base1 - fxFeeTWD;
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: '一般/保費/超商街口 1%',
+    requiresPlanSwitch: false,
+    grossRate: 0.01,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : 0.01 - fxFeeRate,
+    grossRewardTWD: base1,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: base1,
+    rewardUnitLabel: '現金積點',
+    currencyMatchBonus: false,
+    capImpacts: [],
+    warnings: [],
+    formulaExplanation: `一般 1% 無上限 = ${base1} 點${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: '一般 1% 無上限',
+  });
+}
+
+/**
+ * 17. 中國信託 LINE Pay 卡
+ */
+function evaluateCtbcLinePay(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+
+  if (query.category === 'convenience_store' || query.category === 'supermarket') {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '超商與全聯不計中信 LINE Pay 卡點數回饋',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: 'LINE POINTS',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings: [],
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  const rate = foreign && query.channel === 'physical' ? 0.028 : 0.01;
+  const grossRewardTWD = roundReward(amount * rate, 'round_half_up');
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: rate === 0.028 ? '國外實體 2.8%' : '國內外一般 1%',
+    requiresPlanSwitch: false,
+    grossRate: rate,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : rate - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: 'LINE POINTS',
+    currencyMatchBonus: false,
+    capImpacts: [],
+    warnings: [],
+    formulaExplanation: `${rate === 0.028 ? '國外實體 2.8%' : '一般 1%'} = ${grossRewardTWD} 點${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: rate === 0.028 ? '國外實體 2.8% 無上限' : '一般 1% 無上限',
+  });
+}
+
+/**
+ * 18. 第一銀行 iLEO 卡
+ */
+function evaluateFirstbankIleo(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+
+  if (query.category === 'convenience_store' || query.category === 'supermarket') {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '超商與全聯非一銀 iLEO 一般消費回饋項目',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings: [],
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  const isBonus =
+    foreign ||
+    query.paymentMethod === 'line_pay' ||
+    query.paymentMethod === 'jkopay' ||
+    query.category === 'ecommerce_tw' ||
+    query.category === 'travel_airline';
+
+  const base = roundReward(amount * 0.005, 'round_half_up');
+  const used = getUsedReward(profile, 'firstbank-ileo-bonus');
+  const rem = Math.max(0, 500 - used);
+  const rawBonus = isBonus ? roundReward(amount * 0.015, 'round_half_up') : 0;
+  const earnedBonus = Math.min(rawBonus, rem);
+  const grossRewardTWD = base + earnedBonus;
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: isBonus ? '指定/行動支付 2%' : '一般 0.5%',
+    requiresPlanSwitch: false,
+    grossRate: amount > 0 ? grossRewardTWD / amount : 0.005,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : 0.005 - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: '元',
+    currencyMatchBonus: false,
+    capImpacts: isBonus
+      ? [
+          {
+            capGroupId: 'firstbank-ileo-bonus',
+            capGroupName: 'iLEO 指定/支付 +1.5% 上限',
+            resetCadence: 'billing_cycle',
+            maxRewardTWD: 500,
+            usedRewardBeforeTWD: used,
+            remainingBeforeTWD: rem,
+            earnedRewardTWD: earnedBonus,
+            clippedRewardTWD: Math.max(0, rawBonus - earnedBonus),
+            hardCliffApplied: false,
+          },
+        ]
+      : [],
+    warnings: [],
+    formulaExplanation: `基本 0.5% NT$${base}${earnedBonus > 0 ? ` + 加碼1.5% NT$${earnedBonus}` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: isBonus ? '指定/支付 2%' : '基本 0.5%',
+  });
+}
+
 export function evaluateCard(
   card: CardRuleDefinition,
   query: QueryContext,
@@ -1288,5 +2151,25 @@ export function evaluateCard(
       return evaluateHsbcTravelInfinite(card, query, profile);
     case 'esun-ubear':
       return evaluateEsunUBear(card, query, profile);
+    case 'fubon-j':
+      return evaluateFubonJ(card, query, profile);
+    case 'sinopac-sport':
+      return evaluateSinopacSport(card, query, profile);
+    case 'ubot-jiho':
+      return evaluateUbotJiho(card, query, profile);
+    case 'ubot-laidian':
+      return evaluateUbotLaidian(card, query, profile);
+    case 'esun-unicard':
+      return evaluateEsunUnicard(card, query, profile);
+    case 'esun-kumamon':
+      return evaluateEsunKumamon(card, query, profile);
+    case 'hsbc-diamond':
+      return evaluateHsbcDiamond(card, query, profile);
+    case 'dbs-eco':
+      return evaluateDbsEco(card, query, profile);
+    case 'ctbc-linepay':
+      return evaluateCtbcLinePay(card, query, profile);
+    case 'firstbank-ileo':
+      return evaluateFirstbankIleo(card, query, profile);
   }
 }
