@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { ExternalLink, X, ShieldCheck, AlertCircle, Plane } from 'lucide-react';
 import type { CardRuleDefinition } from '../types/card';
 
@@ -7,17 +9,32 @@ interface CardDetailModalProps {
 }
 
 export function CardDetailModal({ card, onClose }: CardDetailModalProps) {
+  useEffect(() => {
+    if (!card) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [card, onClose]);
+
   if (!card) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-2 sm:items-center"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/50 p-2 sm:items-center"
       onClick={onClose}
     >
       <div
         role="dialog"
+        aria-modal="true"
         aria-label={card.name}
-        className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl"
+        className="max-h-[85dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-2">
@@ -182,6 +199,7 @@ export function CardDetailModal({ card, onClose }: CardDetailModalProps) {
           ))}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

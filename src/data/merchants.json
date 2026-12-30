@@ -47,7 +47,7 @@
     "defaultChannel": "physical",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
-    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2027_10"]
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
   },
   {
     "id": "kurasushi",
@@ -57,7 +57,97 @@
     "defaultChannel": "physical",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
-    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2027_10"]
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "tanzuomali",
+    "name": "碳佐麻里",
+    "aliases": ["碳佐麻里", "碳佐", "tanzuomali"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "umai",
+    "name": "屋馬燒肉",
+    "aliases": ["屋馬", "屋馬燒肉", "umai"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "chaliu",
+    "name": "茶六燒肉堂",
+    "aliases": ["茶六", "茶六燒肉堂", "茶六燒肉", "chaliu"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "haidilao",
+    "name": "海底撈",
+    "aliases": ["海底撈", "haidilao"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "chanchi",
+    "name": "詹記麻辣火鍋",
+    "aliases": ["詹記", "詹記麻辣火鍋", "詹記火鍋"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "wanke",
+    "name": "萬客什鍋",
+    "aliases": ["萬客什鍋", "萬客"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "secondfloor",
+    "name": "貳樓",
+    "aliases": ["貳樓", "second floor", "secondfloor"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "cheogajip",
+    "name": "起家雞",
+    "aliases": ["起家雞", "cheogajip"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "kyochon",
+    "name": "橋村炸雞",
+    "aliases": ["橋村", "橋村炸雞", "kyochon"],
+    "category": "dining",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "cube_dining", "taishin_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
   },
   {
     "id": "kebuke",
@@ -67,7 +157,57 @@
     "defaultChannel": "physical",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
-    "tags": ["dining", "small_payment_dining", "cube_dining", "taishin_chill_2027_10"]
+    "tags": ["dining", "small_payment_dining", "cube_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "50lan",
+    "name": "50嵐",
+    "aliases": ["50嵐", "五十嵐", "50 lan"],
+    "category": "dining_small",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "small_payment_dining", "cube_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "dejeng",
+    "name": "得正",
+    "aliases": ["得正", "dejeng"],
+    "category": "dining_small",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "small_payment_dining", "cube_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "wootea",
+    "name": "五桐號",
+    "aliases": ["五桐號", "wootea"],
+    "category": "dining_small",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "small_payment_dining", "cube_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "guiji",
+    "name": "龜記",
+    "aliases": ["龜記", "guiji"],
+    "category": "dining_small",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "small_payment_dining", "cube_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
+  },
+  {
+    "id": "yomuri",
+    "name": "一沐日",
+    "aliases": ["一沐日", "aniceholiday"],
+    "category": "dining_small",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["dining", "small_payment_dining", "cube_dining", "taishin_chill_2026_10", "taishin_chill_2027_10"]
   },
   {
     "id": "louisa",

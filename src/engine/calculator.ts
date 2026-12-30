@@ -753,7 +753,6 @@ function evaluateTaishinRichart(
 ): RecommendationResult {
   const tags = getMerchantTags(query);
   const warnings: string[] = [];
-  const after2027 = is2027H1(query.txDate);
   const amount = Math.max(0, query.amountTWD);
   const isPayPlusJpKr =
     query.paymentMethod === 'taishin_pay_plus' && (query.region === 'JP' || query.region === 'OTHER_FOREIGN');
@@ -880,8 +879,9 @@ function evaluateTaishinRichart(
         });
       }
 
-      // Chill刷 2.0 (2027/1/1 - 2027/3/31) vs Chill刷 1.0 (2026 H2)
+      // Chill刷 2.0 (2027/1/1 - 2027/3/31) vs Chill刷 1.0 (2026/7/8 - 2026/12/31)
       const inChill2027 = query.txDate >= '2027-01-01' && query.txDate <= '2027-03-31';
+      const inChill2026 = query.txDate >= '2026-07-08' && query.txDate <= '2026-12-31';
       if (inChill2027 && level2) {
         if (tags.has('taishin_chill_2027_10')) {
           candidates.push({
@@ -898,13 +898,22 @@ function evaluateTaishinRichart(
             label: 'Chill刷 2.0 路易莎 5%',
           });
         }
-      } else if (!after2027 && tags.has('taishin_chill_2026') && level2) {
-        candidates.push({
-          planId: 'chill_brush',
-          planName: 'Chill刷 1.0',
-          rate: 0.05,
-          label: '2026 H2 Chill刷 1.0（淘寶 5%）',
-        });
+      } else if (inChill2026 && level2) {
+        if (tags.has('taishin_chill_2026_10')) {
+          candidates.push({
+            planId: 'chill_brush',
+            planName: 'Chill刷 1.0',
+            rate: 0.1,
+            label: 'Chill刷 1.0 指定餐飲/手搖 10%',
+          });
+        } else if (tags.has('taishin_chill_2026')) {
+          candidates.push({
+            planId: 'chill_brush',
+            planName: 'Chill刷 1.0',
+            rate: 0.05,
+            label: '2026 H2 Chill刷 1.0（淘寶 5%）',
+          });
+        }
       }
 
       // 5 core 3.3% plans (only when not LINE Pay unless holiday)

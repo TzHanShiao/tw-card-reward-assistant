@@ -161,4 +161,37 @@ describe('M2 Deterministic 8-Card Reward Engine & Parser', () => {
     expect(sport.grossRate).toBeCloseTo(0.05, 2);
     expect(jiho.grossRate).toBeCloseTo(0.06, 2);
   });
+
+  it('matches 碳佐麻里 and popular Chill刷 brands to 台新 Richart 10% #1 in both 2026-12-30 and 2027-01-15', () => {
+    const profile = createDefaultProfile();
+
+    // 2026-12-30 Chill刷 1.0 (physical card)
+    const q2026Card = parseQuickQuery('碳佐麻里 3000', { txDate: '2026-12-30' }).query;
+    const out2026Card = recommendCards(q2026Card, { ...profile, compareScope: 'all_cards' }, ruleset);
+    expect(out2026Card.results[0].cardId).toBe('taishin-richart');
+    expect(out2026Card.results[0].grossRate).toBeCloseTo(0.1, 4);
+    expect(out2026Card.results[0].appliedPlanName).toContain('Chill刷');
+
+    // 2026-12-30 Chill刷 1.0 (LINE Pay)
+    const q2026Line = parseQuickQuery('碳佐麻里 3000 LINE Pay', { txDate: '2026-12-30' }).query;
+    const out2026Line = recommendCards(q2026Line, { ...profile, compareScope: 'all_cards' }, ruleset);
+    expect(out2026Line.results[0].cardId).toBe('taishin-richart');
+    expect(out2026Line.results[0].grossRate).toBeCloseTo(0.1, 4);
+
+    // 2027-01-15 Chill刷 2.0 (physical card)
+    const q2027Card = parseQuickQuery('碳佐麻里 3000', { txDate: '2027-01-15' }).query;
+    const out2027Card = recommendCards(q2027Card, { ...profile, compareScope: 'all_cards' }, ruleset);
+    expect(out2027Card.results[0].cardId).toBe('taishin-richart');
+    expect(out2027Card.results[0].grossRate).toBeCloseTo(0.1, 4);
+    expect(out2027Card.results[0].appliedPlanName).toContain('Chill刷 2.0');
+
+    // Also spot-check 屋馬燒肉 and 50嵐
+    const umai = recommendCards(parseQuickQuery('屋馬燒肉 2000', { txDate: '2026-12-30' }).query, profile, ruleset);
+    expect(umai.results[0].cardId).toBe('taishin-richart');
+    expect(umai.results[0].grossRate).toBeCloseTo(0.1, 4);
+
+    const lan50 = recommendCards(parseQuickQuery('50嵐 100', { txDate: '2026-12-30' }).query, profile, ruleset);
+    expect(lan50.results[0].cardId).toBe('taishin-richart');
+    expect(lan50.results[0].grossRate).toBeCloseTo(0.1, 4);
+  });
 });

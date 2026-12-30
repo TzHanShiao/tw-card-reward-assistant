@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Calendar,
   Check,
@@ -209,6 +210,20 @@ export function QuickCheckView({ ruleset, profile, onUpdateProfile }: QuickCheck
     () => recommendCards(activeQuery, profile, ruleset),
     [activeQuery, profile, ruleset],
   );
+
+  useEffect(() => {
+    if (!categoryPickerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCategoryPickerOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [categoryPickerOpen]);
 
   const handleSelectPreset = (preset: PresetCategory) => {
     setSelectedPresetId(preset.id);
@@ -595,91 +610,94 @@ export function QuickCheckView({ ruleset, profile, onUpdateProfile }: QuickCheck
         ))}
       </div>
 
-      {/* Interactive Grouped Category Picker Bottom Sheet */}
-      {categoryPickerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-2 sm:items-center"
-          onClick={() => setCategoryPickerOpen(false)}
-        >
+      {/* Interactive Grouped Category Picker Bottom Sheet (portaled to body for mobile reliability) */}
+      {categoryPickerOpen &&
+        createPortal(
           <div
-            role="dialog"
-            aria-label="選擇消費通路類別"
-            data-testid="category-picker-modal"
-            className="flex max-h-[82vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/50 p-2 sm:items-center"
+            onClick={() => setCategoryPickerOpen(false)}
           >
-            {/* Sheet Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <div>
-                <h2 className="text-base font-extrabold text-slate-900">選擇消費通路類別</h2>
-                <p className="text-xs text-slate-500">點選最符合本次消費的分類，系統將自動套用規則</p>
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="選擇消費通路類別"
+              data-testid="category-picker-modal"
+              className="flex max-h-[82dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Sheet Header */}
+              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <div>
+                  <h2 className="text-base font-extrabold text-slate-900">選擇消費通路類別</h2>
+                  <p className="text-xs text-slate-500">點選最符合本次消費的分類，系統將自動套用規則</p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="關閉類別選單"
+                  onClick={() => setCategoryPickerOpen(false)}
+                  className="rounded-full bg-slate-100 p-2 text-slate-600 hover:bg-slate-200"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                aria-label="關閉類別選單"
-                onClick={() => setCategoryPickerOpen(false)}
-                className="rounded-full bg-slate-100 p-2 text-slate-600 hover:bg-slate-200"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            {/* Grouped 2-Column Spacious Cards */}
-            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
-              {CATEGORY_GROUPS.map((group) => {
-                const items = PRESET_CATEGORIES.filter((p) => p.group === group.id);
-                return (
-                  <div key={group.id}>
-                    <div className="mb-2 px-1 text-xs font-bold tracking-wide text-slate-500">
-                      {group.label}
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {items.map((preset) => {
-                        const Icon = preset.icon;
-                        const active = selectedPresetId === preset.id;
-                        return (
-                          <button
-                            key={preset.id}
-                            type="button"
-                            data-testid={`preset-category-${preset.id}`}
-                            onClick={() => handleSelectPreset(preset)}
-                            className={`relative flex min-h-[60px] items-center gap-2.5 rounded-2xl border p-2.5 text-left transition active:scale-[0.98] ${
-                              active
-                                ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-500/20'
-                                : 'border-slate-200 bg-slate-50/70 hover:border-blue-300 hover:bg-white'
-                            }`}
-                          >
-                            <span
-                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${preset.iconColor}`}
+              {/* Grouped 2-Column Spacious Cards */}
+              <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3 space-y-4">
+                {CATEGORY_GROUPS.map((group) => {
+                  const items = PRESET_CATEGORIES.filter((p) => p.group === group.id);
+                  return (
+                    <div key={group.id}>
+                      <div className="mb-2 px-1 text-xs font-bold tracking-wide text-slate-500">
+                        {group.label}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {items.map((preset) => {
+                          const Icon = preset.icon;
+                          const active = selectedPresetId === preset.id;
+                          return (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              data-testid={`preset-category-${preset.id}`}
+                              onClick={() => handleSelectPreset(preset)}
+                              className={`relative flex min-h-[60px] items-center gap-2.5 rounded-2xl border p-2.5 text-left transition active:scale-[0.98] ${
+                                active
+                                  ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-500/20'
+                                  : 'border-slate-200 bg-slate-50/70 hover:border-blue-300 hover:bg-white'
+                              }`}
                             >
-                              <Icon className="h-4 w-4" />
-                            </span>
-                            <div className="min-w-0 flex-1 pr-2">
-                              <div className="text-xs font-bold text-slate-900 leading-snug">
-                                {preset.label}
-                              </div>
-                              {preset.hint && (
-                                <div className="truncate text-[10px] text-slate-500 mt-0.5">
-                                  {preset.hint}
-                                </div>
-                              )}
-                            </div>
-                            {active && (
-                              <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-white">
-                                <Check className="h-2.5 w-2.5" />
+                              <span
+                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${preset.iconColor}`}
+                              >
+                                <Icon className="h-4 w-4" />
                               </span>
-                            )}
-                          </button>
-                        );
-                      })}
+                              <div className="min-w-0 flex-1 pr-2">
+                                <div className="text-xs font-bold text-slate-900 leading-snug">
+                                  {preset.label}
+                                </div>
+                                {preset.hint && (
+                                  <div className="truncate text-[10px] text-slate-500 mt-0.5">
+                                    {preset.hint}
+                                  </div>
+                                )}
+                              </div>
+                              {active && (
+                                <span className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-white">
+                                  <Check className="h-2.5 w-2.5" />
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

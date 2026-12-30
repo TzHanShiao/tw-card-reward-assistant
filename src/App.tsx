@@ -66,7 +66,7 @@ export default function App() {
 
       {/* App Shell Container */}
       <div
-        className={`relative flex w-full flex-col bg-[#f8fafc] transition-all ${
+        className={`relative flex w-full flex-col bg-[#f8fafc] ${
           phoneFrame
             ? 'min-h-screen sm:min-h-[820px] sm:h-[844px] sm:max-w-[398px] sm:rounded-[32px] sm:border-[6px] sm:border-slate-900 sm:shadow-2xl sm:overflow-hidden'
             : 'min-h-screen sm:max-w-3xl sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-xl sm:overflow-hidden'
