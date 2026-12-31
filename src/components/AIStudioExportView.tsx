@@ -10,24 +10,25 @@ interface AIStudioExportViewProps {
 
 const ANDROID_PROMPT_TEMPLATE = `# Google AI Studio Native Android Build Mode Prompt (Kotlin + Jetpack Compose Material 3)
 
-請使用 Kotlin + Jetpack Compose (Material 3) 建置單一 Activity 的台灣 8 張信用卡消費前快查 Android App，並嚴格遵守以下規格：
+請使用 Kotlin + Jetpack Compose (Material 3) 建置單一 Activity 的台灣 18 張熱門信用卡消費前快查 Android App（規則版本：2026.12.30-v2），並嚴格遵守以下規格：
 
 1. 資料契約（Single Source of Truth）：
-   - 將隨附的 \`cards-rules.v1.json\` 放入 \`app/src/main/assets/cards-rules.v1.json\`。
+   - 將隨附的 \`cards-rules.v1.json\` 放入 \`app/src/main/assets/cards-rules.v1.json\`（含 18 張卡、14 個上限池、52 筆店家／通路）。
    - 依 \`cards-rules.schema.json\` 建立 \`@Serializable data class\`（使用 kotlinx.serialization，包含 \`bonusConditions\` 活動加碼與登錄條件）。
-   - 8 張卡：國泰世華 CUBE、永豐 DAWHO、永豐歐元/日圓/美金幣倍卡、台新 Richart 卡、滙豐旅人無限卡、玉山 U Bear 卡。
+   - 核心主力 8 張（預設勾選持有）：國泰世華 CUBE、永豐 DAWHO、永豐歐元/日圓/美金幣倍卡、台新 Richart 卡（含 Chill刷 1.0/2.0 餐飲手搖 10%：碳佐麻里、屋馬、茶六、海底撈、詹記、萬客、貳樓、起家雞、橋村、壽司郎、藏壽司、可不可、50嵐、得正、五桐號、龜記、一沐日；支援實體卡/行動支付/台新Pay/LINE Pay）、滙豐旅人無限卡、玉山 U Bear 卡。
+   - 擴充熱門 10 張：台北富邦 J 卡、永豐 SPORT 卡、聯邦吉鶴卡、聯邦賴點卡、玉山 Unicard、玉山熊本熊卡、滙豐匯鑽卡、星展 eco 永續卡、中信 LINE Pay 卡、第一銀行 iLEO 卡。
 
 2. 核心功能（5 分頁底部導覽 Material 3 NavigationBar）：
-   - Tab 1「快查」：通路與金額介面分離。① 寬大互動式「已選通路類別」卡片（點擊開啟 ModalBottomSheet 兩欄分組大按鈕：日常消費 / 線上與訂閱 / 交通與旅遊 / 其他常規）＋ 獨立商家搜尋框；② 常駐金額與幣別輸入卡片；③ 支付/實體線上/分期設定。排行卡片含淨回饋排行、切換方案提醒、跨卡共用上限進度條、外幣平均換匯匯差比較、以及可展開的活動加碼/登錄條件。
-   - Tab 2「權益庫」：8 張卡官方條款詳情、2026→2027 異動標註、活動加碼與登錄條件、排除清單與官方連結。
+   - Tab 1「快查」：通路與金額介面分離。① 寬大互動式「已選通路類別」卡片（點擊開啟頂層 ModalBottomSheet 兩欄分組大按鈕，不可嵌套於可捲動容器內避免手機卡住）＋ 獨立商家搜尋框（如：碳佐麻里、屋馬燒肉、50嵐、7-11、ChatGPT）；② 常駐金額與幣別輸入卡片；③ 支付/實體線上/分期設定。排行卡片含淨回饋排行、切換方案提醒、跨卡共用上限進度條、外幣平均換匯匯差比較、以及可展開的活動加碼/登錄條件。
+   - Tab 2「權益庫」：18 張卡官方條款詳情、2026→2027 異動標註、活動加碼與登錄條件、排除清單與官方連結。
    - Tab 3「AI監控」：顯示下次月底 22:17 (UTC+8) 稽核倒數、到期預警、2026→2027 Diff 審核與一鍵遠端 OTA 規則更新。
-   - Tab 4「設定」：個人等級（CUBE L1/L2/L3、DAWHO 大戶/Plus、滙豐每哩估值滑桿 0.30–0.70）、雙幣卡外幣存款開關與平均換匯匯率設定（JPY/EUR/USD，有存款時與即期匯率比較，無存款以即期匯率計算）、以及本月已刷上限帳本（存於 Jetpack DataStore）。
+   - Tab 4「設定」：置頂「我持有的信用卡」勾選器與「僅比對持有卡片 / 比較全部 18 張卡」切換、個人等級（CUBE L1/L2/L3、DAWHO 大戶/Plus、滙豐每哩估值滑桿 0.30–0.70）、雙幣卡外幣存款開關與平均換匯匯率設定（JPY/EUR/USD）、熱門擴充卡專屬開關、以及 14 個上限池帳本（存於 Jetpack DataStore）。
    - Tab 5「匯出」：規則 JSON 檢視與版本資訊。
 
 3. 靜態 HTTPS OTA 規則同步（OtaRuleRepository.kt — 免重裝 APK 更新月底權益）：
    - 遠端清單：https://tzhanshiao.github.io/tw-card-reward-assistant/ota/audit-status.json
    - App 啟動優先讀取 DataStore 已驗證快取或 assets 內建 \`cards-rules.v1.json\`（離線零延遲）。
-   - 背景檢查 GitHub Pages \`ota/audit-status.json\`（ETag）→ 確認 \`schemaVersion == 1\` → 下載 \`ota/cards-rules.v1.json\` → 驗證 SHA-256 + kotlinx.serialization + 8 張卡不變量 → 原子寫入 DataStore；失敗時自動安全保留原規則。`;
+   - 背景檢查 GitHub Pages \`ota/audit-status.json\`（ETag）→ 確認 \`schemaVersion == 1\` → 下載 \`ota/cards-rules.v1.json\` → 驗證 SHA-256 + kotlinx.serialization + 18 張卡不變量 → 原子寫入 DataStore；失敗時自動安全保留原規則。`;
 
 export function AIStudioExportView({ ruleset }: AIStudioExportViewProps) {
   const [copied, setCopied] = useState(false);
