@@ -15,7 +15,7 @@ import {
   markCloudSession,
   saveUserProfile,
 } from './state/walletStore';
-import type { CardId, CardRuleset, UserProfile } from './types/card';
+import type { CardRuleset, UserProfile } from './types/card';
 import type { CloudUserSummary, SyncStatus } from './components/CloudSyncCard';
 import { QuickCheckView } from './components/QuickCheckView';
 
@@ -348,18 +348,13 @@ export default function App() {
     }
   }, [deferredInstallPrompt]);
 
-  const handleOnboardingComplete = useCallback(
-    (selectedIds: CardId[], compareScope: 'owned_only' | 'all_cards') => {
-      setProfile((prev) => ({
-        ...prev,
-        enabledCardIds: selectedIds,
-        compareScope,
-        hasCompletedOnboarding: true,
-      }));
-      setOnboardingOpen(false);
-    },
-    [],
-  );
+  const handleOnboardingComplete = useCallback((nextProfile: UserProfile) => {
+    setProfile({
+      ...nextProfile,
+      hasCompletedOnboarding: true,
+    });
+    setOnboardingOpen(false);
+  }, []);
 
   const handleRulesetUpdated = (next: CardRuleset, source: 'bundled' | 'custom_or_ota') => {
     setRulesetState({ ruleset: next, source });
@@ -395,7 +390,11 @@ export default function App() {
         {/* Scrollable Content Area (Full vertical space without bulky top title bar) */}
         <main className="flex-1 overflow-y-auto px-3 pt-3 pb-20">
           {activeTab === 'quick' && (
-            <QuickCheckView ruleset={rulesetState.ruleset} profile={profile} />
+            <QuickCheckView
+              ruleset={rulesetState.ruleset}
+              profile={profile}
+              onUpdateProfile={setProfile}
+            />
           )}
           {activeTab !== 'quick' && (
             <Suspense fallback={<TabLoadingFallback />}>
@@ -404,8 +403,6 @@ export default function App() {
                 <RuleMonitorView
                   ruleset={rulesetState.ruleset}
                   rulesetSource={rulesetState.source}
-                  profile={profile}
-                  onUpdateProfile={setProfile}
                   onRulesetUpdated={handleRulesetUpdated}
                 />
               )}
@@ -470,13 +467,13 @@ export default function App() {
         </nav>
       </div>
 
-      {/* First-Time Card Selection Onboarding Dialog (lazy-loaded) */}
+      {/* First-Time 4-Step Guided Setup & Tutorial Dialog (lazy-loaded) */}
       {onboardingOpen && (
         <Suspense fallback={null}>
           <OnboardingModal
             open={onboardingOpen}
             ruleset={rulesetState.ruleset}
-            initialSelectedIds={profile.enabledCardIds}
+            initialProfile={profile}
             onComplete={handleOnboardingComplete}
           />
         </Suspense>

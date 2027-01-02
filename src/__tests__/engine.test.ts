@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { parseQuickQuery } from '../engine/queryParser';
 import { recommendCards } from '../engine/recommender';
+import { evaluateSubscriptionInsights } from '../engine/subscriptionEngine';
 import { isLastDayOfMonth, buildOfficial2026To2027Diffs } from '../engine/ruleDiffer';
 import { createDefaultProfile, getBundledRuleset } from '../state/walletStore';
+import type { UserSubscription } from '../types/card';
 
 const ruleset = getBundledRuleset();
 
@@ -150,7 +152,7 @@ describe('M2 Deterministic 8-Card Reward Engine & Parser', () => {
     expect(ownedOut.results).toHaveLength(8);
 
     const allOut = recommendCards(qJp, { ...profile, compareScope: 'all_cards' }, ruleset);
-    expect(allOut.results).toHaveLength(26);
+    expect(allOut.results).toHaveLength(27);
 
     const kumamon = allOut.results.find((r) => r.cardId === 'esun-kumamon')!;
     const fubonJ = allOut.results.find((r) => r.cardId === 'fubon-j')!;
@@ -319,5 +321,220 @@ describe('M2 Deterministic 8-Card Reward Engine & Parser', () => {
       ruleset,
     );
     expect(afterClose.results.find((r) => r.cardId === 'esun-ubear')!.grossRewardTWD).toBe(65);
+  });
+
+  it('evaluates 永豐三井 OUTLET 聯名卡 (館內 1% + 館外餐飲／全盈+PAY 7.3%) accurately', () => {
+    const profile = { ...createDefaultProfile(), compareScope: 'all_cards' as const };
+
+    // 館內消費 NT$3,000 -> 1% 無上限 (NT$30) + 停車/滿額禮說明
+    const inMall = recommendCards(
+      parseQuickQuery('林口三井 3000', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    const mitsuiMall = inMall.results.find((r) => r.cardId === 'sinopac-mitsui')!;
+    expect(mitsuiMall.grossRate).toBeCloseTo(0.01, 4);
+    expect(mitsuiMall.grossRewardTWD).toBe(30);
+    expect(mitsuiMall.appliedPlanName).toContain('館內');
+
+    // 館外餐飲 NT$1,000 -> 0.3% (NT$3) + 7% (NT$70) = NT$73 (7.3%)
+    const diningOut = recommendCards(
+      parseQuickQuery('餐廳 1000', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    const mitsuiDining = diningOut.results.find((r) => r.cardId === 'sinopac-mitsui')!;
+    expect(mitsuiDining.grossRewardTWD).toBe(73);
+    expect(mitsuiDining.grossRate).toBeCloseTo(0.073, 3);
+  });
+
+  it('evaluates Tesla Supercharger, EV charging, and gas station categories across cards', () => {
+    const profile = { ...createDefaultProfile(), compareScope: 'all_cards' as const };
+
+    // Tesla 超充 NT$1,000 -> 聯邦綠卡 6% (NT$60), 玉山 Unicard 簡單選 3% (NT$30) / UP 選 4.5% (NT$45)
+    const teslaOut = recommendCards(
+      parseQuickQuery('Tesla 超充 1000', { txDate: '2027-01-05' }).query,
+      profile,
+      ruleset,
+    );
+    expect(teslaOut.results.find((r) => r.cardId === 'ubot-green')!.grossRewardTWD).toBe(60);
+    expect(teslaOut.results.find((r) => r.cardId === 'esun-unicard')!.grossRewardTWD).toBe(30);
+
+    const teslaUpOut = recommendCards(
+      parseQuickQuery('Tesla 超充 1000', { txDate: '2027-01-05' }).query,
+      { ...profile, popularCards: { ...profile.popularCards, unicardPlan: 'up' } },
+      ruleset,
+    );
+    expect(teslaUpOut.results.find((r) => r.cardId === 'esun-unicard')!.grossRewardTWD).toBe(45);
+
+    // 電動車充電站 (U-POWER / EVOASIS) NT$1,000 -> 聯邦綠卡 6%, 台新 Richart 天天刷 3.3%, 國泰 CUBE 集精選 2%
+    const evOut = recommendCards(
+      parseQuickQuery('U-POWER 電動車充電 1000', { txDate: '2027-01-05' }).query,
+      profile,
+      ruleset,
+    );
+    expect(evOut.results.find((r) => r.cardId === 'ubot-green')!.grossRewardTWD).toBe(60);
+    expect(evOut.results.find((r) => r.cardId === 'taishin-richart')!.grossRewardTWD).toBe(33);
+    expect(evOut.results.find((r) => r.cardId === 'cathay-cube')!.grossRewardTWD).toBe(20);
+
+    // 中油直營加油 NT$1,000 -> 台新 Richart 天天刷 3.3% (NT$33), 玉山 Unicard 簡單選 3% (NT$30)
+    const cpcOut = recommendCards(
+      parseQuickQuery('中油加油 1000', { txDate: '2027-01-05' }).query,
+      profile,
+      ruleset,
+    );
+    expect(cpcOut.results.find((r) => r.cardId === 'taishin-richart')!.grossRewardTWD).toBe(33);
+    expect(cpcOut.results.find((r) => r.cardId === 'esun-unicard')!.grossRewardTWD).toBe(30);
+
+    // 台亞／台塑加油 NT$1,000 -> 國泰 CUBE 台塑家 2% (NT$20)
+    const formosaOut = recommendCards(
+      parseQuickQuery('台亞加油 1000', { txDate: '2027-01-05' }).query,
+      profile,
+      ruleset,
+    );
+    const cubeFormosa = formosaOut.results.find((r) => r.cardId === 'cathay-cube')!;
+    expect(cubeFormosa.appliedPlanName).toBe('台塑家');
+    expect(cubeFormosa.grossRewardTWD).toBe(20);
+  });
+
+  it('detects 2027 real-time holiday and even-day dateContext (假日刷 2% & 聯邦賴點偶數日 LINE Pay 7%)', () => {
+    const profile = { ...createDefaultProfile(), compareScope: 'all_cards' as const };
+
+    // 2027-01-02 (Saturday = 元旦連假 holiday + even day)
+    const holidayGeneral = recommendCards(
+      parseQuickQuery('一般通路消費 1000', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    expect(holidayGeneral.dateContext.isHoliday).toBe(true);
+    expect(holidayGeneral.dateContext.isEvenDay).toBe(true);
+    const richartHoliday = holidayGeneral.results.find((r) => r.cardId === 'taishin-richart')!;
+    expect(richartHoliday.appliedPlanName).toBe('假日刷');
+    expect(richartHoliday.grossRewardTWD).toBe(20);
+
+    // 2027-01-02 (even day) LINE Pay dining -> 聯邦賴點卡 2% + 偶數日加碼 5% = 7% (NT$70)
+    const evenLinePay = recommendCards(
+      parseQuickQuery('餐廳 1000 LINE Pay', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    const laidianEven = evenLinePay.results.find((r) => r.cardId === 'ubot-laidian')!;
+    expect(laidianEven.grossRewardTWD).toBe(70);
+
+    // 2027-01-05 (Tuesday = weekday + odd day) -> no holiday bonus, no even-day bonus
+    const weekdayGeneral = recommendCards(
+      parseQuickQuery('一般通路消費 1000', { txDate: '2027-01-05' }).query,
+      profile,
+      ruleset,
+    );
+    expect(weekdayGeneral.dateContext.isHoliday).toBe(false);
+    expect(weekdayGeneral.dateContext.isEvenDay).toBe(false);
+    const richartWeekday = weekdayGeneral.results.find((r) => r.cardId === 'taishin-richart')!;
+    expect(richartWeekday.appliedPlanName).not.toBe('假日刷');
+
+    const oddLinePay = recommendCards(
+      parseQuickQuery('餐廳 1000 LINE Pay', { txDate: '2027-01-05' }).query,
+      profile,
+      ruleset,
+    );
+    const laidianOdd = oddLinePay.results.find((r) => r.cardId === 'ubot-laidian')!;
+    expect(laidianOdd.grossRewardTWD).toBe(20); // 2% domestic base without +5% even-day bonus
+  });
+
+  it('auto-deducts digital subscription caps, respects yearly billingMonth, and alerts upcoming switch-card savings', () => {
+    const subs: UserSubscription[] = [
+      {
+        id: 'sub-netflix',
+        presetId: 'netflix',
+        name: 'Netflix',
+        merchantId: 'netflix',
+        category: 'streaming_ubear',
+        amount: 380,
+        currency: 'TWD',
+        region: 'TW',
+        paymentMethod: 'card',
+        billingCycle: 'monthly',
+        billingDay: 15,
+        assignedCardId: 'esun-ubear',
+        enabled: true,
+      },
+      {
+        id: 'sub-chatgpt',
+        presetId: 'chatgpt',
+        name: 'ChatGPT Plus',
+        merchantId: 'chatgpt',
+        category: 'streaming_ubear',
+        amount: 650,
+        currency: 'TWD',
+        region: 'US',
+        paymentMethod: 'card',
+        billingCycle: 'monthly',
+        billingDay: 20,
+        assignedCardId: 'esun-ubear',
+        enabled: true,
+      },
+      {
+        id: 'sub-disney-upcoming',
+        presetId: 'disney_plus',
+        name: 'Disney+ 標準方案',
+        merchantId: 'disney_plus',
+        category: 'streaming_other',
+        amount: 320,
+        currency: 'TWD',
+        region: 'TW',
+        paymentMethod: 'card',
+        billingCycle: 'monthly',
+        billingDay: 5, // 3 days after 2027-01-02 -> upcoming!
+        assignedCardId: 'sinopac-mitsui', // only 0.3% (NT$1) outside Mitsui mall -> DAWHO 3.5% (NT$11) beats it by NT$10!
+        enabled: true,
+      },
+      {
+        id: 'sub-yearly-other-month',
+        presetId: 'nintendo_online',
+        name: 'Nintendo Switch Online (年繳)',
+        merchantId: 'nintendo_online',
+        category: 'streaming_ubear',
+        amount: 600,
+        currency: 'TWD',
+        region: 'TW',
+        paymentMethod: 'card',
+        billingCycle: 'yearly',
+        billingMonth: 6, // June only, should NOT deduct in January
+        billingDay: 10,
+        assignedCardId: 'esun-ubear',
+        enabled: true,
+      },
+    ];
+
+    const profile = {
+      ...createDefaultProfile(),
+      enabledCardIds: ['esun-ubear', 'sinopac-dawho', 'sinopac-mitsui'] as UserSubscription['assignedCardId'][],
+      compareScope: 'owned_only' as const,
+      subscriptions: subs,
+    };
+
+    // Netflix (380 -> 38) + ChatGPT (650 -> 62 clipped at NT$100 cap) = NT$100 U Bear monthly cap exhausted!
+    const steamOut = recommendCards(
+      parseQuickQuery('Steam 500 台幣', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    expect(steamOut.subscriptionCapDeductions['esun-ubear-sub-10pct']).toBe(100);
+    expect(steamOut.results.find((r) => r.cardId === 'esun-ubear')!.grossRewardTWD).toBe(0);
+
+    // Upcoming renewal alert: Disney+ bills on day 5 (3 days away), assigned to Mitsui (0.3% = NT$1),
+    // while DAWHO (3.5% = NT$11) gives higher reward -> shouldAlert = true with +NT$10 extra!
+    const insights = evaluateSubscriptionInsights(profile, ruleset, '2027-01-02', 7);
+    const disneyInsight = insights.find((i) => i.subscription.id === 'sub-disney-upcoming')!;
+    expect(disneyInsight.daysUntilBilling).toBe(3);
+    expect(disneyInsight.isUpcoming).toBe(true);
+    expect(disneyInsight.hasBetterCard).toBe(true);
+    expect(disneyInsight.shouldAlert).toBe(true);
+    expect(disneyInsight.extraRewardTWD).toBeGreaterThanOrEqual(5);
+
+    // Yearly subscription in June is NOT billed in January
+    const nsoInsight = insights.find((i) => i.subscription.id === 'sub-yearly-other-month')!;
+    expect(nsoInsight.billedThisMonth).toBe(false);
+    expect(nsoInsight.isUpcoming).toBe(false);
   });
 });

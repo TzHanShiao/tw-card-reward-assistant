@@ -483,5 +483,19 @@
     "fetchMode": "http1_browser_headers",
     "effectiveTo": "2027-12-31",
     "notes": "13 大行動支付國內一般消費最高 4%（月上限 300 點）"
+  },
+  {
+    "id": "sinopac-mitsui-main",
+    "bank": "永豐銀行",
+    "issuerCode": "sinopac",
+    "cardIds": [
+      "sinopac-mitsui"
+    ],
+    "title": "永豐 MITSUI OUTLET PARK 聯名卡官方權益頁",
+    "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/co-brand/mitsui-outlet-park-card.html",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "館內 1% 無上限 + 滿額最高每日 NT$1,200 + 館外餐飲／全盈+PAY 7%（需登錄）"
   }
 ]

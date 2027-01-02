@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "rulesetVersion": "2027.01.02-v4",
-  "auditedAt": "2027-01-02T12:24:02.344Z",
+  "rulesetVersion": "2027.01.02-v5",
+  "auditedAt": "2027-01-02T14:10:55.031Z",
   "nextScheduledAuditUtc8": "2027-01-31 22:17 (UTC+8)",
   "rulesUrl": "./cards-rules.v1.json",
-  "rulesSha256": "c0c648acdf329a42ba351c3c266f50baacd5dc8f7d0e040f0926e900b46e6e1d",
+  "rulesSha256": "c74881a61b959a25f1d955446af2dcd3912382ef569694f2e1e8c8d09a2c5aa0",
   "governanceMode": "manual_pr",
   "changesCount": 0,
   "changesSummary": "已同步 2026 H2 / 2027 H1 驗證規則至靜態 OTA。",
@@ -13,84 +13,84 @@
       "issuerCode": "cathay",
       "bank": "國泰世華銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.307Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "sinopac",
       "bank": "永豐銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.308Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "taishin",
       "bank": "台新銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.308Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "hsbc",
       "bank": "滙豐銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.308Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "esun",
       "bank": "玉山銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.308Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "fubon",
       "bank": "台北富邦銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.308Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "ubot",
       "bank": "聯邦銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.308Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "dbs",
       "bank": "星展銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.308Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "ctbc",
       "bank": "中國信託銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.308Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "firstbank",
       "bank": "第一銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.308Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "chb",
       "bank": "彰化銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.308Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     },
     {
       "issuerCode": "kgi",
       "bank": "凱基銀行",
       "status": "ok",
-      "checkedAt": "2027-01-02T12:24:02.308Z",
+      "checkedAt": "2027-01-02T14:10:54.982Z",
       "note": "已通過 Layer 1/2/3 驗證並產出 SHA-256 清單"
     }
   ]

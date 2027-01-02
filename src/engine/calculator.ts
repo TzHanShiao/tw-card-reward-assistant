@@ -252,13 +252,26 @@ function evaluateCathayCube(
           label: after2027 ? '2027 新制：全聯（含 PXPay）移至「全支付」2%' : '2026 現行：全聯「集精選」2%',
         });
       }
-      // 全家 / 家樂福
-      if (query.merchantId === 'familymart' || query.merchantId === 'carrefour') {
+      // 全家 / 家樂福 / 電動車充電站（TAIL 特爾電力等）
+      if (
+        query.merchantId === 'familymart' ||
+        query.merchantId === 'carrefour' ||
+        (tags.has('cube_select') && query.category === 'ev_charging')
+      ) {
         candidates.push({
           planId: 'select_daily',
           planName: '集精選',
           rate: 0.02,
-          label: '集精選 2%',
+          label: query.category === 'ev_charging' ? '集精選（指定充電站）2%' : '集精選 2%',
+        });
+      }
+      // 台塑／台亞／福懋／速邁樂加油站 -> 台塑家 2%
+      if (tags.has('formosa_gas')) {
+        candidates.push({
+          planId: 'formosa_home',
+          planName: '台塑家',
+          rate: 0.02,
+          label: '台塑家（台塑／台亞／福懋／速邁樂）2%',
         });
       }
       // 玩數位
@@ -924,12 +937,21 @@ function evaluateTaishinRichart(
 
       // 5 core 3.3% plans (only when not LINE Pay unless holiday)
       if (query.paymentMethod !== 'line_pay') {
-        if (tags.has('taishin_everyday') || query.category === 'hypermarket' || query.category === 'transit') {
+        if (
+          tags.has('taishin_everyday') ||
+          query.category === 'hypermarket' ||
+          query.category === 'transit' ||
+          query.category === 'gas_station' ||
+          (query.category === 'ev_charging' && !tags.has('tesla'))
+        ) {
           candidates.push({
             planId: 'everyday_brush',
             planName: '天天刷',
             rate: standardBonusRate,
-            label: `天天刷 ${(standardBonusRate * 100).toFixed(1)}%`,
+            label:
+              query.category === 'gas_station' || query.category === 'ev_charging'
+                ? `天天刷（加油充電）${(standardBonusRate * 100).toFixed(1)}%`
+                : `天天刷 ${(standardBonusRate * 100).toFixed(1)}%`,
           });
         }
         if (tags.has('taishin_big_spend') || query.category === 'department_store') {
@@ -1005,6 +1027,7 @@ function evaluateTaishinRichart(
   // 台新逐筆無條件捨去
   const grossRewardTWD = roundReward(amount * chosen.rate, 'floor');
   const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  const isHolidayBonusActive = chosen.planId === 'holiday_brush';
 
   return buildResult(card, {
     eligible: chosen.rate > 0,
@@ -1024,8 +1047,12 @@ function evaluateTaishinRichart(
     netRewardTWD,
     rawPointsOrMiles: grossRewardTWD,
     rewardUnitLabel: '台新Point',
-    currencyMatchBonus: isPayPlusJpKr,
-    currencyMatchBadge: isPayPlusJpKr ? '🎯 台新Pay+ 免 1.5% 海外手續費' : undefined,
+    currencyMatchBonus: isPayPlusJpKr || isHolidayBonusActive,
+    currencyMatchBadge: isPayPlusJpKr
+      ? '🎯 台新Pay+ 免 1.5% 海外手續費'
+      : isHolidayBonusActive
+        ? '🎉 今日假日刷 2% 生效'
+        : undefined,
     capImpacts: [],
     warnings,
     formulaExplanation: `floor(NT$${amount.toLocaleString()} × ${(chosen.rate * 100).toFixed(1)}%) = ${grossRewardTWD} 點（無條件捨去）${fxFeeTWD > 0 ? ` − 海外手續費 NT$${fxFeeTWD}` : ''}`,
@@ -1643,26 +1670,71 @@ function evaluateUbotLaidian(
     });
   }
 
-  const rate = foreign ? 0.03 : profile.popularCards.ubotAutoDebit ? 0.02 : 0.01;
-  const grossRewardTWD = roundReward(amount * rate, 'round_half_up');
+  const baseRate = foreign ? 0.03 : profile.popularCards.ubotAutoDebit ? 0.02 : 0.01;
+  const baseReward = roundReward(amount * baseRate, 'round_half_up');
+
+  // 2027 權益：每月偶數日 LINE Pay 指定熱門通路（餐廳/手搖/百貨/藥妝）登錄再享 +5%（月上限 300 點）
+  const dayNum = Number(query.txDate.split('-')[2] ?? 1);
+  const isEvenDay = Number.isFinite(dayNum) && dayNum % 2 === 0;
+  const isEvenDayLinePayTarget =
+    !foreign &&
+    isEvenDay &&
+    query.paymentMethod === 'line_pay' &&
+    profile.popularCards.ubotRegistered &&
+    (query.category === 'dining' ||
+      query.category === 'dining_small' ||
+      query.category === 'department_store' ||
+      query.category === 'drugstore');
+
+  const capImpacts: CapImpact[] = [];
+  let evenBonus = 0;
+  if (isEvenDayLinePayTarget) {
+    const used = getUsedReward(profile, 'ubot-laidian-even', query.txDate);
+    const rem = Math.max(0, 300 - used);
+    const rawBonus = roundReward(amount * 0.05, 'round_half_up');
+    evenBonus = Math.min(rawBonus, rem);
+    capImpacts.push({
+      capGroupId: 'ubot-laidian-even',
+      capGroupName: '聯邦賴點卡偶數日 LINE Pay +5% 上限',
+      resetCadence: 'calendar_month',
+      maxRewardTWD: 300,
+      usedRewardBeforeTWD: used,
+      remainingBeforeTWD: rem,
+      earnedRewardTWD: evenBonus,
+      clippedRewardTWD: Math.max(0, rawBonus - evenBonus),
+      hardCliffApplied: false,
+    });
+    warnings.push('2027 偶數日 LINE Pay 指定熱門通路加碼 +5%（月上限 300 點），須先完成登錄。');
+  }
+
+  const grossRewardTWD = baseReward + evenBonus;
   const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  const appliedPlanName = foreign
+    ? '國外 3% 無上限'
+    : isEvenDayLinePayTarget
+      ? `偶數日 LINE Pay ${((baseRate + 0.05) * 100).toFixed(0)}%`
+      : baseRate === 0.02
+        ? '國內免切換 2%'
+        : '國內基本 1%';
+
   return buildResult(card, {
     eligible: true,
-    appliedPlanName: foreign ? '國外 3% 無上限' : rate === 0.02 ? '國內免切換 2%' : '國內基本 1%',
+    appliedPlanName,
     requiresPlanSwitch: false,
-    grossRate: rate,
+    grossRate: amount > 0 ? grossRewardTWD / amount : baseRate,
     fxFeeRate,
-    netRate: amount > 0 ? netRewardTWD / amount : rate - fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : baseRate - fxFeeRate,
     grossRewardTWD,
     fxFeeTWD,
     netRewardTWD,
     rawPointsOrMiles: grossRewardTWD,
     rewardUnitLabel: 'LINE POINTS',
-    currencyMatchBonus: false,
-    capImpacts: [],
+    currencyMatchBonus: isEvenDayLinePayTarget,
+    currencyMatchBadge: isEvenDayLinePayTarget ? '🎉 今日偶數日 LINE Pay 7%' : undefined,
+    capImpacts,
     warnings,
-    formulaExplanation: `${foreign ? '國外 3% 無上限' : `國內 ${(rate * 100).toFixed(0)}%`} = ${grossRewardTWD} 點${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
-    matchedRuleLabel: foreign ? '國外 3% 無上限' : rate === 0.02 ? '國內免切換 2%' : '基本 1%',
+    formulaExplanation: `${foreign ? '國外 3%' : `基本 ${(baseRate * 100).toFixed(0)}% ${baseReward} 點`}${evenBonus > 0 ? ` + 偶數日 5% ${evenBonus} 點` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: appliedPlanName,
   });
 }
 
@@ -1674,6 +1746,7 @@ function evaluateEsunUnicard(
   query: QueryContext,
   profile: UserProfile,
 ): RecommendationResult {
+  const tags = getMerchantTags(query);
   const amount = Math.max(0, query.amountTWD);
   const foreign = isForeignTx(query);
   const fxFeeRate = foreign ? card.foreignFeeRate : 0;
@@ -1707,6 +1780,9 @@ function evaluateEsunUnicard(
     query.category === 'department_store' ||
     query.category === 'ecommerce_tw' ||
     query.category === 'travel_airline' ||
+    tags.has('unicard_selected') ||
+    tags.has('tesla') ||
+    tags.has('cpc_gas') ||
     foreign;
 
   const plan = profile.popularCards.unicardPlan;
@@ -3226,12 +3302,32 @@ function evaluateUbotGreen(
     });
   }
 
-  // 綠色指定通路（台灣高鐵等）最高 6%（月上限 NT$200）
-  if (!foreign && query.category === 'transit') {
+  // 綠色指定通路（Tesla 超充／EVOASIS／U-POWER／EVALUE／特爾電力／台灣高鐵）最高 6%（月上限 NT$300）
+  const tags = getMerchantTags(query);
+  if (!foreign && (query.category === 'transit' || query.category === 'ev_charging' || tags.has('ubot_green_eco'))) {
     const base = roundReward(amount * 0.01, 'round_half_up');
-    const bonus = Math.min(roundReward(amount * 0.05, 'round_half_up'), 200);
-    const grossRewardTWD = base + bonus;
-    warnings.push('綠色消費（高鐵／電動車充電／共享運具／指定有機門市）加碼 +5% 每月上限 NT$200，須申辦電子帳單。');
+    const used = getUsedReward(profile, 'ubot-green-eco', query.txDate);
+    const rem = Math.max(0, 300 - used);
+    const rawBonus = roundReward(amount * 0.05, 'round_half_up');
+    const earnedBonus = Math.min(rawBonus, rem);
+    const clipped = Math.max(0, rawBonus - earnedBonus);
+    const grossRewardTWD = base + earnedBonus;
+
+    capImpacts.push({
+      capGroupId: 'ubot-green-eco',
+      capGroupName: '聯邦綠卡綠色指定通路 +5% 上限',
+      resetCadence: 'calendar_month',
+      maxRewardTWD: 300,
+      usedRewardBeforeTWD: used,
+      remainingBeforeTWD: rem,
+      earnedRewardTWD: earnedBonus,
+      clippedRewardTWD: clipped,
+      hardCliffApplied: false,
+    });
+    warnings.push('綠色消費（Tesla 超充／電動車充電／高鐵／共享運具）加碼 +5% 每月上限 NT$300，須申辦電子帳單。');
+
+    const badge =
+      query.category === 'ev_charging' ? '⚡ 電動車充電綠色 6%' : '高鐵綠色消費 6%';
     return buildResult(card, {
       eligible: true,
       appliedPlanName: '綠色指定通路 6%',
@@ -3245,10 +3341,10 @@ function evaluateUbotGreen(
       rawPointsOrMiles: grossRewardTWD,
       rewardUnitLabel: '元',
       currencyMatchBonus: true,
-      currencyMatchBadge: '高鐵綠色消費 6%',
-      capImpacts: [],
+      currencyMatchBadge: badge,
+      capImpacts,
       warnings,
-      formulaExplanation: `基本 1% NT$${base} + 綠色加碼 5% NT$${bonus}`,
+      formulaExplanation: `基本 1% NT$${base} + 綠色加碼 5% NT$${earnedBonus}`,
       matchedRuleLabel: '綠色指定通路 6%',
     });
   }
@@ -3410,6 +3506,159 @@ function evaluateKgiMobuy(
   });
 }
 
+/**
+ * 27. 永豐 MITSUI OUTLET PARK 聯名卡
+ */
+function evaluateSinopacMitsui(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const tags = getMerchantTags(query);
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+  const capImpacts: CapImpact[] = [];
+
+  if (
+    query.paymentMethod === 'easycard_autoload' ||
+    query.category === 'easycard_autoload' ||
+    query.installmentType !== 'none' ||
+    query.category === 'convenience_store' ||
+    query.merchantId === 'pxmart' ||
+    query.category === 'insurance'
+  ) {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason:
+        query.installmentType !== 'none'
+          ? '永豐三井 OUTLET 聯名卡分期交易不享基本豐點回饋（館內分期滿額活動另計）'
+          : '超商、全聯、保費或悠遊卡自動加值不計永豐三井聯名卡一般回饋',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings,
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  // Case 1: MITSUI OUTLET PARK 館內消費（1% 豐點無上限 + 免費停車 2 小時 + 滿額登錄禮）
+  if (tags.has('mitsui_outlet')) {
+    const base = roundReward(amount * 0.01, 'round_half_up');
+    warnings.push('館內天天免費停車 2 小時、購物餐飲 85 折起；依館別登錄滿額禮每日最高再贈 NT$1,000–1,200 刷卡金。');
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: '三井 OUTLET 館內 1%＋滿額禮',
+      requiresPlanSwitch: false,
+      grossRate: 0.01,
+      fxFeeRate: 0,
+      netRate: 0.01,
+      grossRewardTWD: base,
+      fxFeeTWD: 0,
+      netRewardTWD: base,
+      rawPointsOrMiles: base,
+      rewardUnitLabel: '豐點',
+      currencyMatchBonus: true,
+      currencyMatchBadge: '三井館內專屬（停車2hr+85折起）',
+      capImpacts: [],
+      warnings,
+      formulaExplanation: `三井館內 1% 豐點無上限 = ${base} 點（另有館內滿額登錄刷卡金）`,
+      matchedRuleLabel: '館內 1%＋滿額禮',
+    });
+  }
+
+  // Case 2: 2027 H1 館外餐飲／全盈+PAY 7% 刷卡金（需登錄，每期上限 NT$100）+ 基本 0.3% 豐點
+  const isDiningOrPlusPay =
+    !foreign &&
+    (query.category === 'dining' ||
+      query.category === 'dining_small' ||
+      query.paymentMethod === 'plus_pay');
+  const diningRegistered = profile.popularCards.mitsuiDiningRegistered !== false;
+
+  if (isDiningOrPlusPay) {
+    const base = roundReward(amount * 0.003, 'round_half_up');
+    let earnedBonus = 0;
+    if (diningRegistered) {
+      const used = getUsedReward(profile, 'sinopac-mitsui-dining', query.txDate);
+      const rem = Math.max(0, 100 - used);
+      const rawBonus = roundReward(amount * 0.07, 'round_half_up');
+      earnedBonus = Math.min(rawBonus, rem);
+      const clipped = Math.max(0, rawBonus - earnedBonus);
+      capImpacts.push({
+        capGroupId: 'sinopac-mitsui-dining',
+        capGroupName: '永豐三井聯名卡館外餐飲／全盈+PAY 7% 上限',
+        resetCadence: 'billing_cycle',
+        maxRewardTWD: 100,
+        usedRewardBeforeTWD: used,
+        remainingBeforeTWD: rem,
+        earnedRewardTWD: earnedBonus,
+        clippedRewardTWD: clipped,
+        hardCliffApplied: false,
+      });
+      warnings.push('2027/1/1–2027/6/30 館外餐飲／全盈+PAY 7% 刷卡金須登錄並達任務（每期上限 NT$100，刷 NT$1,428 封頂）。');
+    } else {
+      warnings.push('目前設定為「未登錄館外餐飲 7%」，僅計館外基本 0.3% 豐點。');
+    }
+    const grossRewardTWD = base + earnedBonus;
+    const label = diningRegistered ? '館外餐飲／全盈+PAY 7.3%' : '館外一般 0.3%（未登錄）';
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: label,
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : diningRegistered ? 0.073 : 0.003,
+      fxFeeRate: 0,
+      netRate: amount > 0 ? grossRewardTWD / amount : diningRegistered ? 0.073 : 0.003,
+      grossRewardTWD,
+      fxFeeTWD: 0,
+      netRewardTWD: grossRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: diningRegistered && earnedBonus > 0,
+      currencyMatchBadge: diningRegistered ? '館外餐飲 7% 刷卡金' : undefined,
+      capImpacts,
+      warnings,
+      formulaExplanation: `基本 0.3% ${base} 點${earnedBonus > 0 ? ` + 館外餐飲 7% NT$${earnedBonus}` : ''}`,
+      matchedRuleLabel: label,
+    });
+  }
+
+  // Case 3: 一般館外／海外 0.3% 豐點（若日本實體加註 JCB 滿 3 萬 +2% 提示）
+  const base = roundReward(amount * 0.003, 'round_half_up');
+  if (query.region === 'JP' && query.channel === 'physical') {
+    warnings.push('若持 JCB 卡別且設定永豐自扣並每季登錄，每季於日韓泰實體累積滿 NT$30,000 再享 +2%（每季上限 NT$1,000）。');
+  }
+  const netRewardTWD = base - fxFeeTWD;
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: '館外一般 0.3% 豐點無上限',
+    requiresPlanSwitch: false,
+    grossRate: 0.003,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : 0.003 - fxFeeRate,
+    grossRewardTWD: base,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: base,
+    rewardUnitLabel: '豐點',
+    currencyMatchBonus: false,
+    capImpacts: [],
+    warnings,
+    formulaExplanation: `館外一般 0.3% = ${base} 點${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: '館外一般 0.3%',
+  });
+}
+
 function buildBillTaxExclusionResult(
   card: CardRuleDefinition,
   query: QueryContext,
@@ -3513,5 +3762,7 @@ export function evaluateCard(
       return evaluateUbotGreen(card, query, profile);
     case 'kgi-mobuy':
       return evaluateKgiMobuy(card, query, profile);
+    case 'sinopac-mitsui':
+      return evaluateSinopacMitsui(card, query, profile);
   }
 }

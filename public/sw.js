@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tw-card-reward-pwa-v4';
+const CACHE_NAME = 'tw-card-reward-pwa-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',

@@ -620,5 +620,135 @@
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
     "tags": ["taishin_jko_35"]
+  },
+  {
+    "id": "tesla_supercharger",
+    "name": "Tesla 特斯拉超充／服務",
+    "aliases": ["tesla", "特斯拉", "特斯拉超充", "超充", "supercharger", "特斯拉充電"],
+    "category": "ev_charging",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["ev_charging", "tesla", "ubot_green_eco", "unicard_selected"]
+  },
+  {
+    "id": "ev_charging_tw",
+    "name": "電動車充電站（U-POWER／EVOASIS／EVALUE／特爾）",
+    "aliases": ["電動車充電", "電動車", "充電站", "充電", "u-power", "upower", "evoasis", "evalue", "特爾", "特爾電力", "tail", "icharging", "nhoa", "華城電能", "源點科技"],
+    "category": "ev_charging",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["ev_charging", "taishin_everyday", "cube_select", "ubot_green_eco"]
+  },
+  {
+    "id": "cpc_gas",
+    "name": "台灣中油（直營加油站）",
+    "aliases": ["中油", "台灣中油", "中油直營", "中油加油", "中油pay"],
+    "category": "gas_station",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["gas_station", "cpc_gas", "taishin_everyday", "unicard_selected"]
+  },
+  {
+    "id": "formosa_gas",
+    "name": "台亞／台塑／福懋／速邁樂加油站",
+    "aliases": ["台塑", "台亞", "福懋", "速邁樂", "台塑加油", "台亞加油", "台塑石油", "smile加油", "統一加油"],
+    "category": "gas_station",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["gas_station", "formosa_gas", "cube_2027_formosa"]
+  },
+  {
+    "id": "national_gas",
+    "name": "全國加油站",
+    "aliases": ["全國加油", "全國加油站"],
+    "category": "gas_station",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["gas_station", "national_gas", "taishin_everyday"]
+  },
+  {
+    "id": "generic_gas",
+    "name": "加油站（中油／台亞／全國／速邁樂）",
+    "aliases": ["加油", "加油站", "自助加油"],
+    "category": "gas_station",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["gas_station", "taishin_everyday"]
+  },
+  {
+    "id": "mitsui_outlet",
+    "name": "MITSUI OUTLET PARK（林口／台中港／台南）",
+    "aliases": ["三井", "三井outlet", "mitsui", "mitsui outlet", "林口三井", "台中港三井", "台南三井", "三井林口", "三井台中港", "三井台南"],
+    "category": "department_store",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["mitsui_outlet", "cube_dining", "taishin_big_spend", "taishin_jko_35"]
+  },
+  {
+    "id": "youtube_premium",
+    "name": "YouTube Premium",
+    "aliases": ["youtube", "youtube premium", "yt premium"],
+    "category": "streaming_other",
+    "defaultChannel": "online",
+    "defaultRegion": "OTHER_FOREIGN",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "cube_digital", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "icloud",
+    "name": "iCloud+",
+    "aliases": ["icloud", "icloud+"],
+    "category": "streaming_other",
+    "defaultChannel": "online",
+    "defaultRegion": "US",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "cube_digital", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "apple_one",
+    "name": "Apple One / Apple Music",
+    "aliases": ["apple one", "apple music", "apple tv+"],
+    "category": "streaming_other",
+    "defaultChannel": "online",
+    "defaultRegion": "US",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "cube_digital", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "kkbox",
+    "name": "KKBOX",
+    "aliases": ["kkbox"],
+    "category": "streaming_other",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "cube_digital", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "nintendo_online",
+    "name": "Nintendo Switch Online / eShop",
+    "aliases": ["nintendo", "任天堂", "switch online", "eshop"],
+    "category": "digital_subscription",
+    "defaultChannel": "online",
+    "defaultRegion": "OTHER_FOREIGN",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "ubear_10pct_sub", "cube_digital", "taishin_digital"]
+  },
+  {
+    "id": "playstation_plus",
+    "name": "PlayStation Plus / PS Store",
+    "aliases": ["playstation", "ps plus", "psn", "ps5"],
+    "category": "digital_subscription",
+    "defaultChannel": "online",
+    "defaultRegion": "OTHER_FOREIGN",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "ubear_10pct_sub", "cube_digital", "taishin_digital"]
   }
 ]

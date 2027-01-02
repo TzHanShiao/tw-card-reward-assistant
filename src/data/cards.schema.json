@@ -109,7 +109,8 @@
               "taishin-jkopay",
               "chb-mylove",
               "ubot-green",
-              "kgi-mobuy"
+              "kgi-mobuy",
+              "sinopac-mitsui"
             ]
           },
           "name": { "type": "string", "minLength": 2 },

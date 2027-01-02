@@ -55,7 +55,8 @@ export type CardId =
   | 'taishin-jkopay'
   | 'chb-mylove'
   | 'ubot-green'
-  | 'kgi-mobuy';
+  | 'kgi-mobuy'
+  | 'sinopac-mitsui';
 
 export type IssuerCode =
   | 'cathay'
@@ -206,6 +207,25 @@ export interface CapUsageEntry {
   periodKey: string;
 }
 
+export type BillingCycle = 'monthly' | 'yearly';
+
+export interface UserSubscription {
+  id: string;
+  presetId?: string;
+  name: string;
+  merchantId?: string;
+  category: string;
+  region: Region;
+  currency: Currency;
+  amount: number;
+  billingCycle: BillingCycle;
+  billingDay: number; // 1..31
+  billingMonth?: number; // 1..12 (used when billingCycle === 'yearly')
+  assignedCardId: CardId;
+  paymentMethod: PaymentMethod;
+  enabled: boolean;
+}
+
 export interface UserProfile {
   enabledCardIds: CardId[];
   compareScope: 'owned_only' | 'all_cards';
@@ -251,14 +271,16 @@ export interface UserProfile {
     kumamonRegistered: boolean;
     chbMyLoveRegistered?: boolean;
     kgiMoBuyRegistered?: boolean;
+    mitsuiDiningRegistered?: boolean;
   };
   planMode: 'optimal_switch' | 'current_plan_only';
   includeFxFeeInNet: boolean;
-  preview2027: boolean;
+  preview2027?: boolean;
   hasCompletedOnboarding?: boolean;
   developerMode?: boolean;
   statementDays?: Partial<Record<IssuerCode, number>>;
   capUsage: Record<string, CapUsageEntry>;
+  subscriptions?: UserSubscription[];
 }
 
 export interface CapImpact {
@@ -305,9 +327,20 @@ export interface RecommendationResult {
   matchedRuleLabel: string;
 }
 
+export interface DateContextInfo {
+  txDate: string;
+  weekdayIndex: number; // 0 (Sun) .. 6 (Sat)
+  weekdayLabel: string; // e.g. '週六'
+  isHoliday: boolean;
+  isEvenDay: boolean;
+  holidayName?: string;
+}
+
 export interface RecommendationOutput {
   query: QueryContext;
-  periodLabel: '2026 H2' | '2027 H1';
+  periodLabel: '2026 H2' | '2027 H1' | '2027 H2';
+  dateContext: DateContextInfo;
+  subscriptionCapDeductions: Record<string, number>;
   results: RecommendationResult[];
   topPick?: RecommendationResult;
 }

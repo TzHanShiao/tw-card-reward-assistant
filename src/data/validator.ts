@@ -33,6 +33,7 @@ export const ALL_SUPPORTED_CARD_IDS: readonly CardId[] = [
   'chb-mylove',
   'ubot-green',
   'kgi-mobuy',
+  'sinopac-mitsui',
 ] as const;
 
 const DateRegex = /^\d{4}-\d{2}-\d{2}$/;
@@ -92,6 +93,7 @@ const CardIdSchema = z.enum([
   'chb-mylove',
   'ubot-green',
   'kgi-mobuy',
+  'sinopac-mitsui',
 ]);
 
 const IssuerCodeSchema = z.enum([

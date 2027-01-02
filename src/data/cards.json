@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "rulesetVersion": "2027.01.02-v4",
-  "updatedAt": "2027-01-02T12:30:00+08:00",
+  "rulesetVersion": "2027.01.02-v5",
+  "updatedAt": "2027-01-02T14:00:00+08:00",
   "verifiedDate": "2027-01-02",
   "fxReferenceRates": {
     "JPY": 0.215,
@@ -11,20 +11,38 @@
   "dgpaHolidays2026_2027": [
     "2026-12-25",
     "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-02-04",
     "2027-02-05",
     "2027-02-06",
     "2027-02-07",
     "2027-02-08",
     "2027-02-09",
     "2027-02-10",
+    "2027-02-27",
     "2027-02-28",
     "2027-03-01",
+    "2027-04-03",
     "2027-04-04",
     "2027-04-05",
+    "2027-04-06",
+    "2027-04-30",
     "2027-05-01",
+    "2027-05-02",
     "2027-06-09",
     "2027-09-15",
-    "2027-10-10"
+    "2027-09-28",
+    "2027-10-09",
+    "2027-10-10",
+    "2027-10-11",
+    "2027-10-23",
+    "2027-10-24",
+    "2027-10-25",
+    "2027-12-24",
+    "2027-12-25",
+    "2027-12-26",
+    "2027-12-31"
   ],
   "capGroups": [
     {
@@ -261,6 +279,36 @@
       "resetCadence": "calendar_month",
       "maxRewardTWD": 300,
       "description": "每月登錄且 13 大行動支付國內一般消費累積滿 NT$3,000，享 0.7% 基本 + 3.3% 加碼（月上限 300 現金點，刷 NT$9,090）。"
+    },
+    {
+      "id": "sinopac-mitsui-dining",
+      "name": "永豐三井 OUTLET 聯名卡館外餐飲／全盈+PAY 7%",
+      "cardIds": [
+        "sinopac-mitsui"
+      ],
+      "resetCadence": "billing_cycle",
+      "maxRewardTWD": 100,
+      "description": "2027/1/1–2027/6/30 需登錄，當期帳單館外餐飲與全盈+PAY 享 7% 刷卡金回饋，每期上限 NT$100（刷 NT$1,428 封頂）。"
+    },
+    {
+      "id": "ubot-green-eco",
+      "name": "聯邦綠卡綠色指定通路（含 Tesla／電動車充電）+5%",
+      "cardIds": [
+        "ubot-green"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 300,
+      "description": "Tesla 超充、EVOASIS、U-POWER、EVALUE、TAIL 特爾電力、iCharging 與台灣高鐵等綠色通路享基本 1% + 加碼 5%（月上限 NT$300）。"
+    },
+    {
+      "id": "ubot-laidian-even",
+      "name": "聯邦賴點卡偶數日 LINE Pay 指定通路 +5%",
+      "cardIds": [
+        "ubot-laidian"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 300,
+      "description": "2027 權益：每月偶數日（2/4/6/8...日）以 LINE Pay 消費於指定熱門通路（餐廳/手搖/百貨/藥妝）登錄享加碼 +5%（月上限 300 點）。"
     }
   ],
   "cards": [
@@ -2196,6 +2244,75 @@
         {
           "label": "凱基魔 BUY 卡官方介紹",
           "url": "https://www.kgibank.com.tw/zh-tw/personal/credit-card/list/more-buy-credit-card",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "sinopac-mitsui",
+      "name": "永豐 MITSUI OUTLET PARK 聯名卡",
+      "shortName": "永豐三井 OUTLET",
+      "issuer": "永豐銀行",
+      "issuerCode": "sinopac",
+      "accentColor": "#D97706",
+      "rewardCurrency": "豐點 / 刷卡金",
+      "rewardUnit": "元",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2027-01-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "館外餐飲／全盈+PAY 7%（需登錄）｜館內 1% 無上限＋滿額最高每日 NT$1,200",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "mitsui_in_mall",
+          "name": "MITSUI OUTLET PARK 館內 1% 無上限＋滿額禮",
+          "rateLabel": "林口／台中港／台南館內 1% 豐點無上限｜免費停車 2 小時｜購物餐飲 85 折起",
+          "effectiveFrom": "2027-01-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "林口、台中港、台南三井 OUTLET 館內消費享 1% 豐點無上限（1 豐點 = NT$1 折抵帳單）",
+            "館內消費達指定門檻並依館別登錄，每日最高再贈 NT$1,000–1,200 刷卡金；天天免費停車 2 小時"
+          ]
+        },
+        {
+          "id": "mitsui_dining_7pct",
+          "name": "館外餐飲／全盈+PAY 7% 刷卡金（需登錄）",
+          "rateLabel": "基本 0.3% 豐點 + 館外餐飲／全盈+PAY 7% 刷卡金（每期上限 NT$100）",
+          "effectiveFrom": "2027-01-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "2027/1/1–2027/6/30 完成指定任務並登錄，當期帳單館外餐飲與全盈+PAY 享 7% 刷卡金（每期上限 NT$100，刷 NT$1,428 封頂）",
+            "JCB 卡限定：設定永豐自扣並每季登錄，日韓泰實體累積滿 NT$30,000 再享 +2%（每季上限 NT$1,000）"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "林口／台中港／台南三井 OUTLET 必備卡：館內 1% 豐點無上限、天天免費停車 2 小時與滿額最高每日 NT$1,200 刷卡金",
+        "2027 H1 館外餐飲與全盈+PAY 登錄享 7% 刷卡金（每期上限 NT$100，疊加基本 0.3% 合計 7.3%）"
+      ],
+      "exclusions": [
+        "已分期交易不享館內 1% 與館外 0.3% 豐點回饋；館內非三井開立發票之少數專櫃不適用館內滿額禮",
+        "館外餐飲 7% 與館內滿額禮、JCB 日韓泰 2% 皆須完成指定登錄"
+      ],
+      "bonusConditions": [
+        {
+          "title": "館外餐飲／全盈+PAY 7% 與館內滿額登錄條件",
+          "requiresRegistration": true,
+          "condition": "2027/1/1–2027/6/30 館外餐飲／全盈+PAY 7% 須完成登錄及帳單任務（每期上限 NT$100）；林口／台中港／台南館內滿額禮須依館別個別登錄；JCB 日韓泰 +2% 須每季限量登錄且滿 NT$30,000。",
+          "capNote": "館外餐飲 7% 上限 NT$100/期；JCB 日韓泰上限 NT$1,000/季",
+          "period": "2027/1/1–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "永豐 MITSUI OUTLET PARK 聯名卡官網",
+          "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/co-brand/mitsui-outlet-park-card.html",
           "type": "html"
         }
       ]

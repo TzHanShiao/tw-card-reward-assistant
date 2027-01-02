@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  ArrowRightLeft,
+  BellRing,
+  Calendar,
   Check,
   ChevronRight,
   Coffee,
   Coins,
   CreditCard,
+  Fuel,
   Globe,
   Hotel,
   Landmark,
@@ -16,18 +20,20 @@ import {
   ShoppingBag,
   ShoppingCart,
   Smartphone,
-  Sparkles,
   Store,
   TrainFront,
   Tv,
   UtensilsCrossed,
   Wallet,
   X,
+  Zap,
 } from 'lucide-react';
 import { parseQuickQuery, convertToTwd, getTodayTaipeiDate } from '../engine/queryParser';
 import { recommendCards } from '../engine/recommender';
+import { evaluateSubscriptionInsights } from '../engine/subscriptionEngine';
 import cardsData from '../data/cards.json';
 import type {
+  CardId,
   CardRuleset,
   Channel,
   Currency,
@@ -43,6 +49,7 @@ import { DisclaimerFooter } from './DisclaimerFooter';
 interface QuickCheckViewProps {
   ruleset: CardRuleset;
   profile: UserProfile;
+  onUpdateProfile?: (next: UserProfile) => void;
 }
 
 type CategoryGroupId = 'daily' | 'bills' | 'online' | 'travel';
@@ -64,19 +71,28 @@ interface PresetCategory {
 
 const CATEGORY_GROUPS: Array<{ id: CategoryGroupId; label: string }> = [
   { id: 'daily', label: '日常消費' },
+  { id: 'travel', label: '交通、充電加油與旅遊' },
   { id: 'bills', label: '繳費、稅款與保費' },
   { id: 'online', label: '線上與訂閱' },
-  { id: 'travel', label: '交通與旅遊' },
 ];
 
 const PRESET_CATEGORIES: PresetCategory[] = [
   { id: 'general', group: 'daily', label: '一般通路消費', category: 'general', merchantId: 'general_tw', channel: 'physical', region: 'TW', currency: 'TWD', hint: '不屬於特定加碼', icon: Store, iconColor: 'bg-slate-100 text-slate-700' },
-  { id: 'dining', group: 'daily', label: '餐廳／餐飲', category: 'dining', merchantId: 'generic_dining', channel: 'physical', region: 'TW', currency: 'TWD', hint: '樂饗購 / 好饗刷', icon: UtensilsCrossed, iconColor: 'bg-orange-50 text-orange-600' },
+  { id: 'dining', group: 'daily', label: '餐廳／餐飲', category: 'dining', merchantId: 'generic_dining', channel: 'physical', region: 'TW', currency: 'TWD', hint: '樂饗購 / 好饗刷 / 三井7%', icon: UtensilsCrossed, iconColor: 'bg-orange-50 text-orange-600' },
   { id: 'dining_small', group: 'daily', label: '小額餐飲／手搖', category: 'dining_small', merchantId: 'generic_dining_small', channel: 'physical', region: 'TW', currency: 'TWD', hint: '速食、飲料、咖啡', icon: Coffee, iconColor: 'bg-amber-50 text-amber-700' },
-  { id: 'department_store', group: 'daily', label: '百貨公司', category: 'department_store', merchantId: 'department_store', channel: 'physical', region: 'TW', currency: 'TWD', hint: '新光、SOGO、遠百', icon: ShoppingBag, iconColor: 'bg-pink-50 text-pink-600' },
+  { id: 'department_store', group: 'daily', label: '百貨／三井 OUTLET', category: 'department_store', merchantId: 'department_store', channel: 'physical', region: 'TW', currency: 'TWD', hint: '新光、SOGO、三井、遠百', icon: ShoppingBag, iconColor: 'bg-pink-50 text-pink-600' },
   { id: 'convenience_store', group: 'daily', label: '超商 (7-11/全家)', category: 'convenience_store', merchantId: '7-eleven', channel: 'physical', region: 'TW', currency: 'TWD', hint: '7-11 / 全家門市', icon: Store, iconColor: 'bg-emerald-50 text-emerald-700' },
-  { id: 'supermarket', group: 'daily', label: '全聯福利中心', category: 'supermarket', merchantId: 'pxmart', channel: 'physical', region: 'TW', currency: 'TWD', hint: '2027 移至全支付', icon: ShoppingCart, iconColor: 'bg-blue-50 text-blue-700' },
-  { id: 'hypermarket', group: 'daily', label: '量販 (家樂福等)', category: 'hypermarket', merchantId: 'carrefour', channel: 'physical', region: 'TW', currency: 'TWD', hint: '大賣場日常採買', icon: ShoppingCart, iconColor: 'bg-cyan-50 text-cyan-700' },
+  { id: 'supermarket', group: 'daily', label: '全聯福利中心', category: 'supermarket', merchantId: 'pxmart', channel: 'physical', region: 'TW', currency: 'TWD', hint: 'CUBE 全支付 2%', icon: ShoppingCart, iconColor: 'bg-blue-50 text-blue-700' },
+  { id: 'hypermarket', group: 'daily', label: '量販 (家樂福/Costco)', category: 'hypermarket', merchantId: 'carrefour', channel: 'physical', region: 'TW', currency: 'TWD', hint: '大賣場日常採買', icon: ShoppingCart, iconColor: 'bg-cyan-50 text-cyan-700' },
+  { id: 'tesla_supercharger', group: 'travel', label: 'Tesla 特斯拉超充', category: 'ev_charging', merchantId: 'tesla_supercharger', channel: 'online', region: 'TW', currency: 'TWD', hint: '聯邦綠卡 6% / Unicard', icon: Zap, iconColor: 'bg-rose-50 text-rose-600' },
+  { id: 'ev_charging', group: 'travel', label: '電動車充電站', category: 'ev_charging', merchantId: 'ev_charging_tw', channel: 'online', region: 'TW', currency: 'TWD', hint: 'U-POWER / EVOASIS / 特爾', icon: Zap, iconColor: 'bg-emerald-50 text-emerald-700' },
+  { id: 'gas_station', group: 'travel', label: '加油站（中油／台亞／全國）', category: 'gas_station', merchantId: 'cpc_gas', channel: 'physical', region: 'TW', currency: 'TWD', hint: 'Richart 天天刷 3.3% / 台塑家', icon: Fuel, iconColor: 'bg-amber-50 text-amber-700' },
+  { id: 'transit', group: 'travel', label: '高鐵／交通', category: 'transit', merchantId: 'thsr', channel: 'online', region: 'TW', currency: 'TWD', hint: '台灣高鐵與通勤', icon: TrainFront, iconColor: 'bg-sky-50 text-sky-700' },
+  { id: 'travel_airline', group: 'travel', label: '機票／住宿旅遊', category: 'travel_airline', merchantId: 'generic_hotel', channel: 'online', region: 'TW', currency: 'TWD', hint: '航空、飯店、OTA', icon: Plane, iconColor: 'bg-teal-50 text-teal-700' },
+  { id: 'jp_retail', group: 'travel', label: '日本實體', category: 'overseas_physical', merchantId: 'jp_retail', channel: 'physical', region: 'JP', currency: 'JPY', hint: '日圓 JPY 消費', icon: Hotel, iconColor: 'bg-rose-50 text-rose-600' },
+  { id: 'eu_retail', group: 'travel', label: '歐洲實體', category: 'overseas_physical', merchantId: 'eu_retail', channel: 'physical', region: 'EU_UK', currency: 'EUR', hint: '歐元 EUR（全納入）', icon: Globe, iconColor: 'bg-blue-50 text-blue-700' },
+  { id: 'us_retail', group: 'travel', label: '美國實體', category: 'overseas_physical', merchantId: 'us_retail', channel: 'physical', region: 'US', currency: 'USD', hint: '美金 USD 消費', icon: Globe, iconColor: 'bg-emerald-50 text-emerald-700' },
+  { id: 'easycard_autoload', group: 'travel', label: '悠遊卡自動加值', category: 'easycard_autoload', merchantId: 'easycard_autoload', channel: 'physical', region: 'TW', currency: 'TWD', paymentMethod: 'easycard_autoload', hint: 'DAWHO 獨立 3%/5%', icon: Wallet, iconColor: 'bg-amber-50 text-amber-700' },
   { id: 'utility_bill', group: 'bills', label: '生活繳費（水電／瓦斯／停車）', category: 'utility_bill', merchantId: 'generic_utility_bill', channel: 'online', region: 'TW', currency: 'TWD', hint: '街口卡 2.15% / 綠卡 1%', icon: Receipt, iconColor: 'bg-emerald-50 text-emerald-700' },
   { id: 'telecom_bill', group: 'bills', label: '電信費（中華／台哥大／遠傳）', category: 'utility_bill', merchantId: 'telecom_bill', channel: 'online', region: 'TW', currency: 'TWD', hint: '彰銀My樂 2.5% / 街口卡', icon: Smartphone, iconColor: 'bg-amber-50 text-amber-700' },
   { id: 'tax', group: 'bills', label: '繳稅（綜所／房屋／牌照／地價）', category: 'tax', merchantId: 'generic_tax', channel: 'online', region: 'TW', currency: 'TWD', hint: '街口App 2.15% / 台灣Pay', icon: Landmark, iconColor: 'bg-rose-50 text-rose-700' },
@@ -84,12 +100,6 @@ const PRESET_CATEGORIES: PresetCategory[] = [
   { id: 'ecommerce_tw', group: 'online', label: '國內網購', category: 'ecommerce_tw', merchantId: 'generic_ecommerce_tw', channel: 'online', region: 'TW', currency: 'TWD', hint: 'momo / PChome / 蝦皮', icon: ShoppingBag, iconColor: 'bg-indigo-50 text-indigo-600' },
   { id: 'ecommerce_foreign', group: 'online', label: '海外網購', category: 'ecommerce_foreign', merchantId: 'generic_ecommerce_foreign', channel: 'online', region: 'OTHER_FOREIGN', currency: 'USD', hint: 'Amazon 等跨境網購', icon: Globe, iconColor: 'bg-violet-50 text-violet-600' },
   { id: 'digital_subscription', group: 'online', label: '數位訂閱', category: 'digital_subscription', merchantId: 'chatgpt', channel: 'online', region: 'US', currency: 'TWD', hint: 'ChatGPT / Netflix / Gemini', icon: Tv, iconColor: 'bg-purple-50 text-purple-600' },
-  { id: 'transit', group: 'travel', label: '高鐵／交通', category: 'transit', merchantId: 'thsr', channel: 'online', region: 'TW', currency: 'TWD', hint: '台灣高鐵與通勤', icon: TrainFront, iconColor: 'bg-sky-50 text-sky-700' },
-  { id: 'travel_airline', group: 'travel', label: '機票／住宿旅遊', category: 'travel_airline', merchantId: 'generic_hotel', channel: 'online', region: 'TW', currency: 'TWD', hint: '航空、飯店、OTA', icon: Plane, iconColor: 'bg-teal-50 text-teal-700' },
-  { id: 'jp_retail', group: 'travel', label: '日本實體', category: 'overseas_physical', merchantId: 'jp_retail', channel: 'physical', region: 'JP', currency: 'JPY', hint: '日圓 JPY 消費', icon: Hotel, iconColor: 'bg-rose-50 text-rose-600' },
-  { id: 'eu_retail', group: 'travel', label: '歐洲實體', category: 'overseas_physical', merchantId: 'eu_retail', channel: 'physical', region: 'EU_UK', currency: 'EUR', hint: '歐元 EUR（全納入）', icon: Globe, iconColor: 'bg-blue-50 text-blue-700' },
-  { id: 'us_retail', group: 'travel', label: '美國實體', category: 'overseas_physical', merchantId: 'us_retail', channel: 'physical', region: 'US', currency: 'USD', hint: '美金 USD 消費', icon: Globe, iconColor: 'bg-emerald-50 text-emerald-700' },
-  { id: 'easycard_autoload', group: 'travel', label: '悠遊卡自動加值', category: 'easycard_autoload', merchantId: 'easycard_autoload', channel: 'physical', region: 'TW', currency: 'TWD', paymentMethod: 'easycard_autoload', hint: 'DAWHO 獨立 3%/5%', icon: Wallet, iconColor: 'bg-amber-50 text-amber-700' },
 ];
 
 const QUICK_AMOUNTS_TWD = [300, 1000, 3000, 10000, 30000];
@@ -104,6 +114,7 @@ const PAYMENT_OPTIONS: Array<{ value: PaymentMethod; label: string }> = [
   { value: 'taiwan_pay', label: '台灣Pay' },
   { value: 'easy_wallet', label: '悠遊付' },
   { value: 'pxpay_plus', label: '全支付' },
+  { value: 'plus_pay', label: '全盈+PAY' },
   { value: 'icash_pay', label: 'icash Pay' },
   { value: 'open_wallet', label: 'OPEN錢包' },
   { value: 'my_famipay', label: 'FamiPay' },
@@ -116,7 +127,8 @@ const PAYMENT_OPTIONS: Array<{ value: PaymentMethod; label: string }> = [
 
 const FX_RATES = cardsData.fxReferenceRates;
 
-export function QuickCheckView({ ruleset, profile }: QuickCheckViewProps) {
+export function QuickCheckView({ ruleset, profile, onUpdateProfile }: QuickCheckViewProps) {
+  const todayTaipei = useMemo(() => getTodayTaipeiDate(), []);
   const [selectedPresetId, setSelectedPresetId] = useState<string>('general');
   const [brandInput, setBrandInput] = useState<string>('');
   const [amountInput, setAmountInput] = useState<string>('1000');
@@ -125,7 +137,10 @@ export function QuickCheckView({ ruleset, profile }: QuickCheckViewProps) {
   const [channel, setChannel] = useState<Channel>('physical');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
   const [installmentType, setInstallmentType] = useState<InstallmentType>('none');
+  const [txDate, setTxDate] = useState<string>(todayTaipei);
+  const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
   const [categoryPickerOpen, setCategoryPickerOpen] = useState<boolean>(false);
+  const [dismissedAlertIds, setDismissedAlertIds] = useState<string[]>([]);
 
   const selectedPreset = useMemo(
     () => PRESET_CATEGORIES.find((p) => p.id === selectedPresetId) ?? PRESET_CATEGORIES[0],
@@ -137,7 +152,7 @@ export function QuickCheckView({ ruleset, profile }: QuickCheckViewProps) {
     const trimmed = brandInput.trim();
     if (!trimmed) return null;
     return parseQuickQuery(trimmed, {
-      txDate: getTodayTaipeiDate(),
+      txDate,
       category: selectedPreset.category,
       merchantId: selectedPreset.merchantId,
       txCurrency: currency,
@@ -146,7 +161,7 @@ export function QuickCheckView({ ruleset, profile }: QuickCheckViewProps) {
       paymentMethod,
       installmentType,
     });
-  }, [brandInput, selectedPreset, currency, region, channel, paymentMethod, installmentType]);
+  }, [brandInput, selectedPreset, currency, region, channel, paymentMethod, installmentType, txDate]);
 
   const numericAmount = useMemo(() => {
     const val = parseFloat(amountInput.replace(/,/g, ''));
@@ -182,7 +197,7 @@ export function QuickCheckView({ ruleset, profile }: QuickCheckViewProps) {
       channel,
       paymentMethod,
       installmentType,
-      txDate: getTodayTaipeiDate(),
+      txDate,
       isAutoDebitInsurance: false,
     };
   }, [
@@ -196,12 +211,29 @@ export function QuickCheckView({ ruleset, profile }: QuickCheckViewProps) {
     channel,
     paymentMethod,
     installmentType,
+    txDate,
   ]);
 
   const recommendation = useMemo(
     () => recommendCards(activeQuery, profile, ruleset),
     [activeQuery, profile, ruleset],
   );
+
+  const upcomingSwitchAlerts = useMemo(
+    () =>
+      evaluateSubscriptionInsights(profile, ruleset, todayTaipei, 7).filter(
+        (item) => item.shouldAlert && !dismissedAlertIds.includes(item.subscription.id),
+      ),
+    [profile, ruleset, todayTaipei, dismissedAlertIds],
+  );
+
+  const handleSwitchSubscriptionCard = (subId: string, nextCardId: CardId) => {
+    if (!onUpdateProfile) return;
+    const nextSubs = (profile.subscriptions ?? []).map((s) =>
+      s.id === subId ? { ...s, assignedCardId: nextCardId } : s,
+    );
+    onUpdateProfile({ ...profile, subscriptions: nextSubs });
+  };
 
   useEffect(() => {
     if (!categoryPickerOpen) return;
@@ -281,21 +313,127 @@ export function QuickCheckView({ ruleset, profile }: QuickCheckViewProps) {
   };
 
   const quickAmounts = currency === 'TWD' ? QUICK_AMOUNTS_TWD : QUICK_AMOUNTS_FX;
+  const dateCtx = recommendation.dateContext;
+  const hasAutoSubDeduction = Object.values(recommendation.subscriptionCapDeductions).some((v) => v > 0);
 
   return (
     <div className="space-y-2.5 pb-4">
+      {/* Upcoming Digital Subscription Better-Card Alert Banner (only shown when due <= 7 days & a held card earns more) */}
+      {upcomingSwitchAlerts.length > 0 && (
+        <div
+          data-testid="upcoming-sub-alert"
+          className="rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50/70 p-3 shadow-xs space-y-2"
+        >
+          <div className="flex items-center justify-between text-xs font-extrabold text-amber-950">
+            <span className="inline-flex items-center gap-1.5">
+              <BellRing className="h-4 w-4 text-amber-600" />
+              <span>即將扣款！可換卡賺更高回饋</span>
+            </span>
+          </div>
+          {upcomingSwitchAlerts.map((alert) => {
+            const sub = alert.subscription;
+            const best = alert.bestHeldCardResult;
+            if (!best) return null;
+            return (
+              <div
+                key={sub.id}
+                className="flex items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-white/90 px-2.5 py-2 text-[11px]"
+              >
+                <div className="min-w-0 leading-snug text-slate-800">
+                  <span className="font-extrabold text-amber-800">
+                    {alert.daysUntilBilling === 0 ? '今日扣款' : `${alert.daysUntilBilling} 天後`}
+                  </span>{' '}
+                  <strong>{sub.name}</strong>（NT${alert.amountTWD.toLocaleString()}）改綁持有的{' '}
+                  <strong className="text-emerald-700">{best.shortName}</strong> 可多賺{' '}
+                  <strong className="text-emerald-700">+NT${alert.extraRewardTWD}</strong>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {onUpdateProfile && (
+                    <button
+                      type="button"
+                      data-testid={`btn-alert-switch-${sub.presetId ?? sub.id}`}
+                      onClick={() => handleSwitchSubscriptionCard(sub.id, best.cardId)}
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                    >
+                      <ArrowRightLeft className="h-3 w-3" />
+                      改綁
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label="暫時忽略提醒"
+                    onClick={() => setDismissedAlertIds((prev) => [...prev, sub.id])}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* Section 1: 通路 / 商家 (Separated Search Bar + Interactive Category Picker Trigger) */}
       <div className="rounded-2xl bg-white p-3.5 shadow-xs border border-slate-200/80 space-y-2.5">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800">
             <Store className="h-4 w-4 text-blue-600" />
             <span>① 消費通路 / 商家</span>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-800">
-            <Sparkles className="h-3 w-3" />
-            {recommendation.periodLabel}
-          </span>
+          <button
+            type="button"
+            data-testid="btn-date-context"
+            onClick={() => setShowDatePicker((v) => !v)}
+            title="點此可切換試算日期（預設自動帶入今天）"
+            className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold transition ${
+              dateCtx.isHoliday
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/80'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            <Calendar className="h-3 w-3" />
+            <span>
+              {dateCtx.txDate.slice(5).replace('-', '/')} ({dateCtx.weekdayLabel.replace('週', '')})
+            </span>
+            {dateCtx.isHoliday ? (
+              <span className="rounded bg-emerald-600 px-1 text-[9px] text-white">
+                {dateCtx.holidayName && dateCtx.holidayName !== '週末假日'
+                  ? dateCtx.holidayName
+                  : '假日'}
+              </span>
+            ) : (
+              <span className="text-[10px] text-slate-500">平日</span>
+            )}
+            {dateCtx.isEvenDay && (
+              <span className="rounded bg-blue-100 px-1 text-[9px] text-blue-800">偶數日</span>
+            )}
+          </button>
         </div>
+
+        {showDatePicker && (
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs">
+            <span className="font-semibold text-slate-600">消費日期（影響假日刷／偶數日）</span>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="date"
+                data-testid="input-tx-date"
+                value={txDate}
+                onChange={(e) => setTxDate(e.target.value || todayTaipei)}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-900"
+              />
+              {txDate !== todayTaipei && (
+                <button
+                  type="button"
+                  onClick={() => setTxDate(todayTaipei)}
+                  className="rounded-lg bg-blue-100 px-2 py-1 text-[10px] font-bold text-blue-800"
+                >
+                  回今天
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Interactive Category Selector Trigger */}
         {(() => {
@@ -339,7 +477,7 @@ export function QuickCheckView({ ruleset, profile }: QuickCheckViewProps) {
             data-testid="quick-query-input"
             value={brandInput}
             onChange={(e) => handleBrandInputChange(e.target.value)}
-            placeholder="輸入指定商家或項目（如 碳佐麻里、7-11、水電費、繳稅）"
+            placeholder="輸入商家或項目（如 碳佐麻里、特斯拉、中油、三井、水電費）"
             className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-9 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
           {brandInput && (
@@ -358,6 +496,11 @@ export function QuickCheckView({ ruleset, profile }: QuickCheckViewProps) {
           <span>
             目前比價依據：<strong className="text-slate-800">{activeQuery.merchantName}</strong>
           </span>
+          {hasAutoSubDeduction && (
+            <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700">
+              已扣除訂閱月上限
+            </span>
+          )}
         </div>
       </div>
 
@@ -491,12 +634,11 @@ export function QuickCheckView({ ruleset, profile }: QuickCheckViewProps) {
 
       {/* Subtle Scope Summary Row */}
       <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-slate-500">
-        <span>推薦卡片排序</span>
+        <span>推薦卡片排序（{recommendation.periodLabel} 條款）</span>
         <span>
-          {profile.compareScope === 'owned_only'
+          {profile.compareScope === 'owned_only' && profile.enabledCardIds.length > 0
             ? `比對持有 ${profile.enabledCardIds.length} 張`
             : `比對全部 ${ruleset.cards.length} 張`}
-          {profile.preview2027 ? ' · 2027 預覽' : ''}
         </span>
       </div>
 

@@ -117,14 +117,15 @@ export function createDefaultProfile(): UserProfile {
       kumamonRegistered: true,
       chbMyLoveRegistered: true,
       kgiMoBuyRegistered: true,
+      mitsuiDiningRegistered: true,
     },
     planMode: 'optimal_switch',
     includeFxFeeInNet: true,
-    preview2027: false,
     hasCompletedOnboarding: true,
     developerMode: false,
     statementDays: {},
     capUsage: {},
+    subscriptions: [],
   };
 }
 
@@ -136,18 +137,23 @@ export function loadUserProfile(): UserProfile {
   try {
     const raw = storage.getItem(PROFILE_STORAGE_KEY);
     if (!raw) {
-      // Brand-new browser visitor: trigger 1-step card onboarding & default to comparing all cards if skipped.
+      // Brand-new browser visitor: NO pre-selected cards — start empty and walk through guided setup wizard
       return {
         ...defaults,
+        enabledCardIds: [],
+        compareScope: 'all_cards',
         hasCompletedOnboarding: false,
+        subscriptions: [],
       };
     }
     const parsed = JSON.parse(raw) as Partial<UserProfile>;
     const statementDays = { ...(parsed.statementDays ?? {}) };
+    const compareScope = parsed.compareScope === 'all_cards' ? 'all_cards' : 'owned_only';
+    const parsedEnabled = Array.isArray(parsed.enabledCardIds) ? parsed.enabledCardIds : null;
     return {
       ...defaults,
       ...parsed,
-      compareScope: parsed.compareScope === 'all_cards' ? 'all_cards' : 'owned_only',
+      compareScope,
       hasCompletedOnboarding: parsed.hasCompletedOnboarding ?? true,
       developerMode: Boolean(parsed.developerMode),
       statementDays,
@@ -166,9 +172,12 @@ export function loadUserProfile(): UserProfile {
       esun: { ...defaults.esun, ...(parsed.esun ?? {}) },
       popularCards: { ...defaults.popularCards, ...(parsed.popularCards ?? {}) },
       capUsage: pruneExpiredCapUsage(parsed.capUsage ?? {}, statementDays),
+      subscriptions: Array.isArray(parsed.subscriptions) ? parsed.subscriptions : [],
       enabledCardIds:
-        Array.isArray(parsed.enabledCardIds) && parsed.enabledCardIds.length > 0
-          ? parsed.enabledCardIds
+        parsedEnabled !== null
+          ? parsedEnabled.length > 0 || compareScope === 'all_cards'
+            ? parsedEnabled
+            : defaults.enabledCardIds
           : defaults.enabledCardIds,
     };
   } catch {
