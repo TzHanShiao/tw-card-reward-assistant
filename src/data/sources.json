@@ -371,5 +371,61 @@
     "fetchMode": "http1_browser_headers",
     "effectiveTo": "2027-06-30",
     "notes": "LINE Pay/街口/外幣最高 2%"
+  },
+  {
+    "id": "fubon-costco-main",
+    "bank": "台北富邦銀行",
+    "issuerCode": "fubon",
+    "cardIds": [
+      "fubon-costco"
+    ],
+    "title": "台北富邦 Costco 聯名卡官方權益頁",
+    "url": "https://www.fubon.com/banking/Personal/credit_card/all_card/Costco/costco.htm",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-12-31",
+    "notes": "Costco 賣場 2% / 線上 3% / 加油最高 3% / 店外 1%"
+  },
+  {
+    "id": "ctbc-uniopen-main",
+    "bank": "中國信託銀行",
+    "issuerCode": "ctbc",
+    "cardIds": [
+      "ctbc-uniopen"
+    ],
+    "title": "中國信託 uniopen 聯名卡官方權益頁",
+    "url": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_uniopen.html",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "統一集團最高 8% / 海外實體 6% OPENPOINT"
+  },
+  {
+    "id": "cathay-shopee-main",
+    "bank": "國泰世華銀行",
+    "issuerCode": "cathay",
+    "cardIds": [
+      "cathay-shopee"
+    ],
+    "title": "國泰世華蝦皮購物聯名卡官方頁",
+    "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/shopee",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "蝦皮全站天天最高 4% / 大促最高 10% 蝦幣"
+  },
+  {
+    "id": "sinopac-baobei-main",
+    "bank": "永豐銀行",
+    "issuerCode": "sinopac",
+    "cardIds": [
+      "sinopac-baobei"
+    ],
+    "title": "永豐保倍卡官方權益頁",
+    "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/insurance-card.html",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "保費代繳 1.2% 無上限或 12 期 0 利率"
   }
 ]

@@ -25,6 +25,10 @@ export const ALL_SUPPORTED_CARD_IDS: readonly CardId[] = [
   'dbs-eco',
   'ctbc-linepay',
   'firstbank-ileo',
+  'fubon-costco',
+  'ctbc-uniopen',
+  'cathay-shopee',
+  'sinopac-baobei',
 ] as const;
 
 const DateRegex = /^\d{4}-\d{2}-\d{2}$/;
@@ -76,6 +80,10 @@ const CardIdSchema = z.enum([
   'dbs-eco',
   'ctbc-linepay',
   'firstbank-ileo',
+  'fubon-costco',
+  'ctbc-uniopen',
+  'cathay-shopee',
+  'sinopac-baobei',
 ]);
 
 const IssuerCodeSchema = z.enum([

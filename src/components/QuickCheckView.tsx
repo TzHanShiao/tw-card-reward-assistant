@@ -36,6 +36,7 @@ import type {
   UserProfile,
 } from '../types/card';
 import { CardResultCard } from './CardResultCard';
+import { DisclaimerFooter } from './DisclaimerFooter';
 
 interface QuickCheckViewProps {
   ruleset: CardRuleset;
@@ -95,12 +96,13 @@ const QUICK_BRAND_CHIPS: Array<{
   currency: Currency;
   paymentMethod?: PaymentMethod;
 }> = [
+  { label: '碳佐麻里', merchantQuery: '碳佐麻里', presetId: 'dining', amount: 3000, currency: 'TWD' },
   { label: '壽司郎', merchantQuery: '壽司郎', presetId: 'dining', amount: 1200, currency: 'TWD' },
-  { label: '7-11 台新Pay', merchantQuery: '7-11', presetId: 'convenience_store', amount: 200, currency: 'TWD', paymentMethod: 'taishin_pay' },
+  { label: 'Costco 賣場', merchantQuery: 'Costco', presetId: 'hypermarket', amount: 3500, currency: 'TWD' },
+  { label: '7-11 icash Pay', merchantQuery: '7-11', presetId: 'convenience_store', amount: 250, currency: 'TWD', paymentMethod: 'icash_pay' },
   { label: '全聯 PX Pay', merchantQuery: '全聯', presetId: 'supermarket', amount: 800, currency: 'TWD', paymentMethod: 'pxpay' },
   { label: '星巴克 LINE Pay', merchantQuery: '星巴克', presetId: 'dining', amount: 250, currency: 'TWD', paymentMethod: 'line_pay' },
   { label: 'ChatGPT', merchantQuery: 'ChatGPT', presetId: 'digital_subscription', amount: 650, currency: 'TWD' },
-  { label: 'Disney+', merchantQuery: 'Disney+', presetId: 'ecommerce_foreign', amount: 320, currency: 'TWD' },
   { label: '日本 台新Pay+', merchantQuery: '日本藥妝', presetId: 'jp_retail', amount: 10000, currency: 'JPY', paymentMethod: 'taishin_pay_plus' },
   { label: 'Suica 儲值', merchantQuery: 'Suica', presetId: 'jp_retail', amount: 5000, currency: 'JPY', paymentMethod: 'apple_pay' },
 ];
@@ -114,6 +116,7 @@ const PAYMENT_OPTIONS: Array<{ value: PaymentMethod; label: string }> = [
   { value: 'google_pay', label: 'Google Pay' },
   { value: 'line_pay', label: 'LINE Pay' },
   { value: 'jkopay', label: '街口支付' },
+  { value: 'icash_pay', label: 'icash Pay' },
   { value: 'taishin_pay', label: '台新Pay' },
   { value: 'taishin_pay_plus', label: '台新Pay+（日韓免FX）' },
   { value: 'pxpay_plus', label: '全支付' },
@@ -609,6 +612,12 @@ export function QuickCheckView({ ruleset, profile, onUpdateProfile }: QuickCheck
           />
         ))}
       </div>
+
+      {/* Disclaimer & One-Click Issue Reporting */}
+      <DisclaimerFooter
+        ruleset={ruleset}
+        contextLabel={brandInput.trim() || selectedPreset.label}
+      />
 
       {/* Interactive Grouped Category Picker Bottom Sheet (portaled to body for mobile reliability) */}
       {categoryPickerOpen &&

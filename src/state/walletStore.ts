@@ -1,10 +1,13 @@
 import bundledCardsJson from '../data/cards.json';
 import { REQUIRED_CARD_IDS, validateCardRuleset } from '../data/validator';
-import type { CardRuleset, UserProfile } from '../types/card';
+import { isCapEntryCurrent } from '../engine/periodUtils';
+import { getTodayTaipeiDate } from '../engine/queryParser';
+import type { CapUsageEntry, CardRuleset, IssuerCode, UserProfile } from '../types/card';
 
 export const PROFILE_STORAGE_KEY = 'tw_card_assistant_profile_v1';
 export const CUSTOM_RULESET_STORAGE_KEY = 'tw_card_assistant_custom_ruleset_v1';
 export const OTA_META_STORAGE_KEY = 'tw_card_assistant_ota_meta_v1';
+export const HAD_CLOUD_LOGIN_KEY = 'tw_card_assistant_had_cloud_login_v1';
 
 /**
  * Safely retrieves localStorage. In sandboxed iframes without allow-same-origin
@@ -22,12 +25,51 @@ export function getSafeStorage(): Storage | null {
   }
 }
 
+export function hasPreviousCloudSession(): boolean {
+  const storage = getSafeStorage();
+  if (!storage) return false;
+  try {
+    return storage.getItem(HAD_CLOUD_LOGIN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markCloudSession(signedIn: boolean): void {
+  const storage = getSafeStorage();
+  if (!storage) return;
+  try {
+    if (signedIn) {
+      storage.setItem(HAD_CLOUD_LOGIN_KEY, '1');
+    } else {
+      storage.removeItem(HAD_CLOUD_LOGIN_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function getBundledRuleset(): CardRuleset {
   return bundledCardsJson as unknown as CardRuleset;
 }
 
+export function pruneExpiredCapUsage(
+  capUsage: Record<string, CapUsageEntry>,
+  statementDays?: Partial<Record<IssuerCode, number>>,
+  todayDate?: string,
+): Record<string, CapUsageEntry> {
+  const dateStr = todayDate ?? getTodayTaipeiDate();
+  const next: Record<string, CapUsageEntry> = {};
+  for (const [capId, entry] of Object.entries(capUsage)) {
+    if (isCapEntryCurrent(entry, capId, statementDays, dateStr)) {
+      next[capId] = entry;
+    }
+  }
+  return next;
+}
+
 /**
- * Approved Q1–Q6 defaults from user plan sign-off.
+ * Default profile for deterministic engine tests & initial seed.
  */
 export function createDefaultProfile(): UserProfile {
   return {
@@ -77,6 +119,9 @@ export function createDefaultProfile(): UserProfile {
     planMode: 'optimal_switch',
     includeFxFeeInNet: true,
     preview2027: false,
+    hasCompletedOnboarding: true,
+    developerMode: false,
+    statementDays: {},
     capUsage: {},
   };
 }
@@ -84,15 +129,26 @@ export function createDefaultProfile(): UserProfile {
 export function loadUserProfile(): UserProfile {
   const defaults = createDefaultProfile();
   const storage = getSafeStorage();
+  // In strict sandboxed iframes without storage, skip onboarding so previews show immediately.
   if (!storage) return defaults;
   try {
     const raw = storage.getItem(PROFILE_STORAGE_KEY);
-    if (!raw) return defaults;
+    if (!raw) {
+      // Brand-new browser visitor: trigger 1-step card onboarding & default to comparing all cards if skipped.
+      return {
+        ...defaults,
+        hasCompletedOnboarding: false,
+      };
+    }
     const parsed = JSON.parse(raw) as Partial<UserProfile>;
+    const statementDays = { ...(parsed.statementDays ?? {}) };
     return {
       ...defaults,
       ...parsed,
       compareScope: parsed.compareScope === 'all_cards' ? 'all_cards' : 'owned_only',
+      hasCompletedOnboarding: parsed.hasCompletedOnboarding ?? true,
+      developerMode: Boolean(parsed.developerMode),
+      statementDays,
       cube: { ...defaults.cube, ...(parsed.cube ?? {}) },
       sinopac: {
         ...defaults.sinopac,
@@ -107,7 +163,7 @@ export function loadUserProfile(): UserProfile {
       hsbc: { ...defaults.hsbc, ...(parsed.hsbc ?? {}) },
       esun: { ...defaults.esun, ...(parsed.esun ?? {}) },
       popularCards: { ...defaults.popularCards, ...(parsed.popularCards ?? {}) },
-      capUsage: { ...(parsed.capUsage ?? {}) },
+      capUsage: pruneExpiredCapUsage(parsed.capUsage ?? {}, statementDays),
       enabledCardIds:
         Array.isArray(parsed.enabledCardIds) && parsed.enabledCardIds.length > 0
           ? parsed.enabledCardIds

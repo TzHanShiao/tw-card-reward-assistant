@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "rulesetVersion": "2026.12.30-v2",
-  "updatedAt": "2026-12-30T11:30:00+08:00",
-  "verifiedDate": "2026-12-30",
+  "rulesetVersion": "2027.01.02-v3",
+  "updatedAt": "2027-01-02T11:00:00+08:00",
+  "verifiedDate": "2027-01-02",
   "fxReferenceRates": {
     "JPY": 0.215,
     "EUR": 34.8,
@@ -171,6 +171,36 @@
       "resetCadence": "billing_cycle",
       "maxRewardTWD": 500,
       "description": "外幣/指定通路/LINE Pay/街口享 0.5% 無上限 + 1.5% 加碼，每期帳單上限 NT$500（刷 NT$33,333）。"
+    },
+    {
+      "id": "fubon-costco-gas",
+      "name": "富邦 Costco 聯名卡自助加油 +2% 加碼",
+      "cardIds": [
+        "fubon-costco"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 200,
+      "description": "Costco 自助加油站享 1% 基本 + 2% 加碼，每月上限 200 元好多金（月刷 NT$10,000）。"
+    },
+    {
+      "id": "ctbc-uniopen-group",
+      "name": "中信 uniopen 聯名卡統一企業集團 +2% 加碼",
+      "cardIds": [
+        "ctbc-uniopen"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 300,
+      "description": "統一企業集團（7-ELEVEN、星巴克、康是美、家樂福等）享 1% 基本 + 2% 集團加碼，每月上限 300 點 OPENPOINT。"
+    },
+    {
+      "id": "ctbc-uniopen-overseas",
+      "name": "中信 uniopen 聯名卡國外實體 +3% 加碼",
+      "cardIds": [
+        "ctbc-uniopen"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 400,
+      "description": "國外實體商店（非歐盟/英國）享 3% 無上限 + 3% 加碼（合計 6%），每月加碼上限 400 點 OPENPOINT（刷 NT$13,333）。"
     }
   ],
   "cards": [
@@ -1591,6 +1621,245 @@
         {
           "label": "一銀 iLEO 卡官網",
           "url": "https://card.firstbank.com.tw/sites/card/zh_TW/1565690685937",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "fubon-costco",
+      "name": "台北富邦 Costco 聯名卡",
+      "shortName": "富邦 Costco",
+      "issuer": "台北富邦銀行",
+      "issuerCode": "fubon",
+      "accentColor": "#DC2626",
+      "rewardCurrency": "好多金",
+      "rewardUnit": "元",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2027-12-31",
+      "nextMilestoneDate": "2027-12-31",
+      "nextMilestoneLabel": "賣場 2% / 線上 3% 好多金無上限",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "costco_core",
+          "name": "Costco 賣場 2% / 線上 3% / 店外 1%",
+          "rateLabel": "線上 3%｜賣場 2%｜自助加油最高 3%｜店外 1% 無上限",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2027-12-31",
+          "switchable": false,
+          "highlights": [
+            "台灣好市多賣場唯一受理信用卡，店內消費 2% 好多金無上限",
+            "好市多線上購物 3% 好多金無上限；Uber Eats 好市多專區 2%",
+            "好市多自助加油最高 3%（含 1% 基本 + 2% 月上限 200 元好多金）"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "台灣 Costco 好市多賣場獨家聯名卡，店內 2%、線上 3% 無上限",
+        "1 元好多金折抵 1 元好市多會費（全年）或賣場消費（每年 1–2 月）"
+      ],
+      "exclusions": [
+        "特約商店分期付款交易不提供好多金回饋",
+        "好多金無法直接折抵一般帳單，限折抵好市多會費或指定期間賣場消費"
+      ],
+      "bonusConditions": [
+        {
+          "title": "好多金回饋與折抵規則",
+          "requiresRegistration": false,
+          "condition": "賣場 2% 與線上 3% 免登錄無上限；自助加油 3% 加碼月上限 200 元。好多金可全年折抵會員年費，或每年 1–2 月折抵賣場消費。",
+          "period": "2026/1/1–2027/12/31"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "台北富邦 Costco 聯名卡官網",
+          "url": "https://www.fubon.com/banking/Personal/credit_card/all_card/Costco/costco.htm",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "ctbc-uniopen",
+      "name": "中國信託 uniopen 聯名卡",
+      "shortName": "中信 uniopen",
+      "issuer": "中國信託銀行",
+      "issuerCode": "ctbc",
+      "accentColor": "#0284C7",
+      "rewardCurrency": "OPENPOINT",
+      "rewardUnit": "點",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": false,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "統一集團最高 8%（icash Pay）/ 海外實體 6%",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "uniopen_group",
+          "name": "統一企業集團 3%（icash Pay 疊加最高 8%）",
+          "rateLabel": "集團 3%（月上限 300 點）｜icash Pay 滿額疊加最高 8%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "7-ELEVEN、星巴克、康是美、家樂福等統一企業集團基本 1% + 集團加碼 2%（月上限 300 點）",
+            "綁定 icash Pay 單筆滿額加碼最高 8% OPENPOINT（月上限 150 點，總回饋上限 250 萬點）"
+          ]
+        },
+        {
+          "id": "uniopen_overseas",
+          "name": "海外實體最高 6%（免登錄）",
+          "rateLabel": "國外 2% + 實體 1% 無上限 + 加碼 3%（月上限 400 點）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "國外一般 2% 無上限；海外實體（不含歐盟/英國/冰島）合計最高 6%，免搶登錄"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "統一生活圈主力神卡：7-ELEVEN、星巴克、康是美、家樂福皆計入回饋",
+        "國外實體免登錄最高 6%（月刷 NT$13,333 內）"
+      ],
+      "exclusions": [
+        "須於中信銀 App 完成 uniopen 會員綁定方可入點",
+        "海外實體 6% 不含歐盟、英國、冰島地區實體交易"
+      ],
+      "bonusConditions": [
+        {
+          "title": "uniopen 會員綁定與 icash Pay 疊加條件",
+          "requiresRegistration": false,
+          "condition": "核卡後須於中信銀行 App 綁定 uniopen 會員；綁定 icash Pay 單筆滿 NT$199 再享活動疊加加碼（每月有全行總點數上限）。",
+          "capNote": "集團 +2% 上限 300 點/月；海外實體 +3% 上限 400 點/月",
+          "period": "2026/7/1–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "中信 uniopen 聯名卡官網",
+          "url": "https://www.ctbcbank.com/twrbo/zh_tw/cc_index/cc_product/cc_introduction_index/C_uniopen.html",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "cathay-shopee",
+      "name": "國泰世華 蝦皮購物聯名卡",
+      "shortName": "國泰蝦皮卡",
+      "issuer": "國泰世華銀行",
+      "issuerCode": "cathay",
+      "accentColor": "#EA580C",
+      "rewardCurrency": "蝦幣",
+      "rewardUnit": "蝦幣",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "蝦皮全站天天最高 4% 蝦幣，大促登錄再 +6%",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "shopee_site",
+          "name": "蝦皮全站最高 4% 蝦幣（大促最高 10%）",
+          "rateLabel": "蝦皮天天最高 4%｜站外 0.5% 無上限",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "蝦皮購物全站消費天天最高 4% 蝦幣回饋，並享每月消費滿額免運券",
+            "1.11 / 3.3 / 6.18 等促刷檔期登錄再加碼 6%（最高 10%，每檔上限 2,000 蝦幣）"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "蝦皮重度買家必備，全站天天最高 4% 蝦幣 + 每月 5 筆或滿 NT$5,000 贈店到店免運券",
+        "站外國內外一般消費 0.5% 蝦幣無上限"
+      ],
+      "exclusions": [
+        "站外回饋僅 0.5%，不建議做為日常非蝦皮主力卡",
+        "大促 6% 與每月滿額加碼皆為限量登錄，且排除 LINE Pay / 街口付款"
+      ],
+      "bonusConditions": [
+        {
+          "title": "蝦皮促刷檔期與滿額限量登錄",
+          "requiresRegistration": true,
+          "condition": "天天最高 4% 免登錄；大促檔期（1.11 / 3.3 / 6.18）加碼 +6%（上限 2,000 蝦幣）及每月單筆滿 NT$6,500 贈 650 蝦幣須至活動頁限量登錄。",
+          "capNote": "大促每檔上限 2,000 蝦幣",
+          "period": "2026/12/31–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "國泰世華蝦皮聯名卡官網",
+          "url": "https://www.cathay-cube.com.tw/cathaybk/personal/product/credit-card/cards/shopee",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "sinopac-baobei",
+      "name": "永豐 保倍卡",
+      "shortName": "永豐保倍卡",
+      "issuer": "永豐銀行",
+      "issuerCode": "sinopac",
+      "accentColor": "#B45309",
+      "rewardCurrency": "刷卡金",
+      "rewardUnit": "元",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "保費代繳 1.2% 無上限或 12 期 0 利率",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "baobei_insurance",
+          "name": "保費代繳 1.2% 無上限（或 12 期 0 利率）",
+          "rateLabel": "保費 1.2% 無上限｜一般消費 1%",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "代繳指定壽險與產險保費享 1.2% 現金回饋無上限，或最高 12 期 0 利率 0 手續費（二選一）",
+            "任代繳一家壽險保費一次即享免年費"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "台灣熱門保費專卡：保費代繳 1.2% 無上限，免搶登錄門檻低",
+        "單筆保費滿額亦可改選最高 12 期 0 利率分期（與 1.2% 回饋二選一）"
+      ],
+      "exclusions": [
+        "選擇保費 12 期 0 利率分期時，恕不併用 1.2% 現金回饋",
+        "非一般消費（超商、全聯、規費）不計回饋"
+      ],
+      "bonusConditions": [
+        {
+          "title": "保費 1.2% 與新卡加碼 3% 條件",
+          "requiresRegistration": false,
+          "condition": "保費 1.2% 無上限免登錄；新卡核卡後 120 日內完成任務並登錄代繳保費另享加碼 3%（上限 NT$300）。",
+          "capNote": "基本保費 1.2% 無上限",
+          "period": "2026/1/1–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "永豐保倍卡官網",
+          "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/insurance-card.html",
           "type": "html"
         }
       ]

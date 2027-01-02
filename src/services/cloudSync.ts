@@ -12,7 +12,7 @@ import {
   setDoc,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { createDefaultProfile } from '../state/walletStore';
+import { createDefaultProfile, pruneExpiredCapUsage } from '../state/walletStore';
 import type { UserProfile } from '../types/card';
 import {
   auth,
@@ -130,9 +130,13 @@ function mergeWithDefaultProfile(raw: unknown): UserProfile {
   const base = createDefaultProfile();
   if (!raw || typeof raw !== 'object') return base;
   const parsed = raw as Partial<UserProfile>;
+  const statementDays = { ...(parsed.statementDays ?? {}) };
   return {
     ...base,
     ...parsed,
+    hasCompletedOnboarding: parsed.hasCompletedOnboarding ?? true,
+    developerMode: Boolean(parsed.developerMode),
+    statementDays,
     enabledCardIds:
       Array.isArray(parsed.enabledCardIds) && parsed.enabledCardIds.length > 0
         ? parsed.enabledCardIds
@@ -155,7 +159,10 @@ function mergeWithDefaultProfile(raw: unknown): UserProfile {
     hsbc: { ...base.hsbc, ...(parsed.hsbc ?? {}) },
     esun: { ...base.esun, ...(parsed.esun ?? {}) },
     popularCards: { ...base.popularCards, ...(parsed.popularCards ?? {}) },
-    capUsage: parsed.capUsage && typeof parsed.capUsage === 'object' ? parsed.capUsage : {},
+    capUsage:
+      parsed.capUsage && typeof parsed.capUsage === 'object'
+        ? pruneExpiredCapUsage(parsed.capUsage, statementDays)
+        : {},
   };
 }
 

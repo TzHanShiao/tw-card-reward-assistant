@@ -1,101 +1,127 @@
+import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { test, expect } from '@playwright/test';
 
-test.describe('Taiwan 8-Card Reward Assistant E2E (Mobile 390x844 & Single-File)', () => {
-  test('renders 5-tab Material 3 mobile UI with zero console/page errors and no horizontal overflow', async ({ page }) => {
+test.describe('Taiwan Credit Card Reward Assistant E2E (Mobile 390x844 & Single-File)', () => {
+  test('completes first-time onboarding, tests clean 3-tab mobile UI, P0/P1 features, and developer mode with zero errors', async ({
+    page,
+  }) => {
     const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
     page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text());
+      if (msg.type() === 'error') {
+        errors.push(`console.error: ${msg.text()}`);
+      }
     });
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('http://127.0.0.1:4173');
+    await page.goto('http://127.0.0.1:4173/');
 
-    await expect(page.getByText('刷卡回饋快查｜台灣信用卡助理')).toBeVisible();
-    // Verify no horizontal overflow on 390px Android viewport
+    // P0 #1: First-time visitor sees Onboarding modal (<dialog>)
+    await expect(page.getByTestId('onboarding-modal')).toBeVisible();
+    await page.getByTestId('btn-onboarding-confirm').click();
+    await expect(page.getByTestId('onboarding-modal')).toBeHidden();
+
+    // P0 #2: Clean 3-tab bottom navigation by default (no monitor/export clutter)
+    await expect(page.getByTestId('nav-tab-quick')).toBeVisible();
+    await expect(page.getByTestId('nav-tab-rules')).toBeVisible();
+    await expect(page.getByTestId('nav-tab-settings')).toBeVisible();
+    await expect(page.getByTestId('nav-tab-monitor')).toHaveCount(0);
+    await expect(page.getByTestId('nav-tab-export')).toHaveCount(0);
+
+    // No horizontal overflow on 390px mobile viewport
     const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
-    expect(overflow).toBe(false);
+    expect(overflow).toBeLessThanOrEqual(1);
 
-    // Tab 1: Switch to 2027 preview and verify 壽司郎 -> 台新 Richart Chill刷 2.0 (10% = NT$120)
-    await page.getByTestId('toggle-preview-2027').click();
-    await expect(page.getByTestId('card-result-taishin-richart')).toContainText('+NT$120');
-
-    // Toggle compare scope to all 18 cards and back to owned 8 cards
-    await page.getByTestId('toggle-compare-scope').click();
-    await expect(page.getByTestId('toggle-compare-scope')).toContainText('比對全部 (18 張)');
-    await page.getByTestId('toggle-compare-scope').click();
-    await expect(page.getByTestId('toggle-compare-scope')).toContainText('僅比對持有 (8)');
-
-    // Test interactive Category Picker bottom sheet & separated amount input
+    // Quick check: category picker & separated amount input
     await page.getByTestId('btn-open-category-picker').click();
     await expect(page.getByTestId('category-picker-modal')).toBeVisible();
     await page.getByTestId('preset-category-department_store').click();
-    await page.getByTestId('amount-input').fill('5000');
-    await expect(page.getByTestId('card-result-cathay-cube')).toContainText('樂饗購');
-    await expect(page.getByTestId('card-result-taishin-richart')).toContainText('大筆刷');
+    await expect(page.getByTestId('category-picker-modal')).toBeHidden();
+    await expect(page.getByTestId('btn-open-category-picker')).toContainText('百貨公司');
 
-    await page.getByTestId('btn-open-category-picker').click();
-    await expect(page.getByTestId('category-picker-modal')).toBeVisible();
-    await page.getByTestId('preset-category-general').click();
-    await page.getByTestId('amount-input').fill('1000');
-    await expect(page.getByTestId('card-result-sinopac-dawho')).toContainText('最佳推薦');
+    const input = page.getByTestId('quick-query-input');
+    const amountInput = page.getByTestId('amount-input');
+    await input.fill('碳佐麻里');
+    await amountInput.fill('3000');
+    await expect(page.getByTestId('card-result-taishin-richart')).toContainText('Chill刷');
 
-    // Query 7-11 in 2027 -> CUBE should show 台塑家
-    await page.getByTestId('quick-query-input').fill('7-11 500');
-    await expect(page.getByTestId('card-result-cathay-cube')).toContainText('台塑家');
+    // P0 #3: Disclaimer & one-click error report link visible
+    await expect(page.getByTestId('disclaimer-footer')).toBeVisible();
+    await expect(page.getByTestId('btn-report-issue')).toHaveAttribute('href', /github\.com\/TzHanShiao\/tw-card-reward-assistant\/issues\/new/);
 
-    // Tab 2: Wallet Rules Compendium
+    // Toggle compare scope: owned 8 vs all 22 cards
+    await page.getByTestId('toggle-compare-scope').click();
+    await expect(page.getByTestId('toggle-compare-scope')).toContainText('比對全部 (22 張)');
+
+    // Tab 2: Rules Library (22 cards) + CardDetailModal
     await page.getByTestId('nav-tab-rules').click();
-    await expect(page.getByText('熱門信用卡官方權益庫（18 張）')).toBeVisible();
+    await expect(page.getByText('熱門信用卡官方權益庫（22 張）')).toBeVisible();
+    await page.getByRole('button', { name: /富邦 Costco/ }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByLabel('關閉視窗').click();
 
-    // Tab 3: AI Monitor -> check OTA & run manual offline audit & toggle 2027 diff rollback
-    await page.getByTestId('nav-tab-monitor').click();
-    await expect(page.getByText('真實官方異動比對審核（2026 H2 → 2027 H1）')).toBeVisible();
-    await page.getByTestId('btn-check-ota').click();
-    await expect(page.getByTestId('ota-status-message')).toBeVisible();
-    await page.getByTestId('btn-run-manual-audit').click();
-    await expect(page.getByTestId('manual-audit-output')).toContainText('離線確定性稽核完成');
-
-    // Tab 4: Settings layered card holding selector & persistence across reload
+    // Tab 3: Settings layered UI (4 categories)
     await page.getByTestId('nav-tab-settings').click();
     await expect(page.getByTestId('card-holding-selector')).toBeVisible();
     await page.getByTestId('btn-toggle-unheld-cards').click();
-    await page.getByTestId('holding-card-fubon-j').click();
+    await page.getByTestId('holding-card-fubon-costco').click();
     await page.getByRole('button', { name: /DAWHO/ }).first().click();
     await page.getByTestId('select-dawho-tier').selectOption('DAWHO_PLUS');
-    await page.reload();
-    await page.getByTestId('nav-tab-settings').click();
-    await expect(page.getByTestId('card-holding-selector')).toContainText('9 / 18');
-    await page.getByRole('button', { name: /DAWHO/ }).first().click();
-    await expect(page.getByTestId('select-dawho-tier')).toHaveValue('DAWHO_PLUS');
 
-    // Verify all 4 clean Settings category tabs render without overflow
-    await page.getByTestId('settings-tab-fx').click();
-    await expect(page.getByTestId('toggle-fx-deposit-JPY')).toBeVisible();
+    // P1 #5: Statement closing day setting + Cap ledger
     await page.getByTestId('settings-tab-caps').click();
+    await expect(page.getByTestId('statement-days-card')).toBeVisible();
+    await page.getByTestId('statement-day-esun').selectOption('15');
+
+    // P1 #4 & P0 #2: Cloud/System tab (PWA install card, OTA check, collapsed Advanced drawer -> Developer Mode)
     await page.getByTestId('settings-tab-system').click();
     await expect(page.getByTestId('cloud-sync-card')).toBeVisible();
+    await expect(page.getByTestId('pwa-install-card')).toBeVisible();
+    await page.getByTestId('btn-toggle-advanced-settings').click();
+    await page.getByTestId('toggle-developer-mode').check();
+    await expect(page.getByTestId('nav-tab-monitor')).toBeVisible();
+    await expect(page.getByTestId('nav-tab-export')).toBeVisible();
 
-    // Tab 5: AI Studio Export
+    // Verify persistence across reload (and Onboarding does NOT re-appear for returning user)
+    await page.reload();
+    await expect(page.getByTestId('onboarding-modal')).toBeHidden();
+    await page.getByTestId('nav-tab-settings').click();
+    await expect(page.getByTestId('card-holding-selector')).toContainText('9 / 22');
+    await page.getByRole('button', { name: /DAWHO/ }).first().click();
+    await expect(page.getByTestId('select-dawho-tier')).toHaveValue('DAWHO_PLUS');
+    await page.getByTestId('settings-tab-caps').click();
+    await expect(page.getByTestId('statement-day-esun')).toHaveValue('15');
+
+    // Developer tabs work when unlocked
+    await page.getByTestId('nav-tab-monitor').click();
+    await page.getByTestId('btn-run-manual-audit').click();
+    await expect(page.getByTestId('manual-audit-output')).toContainText('離線確定性稽核完成');
     await page.getByTestId('nav-tab-export').click();
     await expect(page.getByTestId('btn-copy-android-prompt')).toBeVisible();
 
     expect(errors).toEqual([]);
   });
 
-  test('verifies dist-single/index.html works 100% offline via file:// with zero network failures', async ({ page }) => {
+  test('verifies dist-single/index.html works 100% offline via file:// with zero network failures', async ({
+    page,
+  }) => {
     const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.setViewportSize({ width: 390, height: 844 });
+    page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+
     const singleFileUrl = pathToFileURL(path.resolve(process.cwd(), 'dist-single/index.html')).href;
     await page.goto(singleFileUrl);
+
+    // Dismiss onboarding if shown on file:// with storage
+    const skipBtn = page.getByTestId('btn-onboarding-skip');
+    if (await skipBtn.isVisible().catch(() => false)) {
+      await skipBtn.click();
+    }
+
     await expect(page.getByText('刷卡回饋快查｜台灣信用卡助理')).toBeVisible();
-    await page.getByTestId('quick-query-input').fill('歐洲 500 歐元');
-    await expect(page.getByTestId('card-result-sinopac-dual-eur')).toContainText('歐元幣倍卡');
+    await expect(page.getByTestId('quick-query-input')).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

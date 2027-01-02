@@ -1,14 +1,21 @@
 import { Cloud, CloudOff, ExternalLink, LogIn, LogOut, RefreshCw } from 'lucide-react';
-import type { User } from 'firebase/auth';
-import {
-  getStandaloneSignInUrl,
-  isEmbeddedSandbox,
-  type SyncStatus,
-} from '../services/cloudSync';
-import { firebaseDatabaseId, firebaseProjectId } from '../services/firebase';
+import firebaseConfig from '../../firebase-applet-config.json';
 
-interface CloudSyncCardProps {
-  user: User | null;
+export interface CloudUserSummary {
+  uid: string;
+  displayName: string | null;
+  email: string | null;
+}
+
+export type SyncStatus =
+  | 'offline_local'
+  | 'signed_out'
+  | 'syncing'
+  | 'synced'
+  | 'error';
+
+export interface CloudSyncCardProps {
+  user: CloudUserSummary | null;
   syncStatus: SyncStatus;
   lastSyncedAt: string | null;
   syncError: string | null;
@@ -17,6 +24,26 @@ interface CloudSyncCardProps {
   onSignOut: () => void;
   onPushNow: () => void;
   onPullNow: () => void;
+}
+
+function isEmbeddedSandbox(): boolean {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+function getStandaloneSignInUrl(): string {
+  try {
+    const url = new URL(window.location.href);
+    if (url.hostname === '127.0.0.1') {
+      url.hostname = 'localhost';
+    }
+    return url.toString();
+  } catch {
+    return 'https://tzhanshiao.github.io/tw-card-reward-assistant/';
+  }
 }
 
 export function CloudSyncCard({
@@ -131,10 +158,11 @@ export function CloudSyncCard({
             type="button"
             data-testid="btn-firebase-signin"
             onClick={onSignIn}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-700"
+            disabled={syncStatus === 'syncing'}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-60"
           >
             <LogIn className="h-3.5 w-3.5" />
-            使用 Google 帳號登入並同步
+            {syncStatus === 'syncing' ? '連線登入中...' : '使用 Google 帳號登入並同步'}
           </button>
           {(embedded || needsExternalBrowser) && (
             <a
@@ -160,7 +188,7 @@ export function CloudSyncCard({
       )}
 
       <div className="text-[10px] text-slate-400">
-        Firebase 專案：{firebaseProjectId}｜資料庫：{firebaseDatabaseId}（個人專屬權限保護）
+        Firebase 專案：{firebaseConfig.projectId}｜資料庫：{firebaseConfig.firestoreDatabaseId}（個人專屬權限保護）
       </div>
     </div>
   );

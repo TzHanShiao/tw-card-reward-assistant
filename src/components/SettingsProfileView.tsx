@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
+  Activity,
+  CalendarClock,
   Check,
   ChevronDown,
   ChevronUp,
@@ -9,36 +11,47 @@ import {
   Download,
   Gauge,
   Plus,
+  RefreshCw,
   RotateCcw,
   Search,
+  Share2,
   SlidersHorizontal,
+  Smartphone,
+  Sparkles,
   Upload,
+  Wrench,
 } from 'lucide-react';
-import type { User } from 'firebase/auth';
 import { REQUIRED_CARD_IDS } from '../data/validator';
-import { clearCustomRuleset, createDefaultProfile, saveCustomRuleset } from '../state/walletStore';
-import type { SyncStatus } from '../services/cloudSync';
-import type { CardId, CardRuleDefinition, CardRuleset, UserProfile } from '../types/card';
-import { CloudSyncCard } from './CloudSyncCard';
-
-interface CloudSyncProps {
-  user: User | null;
-  syncStatus: SyncStatus;
-  lastSyncedAt: string | null;
-  syncError: string | null;
-  needsExternalBrowser: boolean;
-  onSignIn: () => void;
-  onSignOut: () => void;
-  onPushNow: () => void;
-  onPullNow: () => void;
-}
+import {
+  CAP_GROUP_CYCLE_META,
+  computePeriodKey,
+  formatCycleRangeLabel,
+  isCapEntryCurrent,
+  normalizeStatementDay,
+} from '../engine/periodUtils';
+import { getTodayTaipeiDate } from '../engine/queryParser';
+import { checkOtaRulesUpdate } from '../services/otaSync';
+import {
+  clearCustomRuleset,
+  createDefaultProfile,
+  pruneExpiredCapUsage,
+  saveCustomRuleset,
+} from '../state/walletStore';
+import type { CardId, CardRuleDefinition, CardRuleset, IssuerCode, UserProfile } from '../types/card';
+import { CloudSyncCard, type CloudSyncCardProps } from './CloudSyncCard';
+import { DisclaimerFooter } from './DisclaimerFooter';
 
 interface SettingsProfileViewProps {
   ruleset: CardRuleset;
   profile: UserProfile;
   onUpdateProfile: (next: UserProfile) => void;
   onRulesetUpdated: (next: CardRuleset, source: 'bundled' | 'custom_or_ota') => void;
-  cloudSync?: CloudSyncProps;
+  cloudSync?: CloudSyncCardProps;
+  onOpenOnboarding?: () => void;
+  onNavigateTab?: (tab: 'monitor' | 'export') => void;
+  canInstallPwa?: boolean;
+  isStandalonePwa?: boolean;
+  onInstallPwa?: () => void;
 }
 
 type SettingsSection = 'cards' | 'fx' | 'caps' | 'system';
@@ -52,42 +65,86 @@ const CUBE_PLAN_LABELS: Record<string, string> = {
   pxpay_plus_plan: '全支付',
 };
 
-const CAP_TRACKER_ITEMS: Array<{ id: string; label: string; maxFor: (p: UserProfile) => number; cadence: string }> = [
+const STATEMENT_BANKS: Array<{ issuer: IssuerCode; label: string }> = [
+  { issuer: 'sinopac', label: '永豐銀行' },
+  { issuer: 'esun', label: '玉山銀行' },
+  { issuer: 'fubon', label: '台北富邦' },
+  { issuer: 'dbs', label: '星展銀行' },
+  { issuer: 'firstbank', label: '第一銀行' },
+];
+
+const CAP_TRACKER_ITEMS: Array<{
+  id: string;
+  label: string;
+  maxFor: (p: UserProfile) => number;
+  cadence: 'billing_cycle' | 'calendar_month';
+  issuer: IssuerCode;
+  alwaysShow?: boolean;
+  cardIds?: CardId[];
+}> = [
   {
     id: 'dawho-tier-bonus',
     label: '永豐 DAWHO 等級加碼',
     maxFor: (p) => (p.sinopac.dawhoTier === 'DAWHO_PLUS' ? 1000 : p.sinopac.dawhoTier === 'DAWHO' ? 400 : 0),
-    cadence: '帳單週期',
+    cadence: 'billing_cycle',
+    issuer: 'sinopac',
+    alwaysShow: true,
   },
   {
     id: 'dawho-easycard',
     label: '永豐 DAWHO 悠遊卡自動加值',
     maxFor: (p) => (p.sinopac.dawhoTier === 'DAWHO_PLUS' ? 500 : p.sinopac.dawhoTier === 'DAWHO' ? 100 : 0),
-    cadence: '帳單週期',
+    cadence: 'billing_cycle',
+    issuer: 'sinopac',
+    alwaysShow: true,
   },
   {
     id: 'sinopac-dual-selected-4pct',
     label: '永豐幣倍卡三卡共用 +4%（歐/日/美）',
     maxFor: () => 800,
-    cadence: '帳單週期',
+    cadence: 'billing_cycle',
+    issuer: 'sinopac',
+    alwaysShow: true,
   },
   {
     id: 'sinopac-dual-newapp-2pct',
     label: '永豐幣倍卡三卡共用新戶 Pay +2%',
     maxFor: () => 200,
-    cadence: '消費曆月',
+    cadence: 'calendar_month',
+    issuer: 'sinopac',
+    alwaysShow: true,
   },
   {
     id: 'esun-ubear-online-2pct',
     label: '玉山 U Bear 網購/行動支付 +2%',
     maxFor: () => 150,
-    cadence: '帳單週期',
+    cadence: 'billing_cycle',
+    issuer: 'esun',
+    alwaysShow: true,
   },
   {
     id: 'esun-ubear-sub-10pct',
     label: '玉山 U Bear 6 大數位訂閱 10%（斷崖）',
     maxFor: () => 100,
-    cadence: '帳單週期',
+    cadence: 'billing_cycle',
+    issuer: 'esun',
+    alwaysShow: true,
+  },
+  {
+    id: 'ctbc-uniopen-group',
+    label: '中信 uniopen 統一企業集團 +2%',
+    maxFor: () => 300,
+    cadence: 'calendar_month',
+    issuer: 'ctbc',
+    cardIds: ['ctbc-uniopen'],
+  },
+  {
+    id: 'ctbc-uniopen-overseas',
+    label: '中信 uniopen 海外實體 +3%',
+    maxFor: () => 400,
+    cadence: 'calendar_month',
+    issuer: 'ctbc',
+    cardIds: ['ctbc-uniopen'],
   },
 ];
 
@@ -134,6 +191,14 @@ function getCardConditionSummary(cardId: CardId, profile: UserProfile): string |
       return profile.popularCards.ubotAutoDebit ? '聯邦自扣 2%' : '未開聯邦自扣';
     case 'esun-kumamon':
       return profile.popularCards.kumamonRegistered ? '日本加碼已登錄' : '未登錄加碼';
+    case 'fubon-costco':
+      return '賣場 2% / 線上 3% 無上限';
+    case 'ctbc-uniopen':
+      return '統一集團 3%–8% / 海外 6%';
+    case 'cathay-shopee':
+      return '蝦皮站內 4%（大促 10%）';
+    case 'sinopac-baobei':
+      return '保費 1.2% 無上限';
     default:
       return null;
   }
@@ -145,12 +210,22 @@ export function SettingsProfileView({
   onUpdateProfile,
   onRulesetUpdated,
   cloudSync,
+  onOpenOnboarding,
+  onNavigateTab,
+  canInstallPwa,
+  isStandalonePwa,
+  onInstallPwa,
 }: SettingsProfileViewProps) {
   const [section, setSection] = useState<SettingsSection>('cards');
   const [expandedCardId, setExpandedCardId] = useState<CardId | null>(null);
   const [showUnheldCards, setShowUnheldCards] = useState(false);
+  const [showAdvancedDrawer, setShowAdvancedDrawer] = useState(false);
   const [cardSearch, setCardSearch] = useState('');
   const [importStatus, setImportStatus] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [otaBusy, setOtaBusy] = useState(false);
+  const [otaMessage, setOtaMessage] = useState<string | null>(null);
+
+  const todayDate = getTodayTaipeiDate();
 
   const toggleCard = (id: CardId) => {
     const exists = profile.enabledCardIds.includes(id);
@@ -164,8 +239,24 @@ export function SettingsProfileView({
     }
   };
 
+  const updateStatementDay = (issuer: IssuerCode, day: number) => {
+    const normalized = normalizeStatementDay(day);
+    const nextStatementDays = { ...(profile.statementDays ?? {}), [issuer]: normalized };
+    onUpdateProfile({
+      ...profile,
+      statementDays: nextStatementDays,
+      capUsage: pruneExpiredCapUsage(profile.capUsage, nextStatementDays, todayDate),
+    });
+  };
+
   const updateCapUsed = (capId: string, usedRewardTWD: number) => {
     const val = Math.max(0, Math.round(Number.isFinite(usedRewardTWD) ? usedRewardTWD : 0));
+    const meta = CAP_GROUP_CYCLE_META[capId];
+    const statementDay = meta ? profile.statementDays?.[meta.issuer] : undefined;
+    const periodKey = meta
+      ? computePeriodKey(meta.cadence, statementDay, todayDate)
+      : todayDate.slice(0, 7);
+
     onUpdateProfile({
       ...profile,
       capUsage: {
@@ -173,10 +264,26 @@ export function SettingsProfileView({
         [capId]: {
           usedRewardTWD: val,
           usedSpendTWD: 0,
-          periodKey: new Date().toISOString().slice(0, 7),
+          periodKey,
         },
       },
     });
+  };
+
+  const handleCheckOta = async () => {
+    setOtaBusy(true);
+    setOtaMessage(null);
+    try {
+      const res = await checkOtaRulesUpdate(ruleset.rulesetVersion);
+      if (res.status === 'updated' && res.ruleset) {
+        onRulesetUpdated(res.ruleset, 'custom_or_ota');
+      }
+      setOtaMessage(res.message);
+    } catch {
+      setOtaMessage('無法連線至遠端規則庫，已繼續使用本機規則。');
+    } finally {
+      setOtaBusy(false);
+    }
   };
 
   const handleDownloadJson = () => {
@@ -218,11 +325,17 @@ export function SettingsProfileView({
     );
   });
 
+  const visibleCapItems = CAP_TRACKER_ITEMS.filter(
+    (item) =>
+      item.alwaysShow ||
+      (item.cardIds && item.cardIds.some((id) => profile.enabledCardIds.includes(id))),
+  );
+
   const fxDepositCount = (['JPY', 'EUR', 'USD'] as const).filter(
     (cur) => profile.sinopac.fxDeposits[cur].hasDeposit,
   ).length;
-  const activeCapCount = CAP_TRACKER_ITEMS.filter(
-    (item) => (profile.capUsage[item.id]?.usedRewardTWD ?? 0) > 0,
+  const activeCapCount = visibleCapItems.filter((item) =>
+    isCapEntryCurrent(profile.capUsage[item.id], item.id, profile.statementDays, todayDate),
   ).length;
 
   const renderCardConditions = (card: CardRuleDefinition): ReactNode => {
@@ -619,7 +732,7 @@ export function SettingsProfileView({
       default:
         return (
           <p className="text-[11px] text-slate-500">
-            此卡片無須額外切換方案或勾選任務條件，系統已套用預設官方規則。
+            此卡片無須額外切換方案或勾選任務條件，系統已套用最新官方規則。
           </p>
         );
     }
@@ -690,7 +803,6 @@ export function SettingsProfileView({
       {/* SECTION 1: 持有卡片與分層條件設定 */}
       {section === 'cards' && (
         <div data-testid="card-holding-selector" className="space-y-3">
-          {/* Header & Quick Actions */}
           <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs space-y-2.5">
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -698,10 +810,21 @@ export function SettingsProfileView({
                   我持有的信用卡（{heldCards.length} / {ruleset.cards.length}）
                 </h2>
                 <p className="text-[11px] text-slate-500">
-                  點開任意持有卡片即可設定該卡的等級、方案與活動條件
+                  點開任意持有卡片即可設定等級、方案與活動條件
                 </p>
               </div>
               <div className="flex shrink-0 gap-1">
+                {onOpenOnboarding && (
+                  <button
+                    type="button"
+                    data-testid="btn-reopen-onboarding"
+                    onClick={onOpenOnboarding}
+                    className="inline-flex items-center gap-0.5 rounded-lg bg-indigo-50 px-2 py-1 text-[10px] font-bold text-indigo-700 hover:bg-indigo-100"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    快速選卡
+                  </button>
+                )}
                 <button
                   type="button"
                   data-testid="btn-select-all-cards"
@@ -726,7 +849,7 @@ export function SettingsProfileView({
                   }
                   className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-200"
                 >
-                  預設8張
+                  人氣8卡
                 </button>
               </div>
             </div>
@@ -815,7 +938,7 @@ export function SettingsProfileView({
                     加入其他收錄卡片（{unheldCards.length} 張未持有）
                   </div>
                   <div className="text-[10px] text-slate-500">
-                    富邦 J、聯邦吉鶴/賴點、玉山 Unicard/熊本熊、星展 eco 等
+                    富邦 Costco / J、中信 uniopen、國泰蝦皮、永豐保倍、聯邦吉鶴等
                   </div>
                 </div>
               </div>
@@ -834,7 +957,7 @@ export function SettingsProfileView({
                     type="text"
                     value={cardSearch}
                     onChange={(e) => setCardSearch(e.target.value)}
-                    placeholder="搜尋銀行或卡片（如 富邦、聯邦、Unicard）"
+                    placeholder="搜尋銀行或卡片（如 Costco、uniopen、蝦皮、富邦）"
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
                   />
                 </div>
@@ -980,134 +1103,325 @@ export function SettingsProfileView({
         </div>
       )}
 
-      {/* SECTION 3: 本期已用回饋上限追蹤 */}
+      {/* SECTION 3: 結帳日自動歸零 ＋ 本期已用回饋上限追蹤 */}
       {section === 'caps' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs space-y-2.5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-extrabold text-slate-900">本期已用回饋上限追蹤</h2>
-              <p className="text-[11px] text-slate-500">
-                輸入本期已刷回饋金額，快查會自動扣除並提醒上限斷崖
-              </p>
+        <div className="space-y-3">
+          {/* Statement Closing Days Card */}
+          <div
+            data-testid="statement-days-card"
+            className="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-3.5 shadow-xs space-y-2.5"
+          >
+            <div className="flex items-start gap-2">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
+                <CalendarClock className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="text-xs font-extrabold text-slate-900">
+                  各銀行帳單結帳日（到期自動歸零）
+                </h2>
+                <p className="text-[11px] text-slate-600">
+                  設定帳單結帳日後，過了結帳日系統會自動將對應銀行的本期已用上限歸零（曆月制維持每月 1 號重置）。
+                </p>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => onUpdateProfile({ ...profile, capUsage: {} })}
-              className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-200"
-            >
-              全部歸零
-            </button>
+
+            <div className="grid grid-cols-2 gap-2">
+              {STATEMENT_BANKS.map((bank) => {
+                const day = normalizeStatementDay(profile.statementDays?.[bank.issuer]);
+                return (
+                  <label
+                    key={bank.issuer}
+                    className="flex items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs"
+                  >
+                    <span className="font-bold text-slate-700">{bank.label}</span>
+                    <select
+                      data-testid={`statement-day-${bank.issuer}`}
+                      value={day}
+                      onChange={(e) => updateStatementDay(bank.issuer, Number(e.target.value))}
+                      className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-1 text-[11px] font-bold text-blue-700"
+                    >
+                      <option value={1}>月底 / 1日</option>
+                      {Array.from({ length: 27 }, (_, i) => i + 2).map((d) => (
+                        <option key={d} value={d}>
+                          每月 {d} 日
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="space-y-2">
-            {CAP_TRACKER_ITEMS.map((item) => {
-              const max = item.maxFor(profile);
-              const used = profile.capUsage[item.id]?.usedRewardTWD ?? 0;
-              const pct = max > 0 ? Math.min(100, Math.round((used / max) * 100)) : 0;
-              const remaining = Math.max(0, max - used);
-              return (
-                <div key={item.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-slate-800">{item.label}</span>
-                    <span className="shrink-0 text-[10px] font-semibold text-slate-500">
-                      {item.cadence}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
-                    <span>上限 NT${max}</span>
-                    <span className={remaining === 0 && max > 0 ? 'font-bold text-rose-600' : ''}>
-                      剩餘 NT${remaining}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          pct >= 90 ? 'bg-rose-500' : 'bg-blue-600'
-                        }`}
-                        style={{ width: `${pct}%` }}
-                      />
+          {/* Cap Ledger */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900">本期已用回饋上限追蹤</h3>
+                <p className="text-[11px] text-slate-500">
+                  輸入本期已刷回饋金額，快查會自動扣除並提醒上限斷崖
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onUpdateProfile({ ...profile, capUsage: {} })}
+                className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-200"
+              >
+                全部歸零
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {visibleCapItems.map((item) => {
+                const max = item.maxFor(profile);
+                const statementDay = profile.statementDays?.[item.issuer];
+                const rawEntry = profile.capUsage[item.id];
+                const used = isCapEntryCurrent(rawEntry, item.id, profile.statementDays, todayDate)
+                  ? rawEntry?.usedRewardTWD ?? 0
+                  : 0;
+                const cycleWindow = formatCycleRangeLabel(item.cadence, statementDay, todayDate);
+                const pct = max > 0 ? Math.min(100, Math.round((used / max) * 100)) : 0;
+                const remaining = Math.max(0, max - used);
+                return (
+                  <div key={item.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-slate-800">{item.label}</span>
+                      <span className="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 border border-slate-200">
+                        {item.cadence === 'calendar_month' ? '曆月' : '帳單期'} {cycleWindow}
+                      </span>
                     </div>
-                    <input
-                      type="number"
-                      min={0}
-                      max={max * 2 || 1000}
-                      aria-label={`${item.label} 已用回饋金額`}
-                      value={used}
-                      onChange={(e) => updateCapUsed(item.id, Number(e.target.value))}
-                      className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-xs font-bold"
-                    />
-                    <span className="text-[11px] text-slate-500">元</span>
+                    <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+                      <span>上限 NT${max}</span>
+                      <span className={remaining === 0 && max > 0 ? 'font-bold text-rose-600' : ''}>
+                        剩餘 NT${remaining}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            pct >= 90 ? 'bg-rose-500' : 'bg-blue-600'
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <input
+                        type="number"
+                        min={0}
+                        max={max * 2 || 1000}
+                        aria-label={`${item.label} 已用回饋金額`}
+                        value={used}
+                        onChange={(e) => updateCapUsed(item.id, Number(e.target.value))}
+                        className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-xs font-bold"
+                      />
+                      <span className="text-[11px] text-slate-500">元</span>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
 
-      {/* SECTION 4: 雲端同步與規則備份 */}
+      {/* SECTION 4: 雲端同步、PWA 安裝、規則更新與折疊進階選項 */}
       {section === 'system' && (
         <div className="space-y-3">
           {cloudSync && <CloudSyncCard {...cloudSync} />}
 
+          {/* Rule Update Card (Normal User Friendly) */}
           <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs space-y-2.5">
-            <div>
-              <h3 className="text-sm font-extrabold text-slate-900">規則 JSON 備份與重設</h3>
-              <p className="text-[11px] text-slate-500">
-                目前載入規則版本：{ruleset.rulesetVersion}（{ruleset.cards.length} 張卡）
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900">信用卡規則版本與線上更新</h3>
+                <p className="text-[11px] text-slate-500">
+                  目前版本：{ruleset.rulesetVersion}（驗證日 {ruleset.verifiedDate}，收錄 {ruleset.cards.length} 張卡）
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={handleDownloadJson}
-                className="inline-flex items-center gap-1 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200"
+                data-testid="btn-settings-check-ota"
+                disabled={otaBusy}
+                onClick={handleCheckOta}
+                className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
               >
-                <Download className="h-3.5 w-3.5" />
-                匯出 cards-rules.v1.json
-              </button>
-
-              <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100">
-                <Upload className="h-3.5 w-3.5" />
-                匯入規則 JSON（含驗證）
-                <input
-                  type="file"
-                  accept="application/json,.json"
-                  className="hidden"
-                  onChange={(e) => handleImportFile(e.target.files?.[0] ?? null)}
-                />
-              </label>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const bundled = clearCustomRuleset();
-                  onRulesetUpdated(bundled, 'bundled');
-                  onUpdateProfile(createDefaultProfile());
-                  setImportStatus({
-                    ok: true,
-                    msg: `已還原內建 ${bundled.cards.length} 卡規則與預設個人設定。`,
-                  });
-                }}
-                className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                還原預設
+                <RefreshCw className={`h-3.5 w-3.5 ${otaBusy ? 'animate-spin' : ''}`} />
+                {otaBusy ? '檢查中...' : '檢查更新'}
               </button>
             </div>
-
-            {importStatus && (
-              <div
-                data-testid="json-import-status"
-                className={`rounded-xl px-3 py-2 text-xs font-semibold ${
-                  importStatus.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
-                }`}
-              >
-                {importStatus.msg}
+            {otaMessage && (
+              <div className="rounded-xl bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-700 border border-slate-200/80">
+                {otaMessage}
               </div>
             )}
           </div>
+
+          {/* PWA Add to Home Screen Card */}
+          <div
+            data-testid="pwa-install-card"
+            className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs space-y-2"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                  <Smartphone className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">加到手機主畫面（PWA 離線版）</h3>
+                  <p className="text-[11px] text-slate-500">
+                    {isStandalonePwa
+                      ? '你目前已透過主畫面 App 模式開啟，支援離線秒開。'
+                      : '不用透過商店安裝，加到主畫面即可像原生 App 一樣全螢幕秒開、結帳無網路也能查。'}
+                  </p>
+                </div>
+              </div>
+              {canInstallPwa && !isStandalonePwa && onInstallPwa && (
+                <button
+                  type="button"
+                  data-testid="btn-install-pwa"
+                  onClick={onInstallPwa}
+                  className="shrink-0 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                >
+                  立即安裝
+                </button>
+              )}
+            </div>
+            {!isStandalonePwa && !canInstallPwa && (
+              <div className="rounded-xl bg-slate-50 px-3 py-2 text-[11px] text-slate-600 leading-relaxed">
+                <strong>安裝方式：</strong>
+                iPhone Safari 點底部「分享」→「加入主畫面」；Android Chrome 點右上角「⋮」→「加到主畫面／安裝應用程式」。
+              </div>
+            )}
+          </div>
+
+          {/* Collapsible Advanced / Developer Drawer (Tucked safely away from casual users) */}
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+            <button
+              type="button"
+              data-testid="btn-toggle-advanced-settings"
+              onClick={() => setShowAdvancedDrawer((v) => !v)}
+              className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-slate-50"
+            >
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <Wrench className="h-4 w-4" />
+                </span>
+                <div>
+                  <div className="text-xs font-extrabold text-slate-900">進階與開發者選項</div>
+                  <div className="text-[10px] text-slate-500">
+                    AI 權益監控、AI Studio 匯出、規則 JSON 備份與還原預設
+                  </div>
+                </div>
+              </div>
+              {showAdvancedDrawer ? (
+                <ChevronUp className="h-4 w-4 text-slate-400" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-slate-400" />
+              )}
+            </button>
+
+            {showAdvancedDrawer && (
+              <div className="border-t border-slate-100 p-3.5 space-y-3 bg-slate-50/50">
+                <label className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs">
+                  <div>
+                    <div className="font-bold text-slate-900">底部顯示進階分頁</div>
+                    <div className="text-[10px] text-slate-500">
+                      開啟後於底部導覽列顯示「AI 監控」與「匯出」分頁
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    data-testid="toggle-developer-mode"
+                    checked={Boolean(profile.developerMode)}
+                    onChange={(e) =>
+                      onUpdateProfile({ ...profile, developerMode: e.target.checked })
+                    }
+                    className="h-4 w-4 accent-blue-600"
+                  />
+                </label>
+
+                {onNavigateTab && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      data-testid="btn-open-monitor-direct"
+                      onClick={() => onNavigateTab('monitor')}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-blue-300 hover:text-blue-700"
+                    >
+                      <Activity className="h-3.5 w-3.5" />
+                      開啟 AI 權益監控
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="btn-open-export-direct"
+                      onClick={() => onNavigateTab('export')}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:border-blue-300 hover:text-blue-700"
+                    >
+                      <Share2 className="h-3.5 w-3.5" />
+                      開啟 AI Studio 匯出
+                    </button>
+                  </div>
+                )}
+
+                <div className="border-t border-slate-200/80 pt-3 space-y-2">
+                  <div className="text-[11px] font-bold text-slate-700">規則 JSON 備份與重設</div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleDownloadJson}
+                      className="inline-flex items-center gap-1 rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      匯出 JSON
+                    </button>
+
+                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100">
+                      <Upload className="h-3.5 w-3.5" />
+                      匯入規則 JSON
+                      <input
+                        type="file"
+                        accept="application/json,.json"
+                        className="hidden"
+                        onChange={(e) => handleImportFile(e.target.files?.[0] ?? null)}
+                      />
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const bundled = clearCustomRuleset();
+                        onRulesetUpdated(bundled, 'bundled');
+                        onUpdateProfile(createDefaultProfile());
+                        setImportStatus({
+                          ok: true,
+                          msg: `已還原內建 ${bundled.cards.length} 卡規則與預設設定。`,
+                        });
+                      }}
+                      className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      還原預設
+                    </button>
+                  </div>
+
+                  {importStatus && (
+                    <div
+                      data-testid="json-import-status"
+                      className={`rounded-xl px-3 py-2 text-xs font-semibold ${
+                        importStatus.ok
+                          ? 'bg-emerald-50 text-emerald-800'
+                          : 'bg-rose-50 text-rose-800'
+                      }`}
+                    >
+                      {importStatus.msg}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <DisclaimerFooter ruleset={ruleset} contextLabel="系統設定" />
         </div>
       )}
     </div>

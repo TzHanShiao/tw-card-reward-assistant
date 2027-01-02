@@ -62,9 +62,18 @@ export function CardDetailModal({ card, onClose }: CardDetailModalProps) {
         </div>
 
         {/* EU/UK Status */}
-        <div className="mt-3 flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+        <div
+          className={`mt-3 flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ${
+            card.euUkPhysicalIncluded
+              ? 'bg-emerald-50 text-emerald-800'
+              : 'bg-amber-50 text-amber-900'
+          }`}
+        >
           <ShieldCheck className="h-4 w-4 shrink-0" />
-          <span>歐盟／英國實體消費：納入回饋（不排除）｜結算幣別：{card.settlementCurrency}</span>
+          <span>
+            歐盟／英國實體消費：{card.euUkPhysicalIncluded ? '納入回饋（不排除）' : '不含海外實體加碼（依一般海外計）'}｜結算幣別：
+            {card.settlementCurrency}
+          </span>
         </div>
 
         {/* 2027 Period Changes */}

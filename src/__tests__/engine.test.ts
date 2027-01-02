@@ -150,7 +150,7 @@ describe('M2 Deterministic 8-Card Reward Engine & Parser', () => {
     expect(ownedOut.results).toHaveLength(8);
 
     const allOut = recommendCards(qJp, { ...profile, compareScope: 'all_cards' }, ruleset);
-    expect(allOut.results).toHaveLength(18);
+    expect(allOut.results).toHaveLength(22);
 
     const kumamon = allOut.results.find((r) => r.cardId === 'esun-kumamon')!;
     const fubonJ = allOut.results.find((r) => r.cardId === 'fubon-j')!;
@@ -193,5 +193,59 @@ describe('M2 Deterministic 8-Card Reward Engine & Parser', () => {
     const lan50 = recommendCards(parseQuickQuery('50嵐 100', { txDate: '2026-12-30' }).query, profile, ruleset);
     expect(lan50.results[0].cardId).toBe('taishin-richart');
     expect(lan50.results[0].grossRate).toBeCloseTo(0.1, 4);
+  });
+
+  it('evaluates newly added popular cards (Costco, uniopen, Shopee, Baobei) accurately', () => {
+    const profile = { ...createDefaultProfile(), compareScope: 'all_cards' as const };
+
+    const costcoStore = recommendCards(parseQuickQuery('Costco 5000', { txDate: '2027-01-02' }).query, profile, ruleset);
+    const fubonCostco = costcoStore.results.find((r) => r.cardId === 'fubon-costco')!;
+    expect(fubonCostco.grossRate).toBeCloseTo(0.02, 4);
+    expect(fubonCostco.grossRewardTWD).toBe(100);
+
+    const costcoOnline = recommendCards(parseQuickQuery('Costco線上 5000', { txDate: '2027-01-02' }).query, profile, ruleset);
+    const fubonCostcoOnline = costcoOnline.results.find((r) => r.cardId === 'fubon-costco')!;
+    expect(fubonCostcoOnline.grossRate).toBeCloseTo(0.03, 4);
+
+    const sevenIcash = recommendCards(parseQuickQuery('7-11 500 icash Pay', { txDate: '2027-01-02' }).query, profile, ruleset);
+    const uniopen = sevenIcash.results.find((r) => r.cardId === 'ctbc-uniopen')!;
+    expect(uniopen.grossRate).toBeCloseTo(0.08, 4);
+    expect(uniopen.grossRewardTWD).toBe(40);
+
+    const shopeeQ = recommendCards(parseQuickQuery('蝦皮 2000', { txDate: '2027-01-02' }).query, profile, ruleset);
+    const cathayShopee = shopeeQ.results.find((r) => r.cardId === 'cathay-shopee')!;
+    expect(cathayShopee.grossRate).toBeCloseTo(0.04, 4);
+
+    const insuranceQ = recommendCards(parseQuickQuery('保費 10000', { txDate: '2027-01-02' }).query, profile, ruleset);
+    const baobei = insuranceQ.results.find((r) => r.cardId === 'sinopac-baobei')!;
+    expect(baobei.grossRate).toBeCloseTo(0.012, 4);
+    expect(baobei.grossRewardTWD).toBe(120);
+  });
+
+  it('auto-resets billing-cycle cap usage once txDate passes the configured bank statement closing day', () => {
+    const profile = createDefaultProfile();
+    profile.statementDays = { esun: 15 };
+    // Used up full NT$100 U Bear subscription cap in the cycle ending 2027-01-15
+    profile.capUsage['esun-ubear-sub-10pct'] = {
+      usedRewardTWD: 100,
+      usedSpendTWD: 1000,
+      periodKey: '2027-01@D15',
+    };
+
+    // On 2027-01-10 (same cycle), cap is exhausted -> NT$0
+    const beforeClose = recommendCards(
+      parseQuickQuery('ChatGPT 650 台幣', { txDate: '2027-01-10' }).query,
+      profile,
+      ruleset,
+    );
+    expect(beforeClose.results.find((r) => r.cardId === 'esun-ubear')!.grossRewardTWD).toBe(0);
+
+    // On 2027-01-16 (past closing day 15), cap automatically resets -> full 10% (NT$65)
+    const afterClose = recommendCards(
+      parseQuickQuery('ChatGPT 650 台幣', { txDate: '2027-01-16' }).query,
+      profile,
+      ruleset,
+    );
+    expect(afterClose.results.find((r) => r.cardId === 'esun-ubear')!.grossRewardTWD).toBe(65);
   });
 });

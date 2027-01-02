@@ -1,4 +1,5 @@
 import merchantsData from '../data/merchants.json';
+import { isCapEntryCurrent } from './periodUtils';
 import type {
   CapImpact,
   CardRuleDefinition,
@@ -68,8 +69,13 @@ function getMerchantTags(query: QueryContext): Set<string> {
   return new Set(m?.tags ?? []);
 }
 
-function getUsedReward(profile: UserProfile, capGroupId: string): number {
-  return Math.max(0, profile.capUsage[capGroupId]?.usedRewardTWD ?? 0);
+function getUsedReward(profile: UserProfile, capGroupId: string, txDate?: string): number {
+  const entry = profile.capUsage[capGroupId];
+  if (!entry) return 0;
+  if (txDate && !isCapEntryCurrent(entry, capGroupId, profile.statementDays, txDate)) {
+    return 0;
+  }
+  return Math.max(0, entry.usedRewardTWD ?? 0);
 }
 
 function buildResult(
@@ -380,7 +386,7 @@ function evaluateSinopacDawho(
     const isDawho = profile.sinopac.dawhoTier === 'DAWHO' && profile.sinopac.hasDawhoTasks;
     const rate = isPlus ? 0.05 : isDawho ? 0.03 : 0;
     const capMax = isPlus ? 500 : isDawho ? 100 : 0;
-    const used = getUsedReward(profile, 'dawho-easycard');
+    const used = getUsedReward(profile, 'dawho-easycard', query.txDate);
     const rem = Math.max(0, capMax - used);
     const raw = roundReward(amount * rate, 'round_half_up');
     const earned = Math.min(raw, rem);
@@ -470,7 +476,7 @@ function evaluateSinopacDawho(
     tierLabel = '大戶';
   }
 
-  const used = getUsedReward(profile, 'dawho-tier-bonus');
+  const used = getUsedReward(profile, 'dawho-tier-bonus', query.txDate);
   const rem = Math.max(0, bonusCap - used);
   const rawBonus = roundReward(amount * bonusRate, 'round_half_up');
   const earnedBonus = Math.min(rawBonus, rem);
@@ -644,7 +650,7 @@ function evaluateSinopacDualCurrency(
   const capImpacts: CapImpact[] = [];
   let bonus4Earned = 0;
   if (profile.sinopac.hasDualCurrencyTasks && isSelectedChannel) {
-    const used4 = getUsedReward(profile, 'sinopac-dual-selected-4pct');
+    const used4 = getUsedReward(profile, 'sinopac-dual-selected-4pct', query.txDate);
     const rem4 = Math.max(0, 800 - used4);
     const raw4 = roundReward(amount * 0.04, 'round_half_up');
     bonus4Earned = Math.min(raw4, rem4);
@@ -668,7 +674,7 @@ function evaluateSinopacDualCurrency(
   // New-app Apple/Google Pay +2% (shared calendar month cap NT$200)
   let bonus2Earned = 0;
   if (profile.sinopac.isDualCurrencyNewApp && APPLE_GOOGLE_PAY.has(query.paymentMethod)) {
-    const used2 = getUsedReward(profile, 'sinopac-dual-newapp-2pct');
+    const used2 = getUsedReward(profile, 'sinopac-dual-newapp-2pct', query.txDate);
     const rem2 = Math.max(0, 200 - used2);
     const raw2 = roundReward(amount * 0.02, 'round_half_up');
     bonus2Earned = Math.min(raw2, rem2);
@@ -1150,7 +1156,7 @@ function evaluateEsunUBear(
 
   // Case A: Designated 6 digital subscriptions -> 10%, cap NT$100/cycle, HARD CLIFF 0%
   if (tags.has('ubear_10pct_sub')) {
-    const usedSub = getUsedReward(profile, 'esun-ubear-sub-10pct');
+    const usedSub = getUsedReward(profile, 'esun-ubear-sub-10pct', query.txDate);
     const remSub = Math.max(0, 100 - usedSub);
     const rawSub = roundReward(amount * 0.1, 'floor');
     const earnedSub = Math.min(rawSub, remSub);
@@ -1230,7 +1236,7 @@ function evaluateEsunUBear(
   let bonus2Earned = 0;
 
   if (qualifiesOnline2) {
-    const usedOnline = getUsedReward(profile, 'esun-ubear-online-2pct');
+    const usedOnline = getUsedReward(profile, 'esun-ubear-online-2pct', query.txDate);
     const remOnline = Math.max(0, 150 - usedOnline);
     const rawBonus2 = roundReward(amount * 0.02, 'floor');
     bonus2Earned = Math.min(rawBonus2, remOnline);
@@ -1342,7 +1348,7 @@ function evaluateFubonJ(
   const isJpKrTh = query.region === 'JP' || query.txCurrency === 'JPY';
   if (isJpKrTh) {
     const baseReward = roundReward(amount * 0.03, 'round_half_up');
-    const used = getUsedReward(profile, 'fubon-j-jpkrth-3pct');
+    const used = getUsedReward(profile, 'fubon-j-jpkrth-3pct', query.txDate);
     const rem = Math.max(0, 1000 - used);
     const qualifiesBonus = query.channel === 'physical' && amount >= 1000 && profile.popularCards.fubonJRegistered;
     const rawBonus = qualifiesBonus ? roundReward(amount * 0.03, 'round_half_up') : 0;
@@ -1451,7 +1457,7 @@ function evaluateSinopacSport(
   const missionMet = profile.popularCards.sportMissionMet;
   const isTapWallet = PHYSICAL_TAP_WALLETS.has(query.paymentMethod);
   const base1 = roundReward(amount * 0.01, 'round_half_up');
-  const used = getUsedReward(profile, 'sinopac-sport-5pct');
+  const used = getUsedReward(profile, 'sinopac-sport-5pct', query.txDate);
   const rem = Math.max(0, 200 - used);
   const missionBonus = missionMet ? Math.min(50, roundReward(amount * 0.01, 'round_half_up')) : 0;
   const channelBonus = missionMet && isTapWallet ? Math.min(150, roundReward(amount * 0.03, 'round_half_up')) : 0;
@@ -1539,7 +1545,7 @@ function evaluateUbotJiho(
     const autoBonus = profile.popularCards.ubotAutoDebit && profile.popularCards.ubotRegistered && query.channel === 'physical' ? 0.01 : 0;
     const baseJp = roundReward(amount * (0.025 + autoBonus), 'round_half_up');
     const isPay = APPLE_GOOGLE_PAY.has(query.paymentMethod) && query.channel === 'physical';
-    const used = getUsedReward(profile, 'ubot-jiho-jp-pay');
+    const used = getUsedReward(profile, 'ubot-jiho-jp-pay', query.txDate);
     const rem = Math.max(0, 600 - used);
     const rawPay = isPay ? roundReward(amount * 0.025, 'round_half_up') : 0;
     const earnedPay = Math.min(rawPay, rem);
@@ -1706,7 +1712,7 @@ function evaluateEsunUnicard(
   const plan = profile.popularCards.unicardPlan;
   const bonusRate = isSelected ? (plan === 'up' ? 0.035 : plan === 'choice' ? 0.025 : 0.02) : 0;
   const capMax = plan === 'up' ? 5000 : 1000;
-  const used = getUsedReward(profile, 'esun-unicard-bonus');
+  const used = getUsedReward(profile, 'esun-unicard-bonus', query.txDate);
   const rem = Math.max(0, capMax - used);
   const baseReward = roundReward(amount * baseRate, 'round_half_up');
   const rawBonus = roundReward(amount * bonusRate, 'round_half_up');
@@ -1772,7 +1778,7 @@ function evaluateEsunKumamon(
     const qualifiesBonus =
       profile.popularCards.kumamonRegistered &&
       (query.merchantId === 'jp_retail' || query.merchantId === 'suica');
-    const used = getUsedReward(profile, 'esun-kumamon-jp-6pct');
+    const used = getUsedReward(profile, 'esun-kumamon-jp-6pct', query.txDate);
     const rem = Math.max(0, 500 - used);
     const rawBonus = qualifiesBonus ? roundReward(amount * 0.06, 'floor') : 0;
     const earnedBonus = Math.min(rawBonus, rem);
@@ -1858,7 +1864,7 @@ function evaluateHsbcDiamond(
     query.merchantId === 'disney_plus';
 
   if (isSelected) {
-    const used = getUsedReward(profile, 'hsbc-diamond-3pct');
+    const used = getUsedReward(profile, 'hsbc-diamond-3pct', query.txDate);
     const rem = Math.max(0, 2000 - used);
     const mult = profile.popularCards.diamondDoubled ? 2 : 1;
     const raw = roundReward(amount * 0.03, 'floor');
@@ -1941,7 +1947,7 @@ function evaluateDbsEco(
 
   const base1 = roundReward(amount * 0.01, 'floor');
   if (isSelectedOverseas) {
-    const used = getUsedReward(profile, 'dbs-eco-overseas-4pct');
+    const used = getUsedReward(profile, 'dbs-eco-overseas-4pct', query.txDate);
     const rem = Math.max(0, 600 - used);
     const raw4 = roundReward(amount * 0.04, 'floor');
     const earned4 = Math.min(raw4, rem);
@@ -2099,7 +2105,7 @@ function evaluateFirstbankIleo(
     query.category === 'travel_airline';
 
   const base = roundReward(amount * 0.005, 'round_half_up');
-  const used = getUsedReward(profile, 'firstbank-ileo-bonus');
+  const used = getUsedReward(profile, 'firstbank-ileo-bonus', query.txDate);
   const rem = Math.max(0, 500 - used);
   const rawBonus = isBonus ? roundReward(amount * 0.015, 'round_half_up') : 0;
   const earnedBonus = Math.min(rawBonus, rem);
@@ -2136,6 +2142,419 @@ function evaluateFirstbankIleo(
     warnings: [],
     formulaExplanation: `基本 0.5% NT$${base}${earnedBonus > 0 ? ` + 加碼1.5% NT$${earnedBonus}` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
     matchedRuleLabel: isBonus ? '指定/支付 2%' : '基本 0.5%',
+  });
+}
+
+/**
+ * 19. 台北富邦 Costco 聯名卡
+ */
+function evaluateFubonCostco(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const tags = getMerchantTags(query);
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+
+  if (
+    query.installmentType === 'merchant_0pct' ||
+    query.paymentMethod === 'easycard_autoload' ||
+    query.category === 'convenience_store' ||
+    query.category === 'supermarket'
+  ) {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason:
+        query.installmentType === 'merchant_0pct'
+          ? '富邦 Costco 聯名卡特約商店分期不提供好多金回饋'
+          : '超商、全聯或悠遊卡自動加值不計好多金回饋',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '元好多金',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings: [],
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  let rate = 0.01;
+  let planName = '店外一般 1% 無上限';
+  let currencyMatchBonus = false;
+  let currencyMatchBadge: string | undefined;
+
+  if (tags.has('costco_online')) {
+    rate = 0.03;
+    planName = 'Costco 線上購物 3% 無上限';
+    currencyMatchBonus = true;
+    currencyMatchBadge = 'Costco 線上 3%';
+  } else if (tags.has('costco_store')) {
+    rate = 0.02;
+    planName = 'Costco 賣場 2% 無上限';
+    currencyMatchBonus = true;
+    currencyMatchBadge = '賣場唯一聯名卡';
+  }
+
+  const grossRewardTWD = roundReward(amount * rate, 'round_half_up');
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: planName,
+    requiresPlanSwitch: false,
+    grossRate: rate,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : rate - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: '元好多金',
+    currencyMatchBonus,
+    currencyMatchBadge,
+    capImpacts: [],
+    warnings: ['好多金可全年折抵好市多會費，或於每年 1–2 月折抵賣場消費。'],
+    formulaExplanation: `${planName} NT$${grossRewardTWD}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: planName,
+  });
+}
+
+/**
+ * 20. 中國信託 uniopen 聯名卡
+ */
+function evaluateCtbcUniopen(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const tags = getMerchantTags(query);
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+
+  if (query.paymentMethod === 'easycard_autoload' || query.category === 'supermarket') {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '全聯或悠遊卡自動加值不計 uniopen OPENPOINT 回饋',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '點 OP',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings: [],
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  const warnings: string[] = [];
+  const capImpacts: CapImpact[] = [];
+  const isUniGroup = tags.has('uniopen_group');
+  const isIcashPay = query.paymentMethod === 'icash_pay';
+
+  if (foreign) {
+    const isEligibleOverseasPhysical = query.channel === 'physical' && query.region !== 'EU_UK';
+    const baseRate = isEligibleOverseasPhysical ? 0.03 : 0.02;
+    const baseReward = roundReward(amount * baseRate, 'round_half_up');
+    let earnedBonus = 0;
+
+    if (isEligibleOverseasPhysical) {
+      const used = getUsedReward(profile, 'ctbc-uniopen-overseas', query.txDate);
+      const rem = Math.max(0, 400 - used);
+      const rawBonus = roundReward(amount * 0.03, 'round_half_up');
+      earnedBonus = Math.min(rawBonus, rem);
+      capImpacts.push({
+        capGroupId: 'ctbc-uniopen-overseas',
+        capGroupName: 'uniopen 海外實體 +3% 上限',
+        resetCadence: 'calendar_month',
+        maxRewardTWD: 400,
+        usedRewardBeforeTWD: used,
+        remainingBeforeTWD: rem,
+        earnedRewardTWD: earnedBonus,
+        clippedRewardTWD: Math.max(0, rawBonus - earnedBonus),
+        hardCliffApplied: false,
+      });
+    } else if (query.region === 'EU_UK') {
+      warnings.push('歐盟／英國實體消費不含 uniopen 海外實體加碼，僅享國外 2% 無上限。');
+    }
+
+    const grossRewardTWD = baseReward + earnedBonus;
+    const netRewardTWD = grossRewardTWD - fxFeeTWD;
+    const label = isEligibleOverseasPhysical ? '海外實體最高 6%' : '國外一般 2% 無上限';
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: label,
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : baseRate,
+      fxFeeRate,
+      netRate: amount > 0 ? netRewardTWD / amount : baseRate - fxFeeRate,
+      grossRewardTWD,
+      fxFeeTWD,
+      netRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '點 OP',
+      currencyMatchBonus: isEligibleOverseasPhysical,
+      currencyMatchBadge: isEligibleOverseasPhysical ? '免登錄 6% OP' : undefined,
+      capImpacts,
+      warnings,
+      formulaExplanation: `國外基本 ${(baseRate * 100).toFixed(0)}% NT$${baseReward}${earnedBonus > 0 ? ` + 海外實體加碼3% NT$${earnedBonus}` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+      matchedRuleLabel: label,
+    });
+  }
+
+  // Domestic
+  if (query.category === 'convenience_store' && !isUniGroup) {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '非 7-ELEVEN 之其他超商不列入 uniopen 一般消費回饋',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate: 0,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD: 0,
+      netRewardTWD: 0,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '點 OP',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings: [],
+      formulaExplanation: '非統一超商排除 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  const base = roundReward(amount * 0.01, 'round_half_up');
+  let groupBonus = 0;
+  let icashBonus = 0;
+
+  if (isUniGroup) {
+    const used = getUsedReward(profile, 'ctbc-uniopen-group', query.txDate);
+    const rem = Math.max(0, 300 - used);
+    const rawBonus = roundReward(amount * 0.02, 'round_half_up');
+    groupBonus = Math.min(rawBonus, rem);
+    capImpacts.push({
+      capGroupId: 'ctbc-uniopen-group',
+      capGroupName: 'uniopen 統一集團 +2% 上限',
+      resetCadence: 'calendar_month',
+      maxRewardTWD: 300,
+      usedRewardBeforeTWD: used,
+      remainingBeforeTWD: rem,
+      earnedRewardTWD: groupBonus,
+      clippedRewardTWD: Math.max(0, rawBonus - groupBonus),
+      hardCliffApplied: false,
+    });
+  }
+
+  if (isIcashPay && amount >= 199) {
+    const icashRate = isUniGroup ? 0.05 : 0.03;
+    icashBonus = Math.min(roundReward(amount * icashRate, 'round_half_up'), 150);
+    warnings.push('icash Pay 疊加活動每月設有全行總點數上限（250 萬點），依實際公告為準。');
+  }
+
+  const grossRewardTWD = base + groupBonus + icashBonus;
+  const label = isUniGroup
+    ? isIcashPay && amount >= 199
+      ? '統一集團 + icash Pay 8%'
+      : '統一企業集團 3%'
+    : isIcashPay && amount >= 199
+      ? 'icash Pay 疊加 4%'
+      : '國內一般 1% 無上限';
+
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: label,
+    requiresPlanSwitch: false,
+    grossRate: amount > 0 ? grossRewardTWD / amount : 0.01,
+    fxFeeRate: 0,
+    netRate: amount > 0 ? grossRewardTWD / amount : 0.01,
+    grossRewardTWD,
+    fxFeeTWD: 0,
+    netRewardTWD: grossRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: '點 OP',
+    currencyMatchBonus: isUniGroup,
+    currencyMatchBadge: isUniGroup ? '統一集團主力' : undefined,
+    capImpacts,
+    warnings,
+    formulaExplanation: `基本 1% NT$${base}${groupBonus > 0 ? ` + 集團2% NT$${groupBonus}` : ''}${icashBonus > 0 ? ` + icash Pay加碼 NT$${icashBonus}` : ''}`,
+    matchedRuleLabel: label,
+  });
+}
+
+/**
+ * 21. 國泰世華 蝦皮購物聯名卡
+ */
+function evaluateCathayShopee(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const tags = getMerchantTags(query);
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+
+  if (
+    query.paymentMethod === 'easycard_autoload' ||
+    query.category === 'convenience_store' ||
+    query.category === 'supermarket'
+  ) {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '超商、全聯或悠遊卡自動加值不計蝦幣回饋',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '蝦幣',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings: [],
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  const isShopeeDirect =
+    tags.has('shopee_site') &&
+    query.paymentMethod !== 'line_pay' &&
+    query.paymentMethod !== 'jkopay';
+  const rate = isShopeeDirect ? 0.04 : 0.005;
+  const grossRewardTWD = roundReward(amount * rate, 'round_half_up');
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  const label = isShopeeDirect ? '蝦皮全站天天最高 4%' : '站外一般 0.5% 無上限';
+
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: label,
+    requiresPlanSwitch: false,
+    grossRate: rate,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : rate - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: '蝦幣',
+    currencyMatchBonus: isShopeeDirect,
+    currencyMatchBadge: isShopeeDirect ? '蝦皮站內 4%（大促可達 10%）' : undefined,
+    capImpacts: [],
+    warnings: isShopeeDirect
+      ? ['促刷檔期（1.11/3.3/6.18）限量登錄可再加碼 +6% 蝦幣（上限 2,000 蝦幣）。']
+      : [],
+    formulaExplanation: `${label} NT$${grossRewardTWD}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: label,
+  });
+}
+
+/**
+ * 22. 永豐 保倍卡
+ */
+function evaluateSinopacBaobei(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+
+  if (
+    query.paymentMethod === 'easycard_autoload' ||
+    query.category === 'convenience_store' ||
+    query.category === 'supermarket'
+  ) {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '超商、全聯或悠遊卡自動加值不計刷卡金回饋',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings: [],
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  const isInsurance = query.category === 'insurance';
+  if (isInsurance && query.installmentType !== 'none') {
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: '保費分期 0 利率（不併用回饋）',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate: 0,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD: 0,
+      netRewardTWD: 0,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings: ['永豐保倍卡「保費 1.2% 回饋」與「最高 12 期 0 利率分期」為二選一，選分期時不享 1.2%。'],
+      formulaExplanation: '選擇保費分期 0 利率（回饋 0%）',
+      matchedRuleLabel: '保費分期 0 利率',
+    });
+  }
+
+  const rate = isInsurance ? 0.012 : 0.01;
+  const grossRewardTWD = roundReward(amount * rate, 'round_half_up');
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  const label = isInsurance ? '保費代繳 1.2% 無上限' : '一般消費 1% 無上限';
+
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: label,
+    requiresPlanSwitch: false,
+    grossRate: rate,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : rate - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: '元',
+    currencyMatchBonus: isInsurance,
+    currencyMatchBadge: isInsurance ? '保費免登錄 1.2%' : undefined,
+    capImpacts: [],
+    warnings: isInsurance
+      ? ['亦可改選最高 12 期 0 利率（二選一）；新卡登錄代繳保費再加碼 3%（上限 NT$300）。']
+      : [],
+    formulaExplanation: `${label} NT$${grossRewardTWD}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: label,
   });
 }
 
@@ -2180,5 +2599,13 @@ export function evaluateCard(
       return evaluateCtbcLinePay(card, query, profile);
     case 'firstbank-ileo':
       return evaluateFirstbankIleo(card, query, profile);
+    case 'fubon-costco':
+      return evaluateFubonCostco(card, query, profile);
+    case 'ctbc-uniopen':
+      return evaluateCtbcUniopen(card, query, profile);
+    case 'cathay-shopee':
+      return evaluateCathayShopee(card, query, profile);
+    case 'sinopac-baobei':
+      return evaluateSinopacBaobei(card, query, profile);
   }
 }

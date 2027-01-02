@@ -46,7 +46,11 @@ export type CardId =
   | 'hsbc-diamond'
   | 'dbs-eco'
   | 'ctbc-linepay'
-  | 'firstbank-ileo';
+  | 'firstbank-ileo'
+  | 'fubon-costco'
+  | 'ctbc-uniopen'
+  | 'cathay-shopee'
+  | 'sinopac-baobei';
 
 export type IssuerCode =
   | 'cathay'
@@ -242,6 +246,9 @@ export interface UserProfile {
   planMode: 'optimal_switch' | 'current_plan_only';
   includeFxFeeInNet: boolean;
   preview2027: boolean;
+  hasCompletedOnboarding?: boolean;
+  developerMode?: boolean;
+  statementDays?: Partial<Record<IssuerCode, number>>;
   capUsage: Record<string, CapUsageEntry>;
 }
 

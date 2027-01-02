@@ -1,0 +1,134 @@
+import type { CapResetCadence, CapUsageEntry, IssuerCode } from '../types/card';
+
+export interface CapCycleMetadata {
+  issuer: IssuerCode;
+  cadence: CapResetCadence;
+}
+
+/**
+ * Maps each tracked capGroupId to its issuing bank (for statement closing day lookup)
+ * and reset cadence (billing_cycle vs calendar_month).
+ */
+export const CAP_GROUP_CYCLE_META: Record<string, CapCycleMetadata> = {
+  'dawho-tier-bonus': { issuer: 'sinopac', cadence: 'billing_cycle' },
+  'dawho-easycard': { issuer: 'sinopac', cadence: 'billing_cycle' },
+  'sinopac-dual-selected-4pct': { issuer: 'sinopac', cadence: 'billing_cycle' },
+  'sinopac-dual-newapp-2pct': { issuer: 'sinopac', cadence: 'calendar_month' },
+  'sinopac-sport-5pct': { issuer: 'sinopac', cadence: 'billing_cycle' },
+  'esun-ubear-online-2pct': { issuer: 'esun', cadence: 'billing_cycle' },
+  'esun-ubear-sub-10pct': { issuer: 'esun', cadence: 'billing_cycle' },
+  'esun-unicard-bonus': { issuer: 'esun', cadence: 'calendar_month' },
+  'esun-kumamon-jp-6pct': { issuer: 'esun', cadence: 'billing_cycle' },
+  'fubon-j-jpkrth-3pct': { issuer: 'fubon', cadence: 'billing_cycle' },
+  'fubon-costco-gas': { issuer: 'fubon', cadence: 'calendar_month' },
+  'ubot-jiho-jp-pay': { issuer: 'ubot', cadence: 'calendar_month' },
+  'hsbc-diamond-3pct': { issuer: 'hsbc', cadence: 'calendar_month' },
+  'dbs-eco-overseas-4pct': { issuer: 'dbs', cadence: 'billing_cycle' },
+  'firstbank-ileo-bonus': { issuer: 'firstbank', cadence: 'billing_cycle' },
+  'ctbc-uniopen-group': { issuer: 'ctbc', cadence: 'calendar_month' },
+  'ctbc-uniopen-overseas': { issuer: 'ctbc', cadence: 'calendar_month' },
+};
+
+function parseDateParts(dateStr?: string): { y: number; m: number; d: number } {
+  if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    if (y && m && d) return { y, m, d };
+  }
+  const now = new Date();
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Taipei',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const [y, m, d] = fmt.format(now).split('-').map(Number);
+  return { y, m, d };
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function addMonths(y: number, m: number, delta: number): { y: number; m: number } {
+  const zeroBased = (y * 12 + (m - 1)) + delta;
+  return { y: Math.floor(zeroBased / 12), m: (zeroBased % 12) + 1 };
+}
+
+function daysInMonth(y: number, m: number): number {
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+export function normalizeStatementDay(day?: number): number {
+  if (!day || !Number.isFinite(day)) return 1;
+  const intDay = Math.floor(day);
+  if (intDay < 1) return 1;
+  if (intDay > 28) return 28;
+  return intDay;
+}
+
+/**
+ * Computes a stable period key for a cap bucket on `txDate`.
+ * - `calendar_month`: `YYYY-MM`
+ * - `billing_cycle` with statementDay === 1 (unset/default): `YYYY-MM` (backward compatible)
+ * - `billing_cycle` with statementDay in 2..28: `YYYY-MM@D<day>` where YYYY-MM is the statement closing month.
+ */
+export function computePeriodKey(
+  cadence: CapResetCadence,
+  statementDay?: number,
+  txDate?: string,
+): string {
+  const { y, m, d } = parseDateParts(txDate);
+  if (cadence === 'calendar_month') {
+    return `${y}-${pad2(m)}`;
+  }
+  const closingDay = normalizeStatementDay(statementDay);
+  if (closingDay <= 1) {
+    return `${y}-${pad2(m)}`;
+  }
+  if (d <= closingDay) {
+    return `${y}-${pad2(m)}@D${pad2(closingDay)}`;
+  }
+  const next = addMonths(y, m, 1);
+  return `${next.y}-${pad2(next.m)}@D${pad2(closingDay)}`;
+}
+
+/**
+ * Human-readable cycle range label, e.g. `1/1–1/31` or `12/16–1/15`.
+ */
+export function formatCycleRangeLabel(
+  cadence: CapResetCadence,
+  statementDay?: number,
+  txDate?: string,
+): string {
+  const { y, m, d } = parseDateParts(txDate);
+  if (cadence === 'calendar_month') {
+    return `${m}/1–${m}/${daysInMonth(y, m)}`;
+  }
+  const closingDay = normalizeStatementDay(statementDay);
+  if (closingDay <= 1) {
+    return `${m}/1–${m}/${daysInMonth(y, m)}`;
+  }
+  if (d <= closingDay) {
+    const prev = addMonths(y, m, -1);
+    return `${prev.m}/${closingDay + 1}–${m}/${closingDay}`;
+  }
+  const next = addMonths(y, m, 1);
+  return `${m}/${closingDay + 1}–${next.m}/${closingDay}`;
+}
+
+/**
+ * Returns true if the stored CapUsageEntry belongs to the active period on `txDate`.
+ */
+export function isCapEntryCurrent(
+  entry: CapUsageEntry | undefined,
+  capGroupId: string,
+  statementDays?: Partial<Record<IssuerCode, number>>,
+  txDate?: string,
+): boolean {
+  if (!entry || entry.usedRewardTWD <= 0) return false;
+  const meta = CAP_GROUP_CYCLE_META[capGroupId];
+  if (!meta) return true;
+  const statementDay = statementDays?.[meta.issuer];
+  const expected = computePeriodKey(meta.cadence, statementDay, txDate);
+  return entry.periodKey === expected;
+}

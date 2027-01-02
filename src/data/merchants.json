@@ -7,7 +7,7 @@
     "defaultChannel": "physical",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
-    "tags": ["cvs", "7-11", "cube_2026_select", "cube_2027_formosa", "taishin_pay_cvs"]
+    "tags": ["cvs", "7-11", "uniopen_group", "cube_2026_select", "cube_2027_formosa", "taishin_pay_cvs"]
   },
   {
     "id": "familymart",
@@ -37,7 +37,37 @@
     "defaultChannel": "physical",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
-    "tags": ["cube_select", "taishin_everyday"]
+    "tags": ["uniopen_group", "cube_select", "taishin_everyday"]
+  },
+  {
+    "id": "costco_store",
+    "name": "Costco 好市多賣場",
+    "aliases": ["costco", "好市多", "好市多賣場", "costco賣場"],
+    "category": "hypermarket",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["costco_store"]
+  },
+  {
+    "id": "costco_online",
+    "name": "Costco 好市多線上購物",
+    "aliases": ["costco線上", "好市多線上", "costco online"],
+    "category": "ecommerce_tw",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "costco_online"]
+  },
+  {
+    "id": "cosmed",
+    "name": "康是美",
+    "aliases": ["康是美", "cosmed"],
+    "category": "drugstore",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["uniopen_group", "cube_dining", "taishin_everyday"]
   },
   {
     "id": "sushiro",
@@ -227,7 +257,7 @@
     "defaultChannel": "physical",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
-    "tags": ["dining", "cube_dining", "taishin_dining"]
+    "tags": ["dining", "uniopen_group", "cube_dining", "taishin_dining"]
   },
   {
     "id": "mcdonalds",
@@ -267,7 +297,37 @@
     "defaultChannel": "online",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
+    "tags": ["online", "shopee_site", "cube_digital", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "coupang",
+    "name": "酷澎 Coupang",
+    "aliases": ["酷澎", "coupang"],
+    "category": "ecommerce_tw",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
     "tags": ["online", "cube_digital", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "ubereats",
+    "name": "Uber Eats",
+    "aliases": ["uber eats", "ubereats", "優步外送"],
+    "category": "dining",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "dining", "cube_dining", "taishin_digital", "ubear_online"]
+  },
+  {
+    "id": "foodpanda",
+    "name": "foodpanda",
+    "aliases": ["foodpanda", "熊貓", "熊貓外送"],
+    "category": "dining",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["online", "dining", "cube_dining", "taishin_digital", "ubear_online"]
   },
   {
     "id": "taobao",

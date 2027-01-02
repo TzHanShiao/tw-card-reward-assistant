@@ -101,7 +101,11 @@
               "hsbc-diamond",
               "dbs-eco",
               "ctbc-linepay",
-              "firstbank-ileo"
+              "firstbank-ileo",
+              "fubon-costco",
+              "ctbc-uniopen",
+              "cathay-shopee",
+              "sinopac-baobei"
             ]
           },
           "name": { "type": "string", "minLength": 2 },

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronRight, Globe2, RefreshCw } from 'lucide-react';
 import type { CardRuleDefinition, CardRuleset } from '../types/card';
 import { CardDetailModal } from './CardDetailModal';
+import { DisclaimerFooter } from './DisclaimerFooter';
 
 interface WalletRulesViewProps {
   ruleset: CardRuleset;
@@ -43,7 +44,7 @@ export function WalletRulesView({ ruleset }: WalletRulesViewProps) {
             </p>
           </div>
           <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
-            歐盟/英國全納入
+            官方條款校對
           </span>
         </div>
 
@@ -114,6 +115,8 @@ export function WalletRulesView({ ruleset }: WalletRulesViewProps) {
           </button>
         ))}
       </div>
+
+      <DisclaimerFooter ruleset={ruleset} contextLabel="權益庫" />
 
       <CardDetailModal card={selectedCard} onClose={() => setSelectedCard(null)} />
     </div>
