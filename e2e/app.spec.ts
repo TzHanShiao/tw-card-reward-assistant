@@ -60,15 +60,25 @@ test.describe('Taiwan 8-Card Reward Assistant E2E (Mobile 390x844 & Single-File)
     await page.getByTestId('btn-run-manual-audit').click();
     await expect(page.getByTestId('manual-audit-output')).toContainText('離線確定性稽核完成');
 
-    // Tab 4: Settings card holding selector & persistence across reload
+    // Tab 4: Settings layered card holding selector & persistence across reload
     await page.getByTestId('nav-tab-settings').click();
     await expect(page.getByTestId('card-holding-selector')).toBeVisible();
+    await page.getByTestId('btn-toggle-unheld-cards').click();
     await page.getByTestId('holding-card-fubon-j').click();
+    await page.getByRole('button', { name: /DAWHO/ }).first().click();
     await page.getByTestId('select-dawho-tier').selectOption('DAWHO_PLUS');
     await page.reload();
     await page.getByTestId('nav-tab-settings').click();
-    await expect(page.getByTestId('select-dawho-tier')).toHaveValue('DAWHO_PLUS');
     await expect(page.getByTestId('card-holding-selector')).toContainText('9 / 18');
+    await page.getByRole('button', { name: /DAWHO/ }).first().click();
+    await expect(page.getByTestId('select-dawho-tier')).toHaveValue('DAWHO_PLUS');
+
+    // Verify all 4 clean Settings category tabs render without overflow
+    await page.getByTestId('settings-tab-fx').click();
+    await expect(page.getByTestId('toggle-fx-deposit-JPY')).toBeVisible();
+    await page.getByTestId('settings-tab-caps').click();
+    await page.getByTestId('settings-tab-system').click();
+    await expect(page.getByTestId('cloud-sync-card')).toBeVisible();
 
     // Tab 5: AI Studio Export
     await page.getByTestId('nav-tab-export').click();
