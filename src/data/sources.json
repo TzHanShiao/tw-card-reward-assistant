@@ -427,5 +427,61 @@
     "fetchMode": "http1_browser_headers",
     "effectiveTo": "2027-06-30",
     "notes": "保費代繳 1.2% 無上限或 12 期 0 利率"
+  },
+  {
+    "id": "taishin-jkopay-main",
+    "bank": "台新銀行",
+    "issuerCode": "taishin",
+    "cardIds": [
+      "taishin-jkopay"
+    ],
+    "title": "台新街口聯名卡官方權益頁",
+    "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg038/card001/",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "街口 App 繳稅費最高 2.15% / 精選通路 3.5% / 日本 PayPay 免 FX 費"
+  },
+  {
+    "id": "chb-mylove-main",
+    "bank": "彰化銀行",
+    "issuerCode": "chb",
+    "cardIds": [
+      "chb-mylove"
+    ],
+    "title": "彰銀 My 樂現金回饋卡官方頁",
+    "url": "https://mylove.bankchb.com/",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "電信代扣 2.5% / 6 大行動支付 3.5% / 台灣Pay 繳稅優惠"
+  },
+  {
+    "id": "ubot-green-main",
+    "bank": "聯邦銀行",
+    "issuerCode": "ubot",
+    "cardIds": [
+      "ubot-green"
+    ],
+    "title": "聯邦綠卡官方權益頁",
+    "url": "https://card.ubot.com.tw/CardDetail/cardDetail204",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-06-30",
+    "notes": "水電瓦斯電信路邊停車自動代扣 1%（月上限 NT$100）"
+  },
+  {
+    "id": "kgi-mobuy-main",
+    "bank": "凱基銀行",
+    "issuerCode": "kgi",
+    "cardIds": [
+      "kgi-mobuy"
+    ],
+    "title": "凱基魔 BUY 悠遊鈦金卡官方頁",
+    "url": "https://www.kgibank.com.tw/zh-tw/personal/credit-card/list/more-buy-credit-card",
+    "format": "html",
+    "fetchMode": "http1_browser_headers",
+    "effectiveTo": "2027-12-31",
+    "notes": "13 大行動支付國內一般消費最高 4%（月上限 300 點）"
   }
 ]

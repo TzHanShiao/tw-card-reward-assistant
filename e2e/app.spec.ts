@@ -29,15 +29,26 @@ test.describe('Taiwan Credit Card Reward Assistant E2E (Mobile 390x844 & Single-
     await expect(page.getByTestId('nav-tab-monitor')).toHaveCount(0);
     await expect(page.getByTestId('nav-tab-export')).toHaveCount(0);
 
+    // No bulky top header bar or mode toggle clutter on QuickCheck
+    await expect(page.locator('header')).toHaveCount(0);
+    await expect(page.getByTestId('toggle-compare-scope')).toHaveCount(0);
+    await expect(page.getByTestId('toggle-plan-mode')).toHaveCount(0);
+
+    // Default QuickCheck starts on 一般通路消費 with empty search input
+    await expect(page.getByTestId('btn-open-category-picker')).toContainText('一般通路消費');
+    await expect(page.getByTestId('quick-query-input')).toHaveValue('');
+
     // No horizontal overflow on 390px mobile viewport
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(1);
 
-    // Quick check: category picker & separated amount input
+    // Quick check: category picker includes 繳費 & 繳稅 categories
     await page.getByTestId('btn-open-category-picker').click();
     await expect(page.getByTestId('category-picker-modal')).toBeVisible();
+    await expect(page.getByTestId('preset-category-utility_bill')).toBeVisible();
+    await expect(page.getByTestId('preset-category-tax')).toBeVisible();
     await page.getByTestId('preset-category-department_store').click();
     await expect(page.getByTestId('category-picker-modal')).toBeHidden();
     await expect(page.getByTestId('btn-open-category-picker')).toContainText('百貨公司');
@@ -52,22 +63,32 @@ test.describe('Taiwan Credit Card Reward Assistant E2E (Mobile 390x844 & Single-
     await expect(page.getByTestId('disclaimer-footer')).toBeVisible();
     await expect(page.getByTestId('btn-report-issue')).toHaveAttribute('href', /github\.com\/TzHanShiao\/tw-card-reward-assistant\/issues\/new/);
 
-    // Toggle compare scope: owned 8 vs all 22 cards
-    await page.getByTestId('toggle-compare-scope').click();
-    await expect(page.getByTestId('toggle-compare-scope')).toContainText('比對全部 (22 張)');
-
-    // Tab 2: Rules Library (22 cards) + CardDetailModal
+    // Tab 2: Rules Library (26 cards) + CardDetailModal (verify 台新街口聯名卡)
     await page.getByTestId('nav-tab-rules').click();
-    await expect(page.getByText('熱門信用卡官方權益庫（22 張）')).toBeVisible();
-    await page.getByRole('button', { name: /富邦 Costco/ }).click();
+    await expect(page.getByText('熱門信用卡官方權益庫（26 張）')).toBeVisible();
+    await page.getByRole('button', { name: /台新 街口聯名卡/ }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByLabel('關閉視窗').click();
 
-    // Tab 3: Settings layered UI (4 categories)
+    // Tab 3: Settings layered UI (4 categories) + moved Calculation Preferences
     await page.getByTestId('nav-tab-settings').click();
     await expect(page.getByTestId('card-holding-selector')).toBeVisible();
+    await expect(page.getByTestId('calculation-preferences-card')).toBeVisible();
+
+    // Toggle compare scope inside Settings -> all 26 cards
+    await page.getByTestId('toggle-compare-scope').click();
+    await expect(page.getByTestId('toggle-compare-scope')).toContainText('比對全部 (26 張)');
+
+    // Return to QuickCheck and verify 繳費 shows 台新街口卡
+    await page.getByTestId('nav-tab-quick').click();
+    await page.getByTestId('btn-open-category-picker').click();
+    await page.getByTestId('preset-category-utility_bill').click();
+    await expect(page.getByTestId('card-result-taishin-jkopay')).toContainText('街口 App 繳費專區');
+
+    // Back to Settings to add 台新街口卡 & tweak DAWHO
+    await page.getByTestId('nav-tab-settings').click();
     await page.getByTestId('btn-toggle-unheld-cards').click();
-    await page.getByTestId('holding-card-fubon-costco').click();
+    await page.getByTestId('holding-card-taishin-jkopay').click();
     await page.getByRole('button', { name: /DAWHO/ }).first().click();
     await page.getByTestId('select-dawho-tier').selectOption('DAWHO_PLUS');
 
@@ -89,7 +110,7 @@ test.describe('Taiwan Credit Card Reward Assistant E2E (Mobile 390x844 & Single-
     await page.reload();
     await expect(page.getByTestId('onboarding-modal')).toBeHidden();
     await page.getByTestId('nav-tab-settings').click();
-    await expect(page.getByTestId('card-holding-selector')).toContainText('9 / 22');
+    await expect(page.getByTestId('card-holding-selector')).toContainText('9 / 26');
     await page.getByRole('button', { name: /DAWHO/ }).first().click();
     await expect(page.getByTestId('select-dawho-tier')).toHaveValue('DAWHO_PLUS');
     await page.getByTestId('settings-tab-caps').click();
@@ -120,8 +141,8 @@ test.describe('Taiwan Credit Card Reward Assistant E2E (Mobile 390x844 & Single-
       await skipBtn.click();
     }
 
-    await expect(page.getByText('刷卡回饋快查｜台灣信用卡助理')).toBeVisible();
-    await expect(page.getByTestId('quick-query-input')).toBeVisible();
+    await expect(page.getByTestId('btn-open-category-picker')).toContainText('一般通路消費');
+    await expect(page.getByTestId('quick-query-input')).toHaveValue('');
     expect(errors).toEqual([]);
   });
 });

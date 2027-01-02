@@ -27,6 +27,12 @@ export const CAP_GROUP_CYCLE_META: Record<string, CapCycleMetadata> = {
   'firstbank-ileo-bonus': { issuer: 'firstbank', cadence: 'billing_cycle' },
   'ctbc-uniopen-group': { issuer: 'ctbc', cadence: 'calendar_month' },
   'ctbc-uniopen-overseas': { issuer: 'ctbc', cadence: 'calendar_month' },
+  'taishin-jko-bill': { issuer: 'taishin', cadence: 'calendar_month' },
+  'taishin-jko-featured': { issuer: 'taishin', cadence: 'calendar_month' },
+  'chb-mylove-pay': { issuer: 'chb', cadence: 'calendar_month' },
+  'chb-mylove-6cat': { issuer: 'chb', cadence: 'calendar_month' },
+  'ubot-green-bill': { issuer: 'ubot', cadence: 'calendar_month' },
+  'kgi-mobuy-pay': { issuer: 'kgi', cadence: 'calendar_month' },
 };
 
 function parseDateParts(dateStr?: string): { y: number; m: number; d: number } {

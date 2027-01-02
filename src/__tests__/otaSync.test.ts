@@ -8,7 +8,7 @@ describe('M5 OTA Payload Security & Anti-Hallucination Gates', () => {
     const hash = await computeSha256Hex(raw);
     const res = await verifyAndApplyOtaPayload(raw, hash);
     expect(res.ok, res.errors.join('; ')).toBe(true);
-    expect(res.ruleset?.cards).toHaveLength(22);
+    expect(res.ruleset?.cards).toHaveLength(26);
   });
 
   it('rejects tampered OTA payload when SHA-256 does not match', async () => {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "rulesetVersion": "2027.01.02-v3",
-  "updatedAt": "2027-01-02T11:00:00+08:00",
+  "rulesetVersion": "2027.01.02-v4",
+  "updatedAt": "2027-01-02T12:30:00+08:00",
   "verifiedDate": "2027-01-02",
   "fxReferenceRates": {
     "JPY": 0.215,
@@ -201,6 +201,66 @@
       "resetCadence": "calendar_month",
       "maxRewardTWD": 400,
       "description": "國外實體商店（非歐盟/英國）享 3% 無上限 + 3% 加碼（合計 6%），每月加碼上限 400 點 OPENPOINT（刷 NT$13,333）。"
+    },
+    {
+      "id": "taishin-jko-bill",
+      "name": "台新街口聯名卡街口 APP 繳稅費滿千 +2%",
+      "cardIds": [
+        "taishin-jkopay"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 20,
+      "description": "街口 APP 繳費專區基本 0.15% 無上限，當月累積滿 NT$1,000 再享 +2%（每月上限 20 元街口幣）。"
+    },
+    {
+      "id": "taishin-jko-featured",
+      "name": "台新街口聯名卡精選通路 +2.5% 加碼",
+      "cardIds": [
+        "taishin-jkopay"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 10000,
+      "description": "康是美、美廉社、Uber Eats、foodpanda、高鐵、Klook、Agoda 等精選通路享 1% 基本 + 2.5% 加碼，月上限 10,000 元街口幣。"
+    },
+    {
+      "id": "chb-mylove-pay",
+      "name": "彰銀 My 樂卡 6 大行動支付 +3% 加碼",
+      "cardIds": [
+        "chb-mylove"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 200,
+      "description": "台灣Pay、Google Pay、LINE Pay、街口支付、Pi 拍錢包、悠遊付每月 1 日登錄享 0.5% + 3%（月上限 NT$200）。"
+    },
+    {
+      "id": "chb-mylove-6cat",
+      "name": "彰銀 My 樂卡指定 6 大通路（含電信代扣）加碼",
+      "cardIds": [
+        "chb-mylove"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 250,
+      "description": "電信費約定代扣繳最高 2.5%、超市/量販/餐廳/百貨最高 3%，6 大通路加碼合計月上限 NT$250。"
+    },
+    {
+      "id": "ubot-green-bill",
+      "name": "聯邦綠卡生活帳單自動代扣 1% 上限",
+      "cardIds": [
+        "ubot-green"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 100,
+      "description": "水費、電費、瓦斯費、中華/台哥大/遠傳電信費、公有路邊停車費自動代扣享 1% 刷卡金，每月上限 NT$100（月代扣 NT$10,000）。"
+    },
+    {
+      "id": "kgi-mobuy-pay",
+      "name": "凱基魔 BUY 卡 13 大行動支付 +3.3% 加碼",
+      "cardIds": [
+        "kgi-mobuy"
+      ],
+      "resetCadence": "calendar_month",
+      "maxRewardTWD": 300,
+      "description": "每月登錄且 13 大行動支付國內一般消費累積滿 NT$3,000，享 0.7% 基本 + 3.3% 加碼（月上限 300 現金點，刷 NT$9,090）。"
     }
   ],
   "cards": [
@@ -1860,6 +1920,282 @@
         {
           "label": "永豐保倍卡官網",
           "url": "https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/bankcard/insurance-card.html",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "taishin-jkopay",
+      "name": "台新 街口聯名卡（豬富卡）",
+      "shortName": "台新街口卡",
+      "issuer": "台新銀行",
+      "issuerCode": "taishin",
+      "accentColor": "#E11D48",
+      "rewardCurrency": "街口幣",
+      "rewardUnit": "街口幣",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "街口 App 繳稅費最高 2.15% / 精選通路免切換 3.5%",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "jko_bill_tax",
+          "name": "街口 App 繳稅／繳費專區最高 2.15%",
+          "rateLabel": "基本 0.15% 無上限 + 滿千 +2%（月上限 20 元街口幣）",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "街口支付 App 繳費專區（水電、瓦斯、電信、停車、地方稅等）享 0.15% 無上限",
+            "當月街口繳費累積滿 NT$1,000 再加碼 2%（每月上限 20 街口幣），免搶登錄"
+          ]
+        },
+        {
+          "id": "jko_featured",
+          "name": "精選通路免切換 3.5% / 日本 PayPay 免 FX 費",
+          "rateLabel": "精選 3.5%（月上限 10,000 元）｜日本 PayPay 2% + 免 1.5% FX 費",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "免切換權益！康是美、美廉社、Uber Eats、foodpanda、高鐵、Klook、Agoda 等精選通路享 3.5%（不限實體卡／街口／LINE Pay／Apple Pay）",
+            "日本 PayPay 透過街口 App 綁定享 1% 無上限 + 1% 加碼 + 免 1.5% 海外手續費",
+            "國內外一般消費 1% 街口幣無上限"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "少數 2027 明確續命「繳稅費回饋」的神卡：街口 App 繳水電/瓦斯/電信/稅最高 2.15%",
+        "40+ 精選通路免切換享 3.5% 且月上限高達 10,000 街口幣；一般消費 1% 無上限"
+      ],
+      "exclusions": [
+        "街口 App 繳稅費回饋限於街口繳費專區付款（非透過街口 App 之直接稅費不適用）",
+        "康是美、美廉社 3.5% 限實體門市；全聯與超商實體代收不計一般回饋"
+      ],
+      "bonusConditions": [
+        {
+          "title": "街口 App 繳稅費滿千 2.15% 與精選 3.5% 規則",
+          "requiresRegistration": false,
+          "condition": "免登錄、免切換。於街口 App 繳費專區累積滿 NT$1,000 享基本 0.15%（無上限）+ 加碼 2%（上限 20 元/月）；精選通路加碼 2.5% 月上限 10,000 元街口幣。",
+          "capNote": "繳費加碼上限 20 元/月；精選加碼上限 10,000 元/月",
+          "period": "2026/1/1–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "台新街口聯名卡官方介紹",
+          "url": "https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg038/card001/",
+          "type": "html"
+        },
+        {
+          "label": "街口聯名卡活動總覽",
+          "url": "https://mkt.jkopay.com/campaign/jkocard",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "chb-mylove",
+      "name": "彰化銀行 My 樂現金回饋卡",
+      "shortName": "彰銀 My 樂",
+      "issuer": "彰化銀行",
+      "issuerCode": "chb",
+      "accentColor": "#CA8A04",
+      "rewardCurrency": "現金回饋",
+      "rewardUnit": "元",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "電信代扣 2.5% / 6 大行動支付登錄 3.5% / 台灣Pay 繳稅優惠",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "mylove_telecom_6cat",
+          "name": "指定電信自動代扣 2.5% / 6 大通路最高 3.5%",
+          "rateLabel": "電信代扣 2.5%｜超市/量販/餐廳/百貨 3%｜國外 3.5%",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "中華電信、台灣大哥大、遠傳電信資費約定代扣最高 2.5%（月上限 NT$250，與 6 大通路共用）",
+            "國外一般消費最高 3.5%（基本 1% + 2.5%）；超市/量販/餐廳/百貨最高 3%"
+          ]
+        },
+        {
+          "id": "mylove_mobile_pay",
+          "name": "6 大行動支付 3.5% / 台灣Pay 繳稅專案",
+          "rateLabel": "台灣Pay/悠遊付/街口/LINE Pay/Google Pay 登錄 3.5%（月上限 NT$200）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "每月 1 日登錄享 6 大行動支付最高 3.5%（含基本 0.5% + 3% 月上限 NT$200）",
+            "台灣Pay 掃碼繳納牌照稅／房屋稅／地價稅常態享筆筆 NT$50–55 刷卡金專案"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "電信費自動代扣（中華/台哥大/遠傳）最高 2.5%，繳電信帳單主力卡之一",
+        "搭配台灣Pay 掃碼繳稅常有筆筆 NT$50+ 刷卡金；6 大行動支付登錄 3.5%"
+      ],
+      "exclusions": [
+        "6 大行動支付 +3% 需於每月 1 日 08:00–24:00 至彰銀官網完成登錄",
+        "全聯與水電瓦斯一般代收不計 6 大通路加碼（水電瓦斯建議改用街口卡或聯邦綠卡）"
+      ],
+      "bonusConditions": [
+        {
+          "title": "每月 1 日行動支付登錄與台灣Pay 繳稅活動",
+          "requiresRegistration": true,
+          "condition": "6 大行動支付 +3% 須於每月 1 日登錄（月上限 NT$200）；電信費 2.5% 須辦理自動扣繳並達數位帳單/存款條件；台灣Pay 繳稅每筆贈 NT$50 依各稅期公告為準。",
+          "capNote": "行動支付加碼上限 NT$200/月；6 大通路加碼上限 NT$250/月",
+          "period": "2026/7/1–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "彰銀 My 樂現金回饋卡官網",
+          "url": "https://mylove.bankchb.com/",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "ubot-green",
+      "name": "聯邦 綠卡",
+      "shortName": "聯邦綠卡",
+      "issuer": "聯邦銀行",
+      "issuerCode": "ubot",
+      "accentColor": "#16A34A",
+      "rewardCurrency": "刷卡金",
+      "rewardUnit": "元",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "nextMilestoneDate": "2027-06-30",
+      "nextMilestoneLabel": "水電瓦斯電信停車自動代扣 1%（無需搶名額）",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "green_utility_autopay",
+          "name": "生活帳單自動代扣繳 1%（月上限 NT$100）",
+          "rateLabel": "水/電/瓦斯/電信/路邊停車代扣 1%（可扣 NT$10,000/月）",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "涵蓋台水、台電、瓦斯費、中華/台哥大/遠傳電信費與公有路邊停車費自動代扣",
+            "免搶登錄、免手動跑超商，懶人固定帳單必備"
+          ]
+        },
+        {
+          "id": "green_eco_6pct",
+          "name": "綠色指定通路最高 6% / 一般 1%–2%",
+          "rateLabel": "指定綠色消費 6%｜國外 2%｜國內 1% 無上限",
+          "effectiveFrom": "2026-07-01",
+          "effectiveTo": "2027-06-30",
+          "switchable": false,
+          "highlights": [
+            "高鐵、電動車充電、共享運具、里仁／聖德科斯等綠色通路享高回饋",
+            "國內一般 1%、國外一般 2% 無上限"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "最省心生活繳費代扣卡：水電瓦斯電信路邊停車自動扣繳 1%（月上限 NT$100）",
+        "2027 H1 新申辦生活代扣登錄再享最高 NT$250 加碼刷卡金"
+      ],
+      "exclusions": [
+        "生活代扣 1% 僅限向聯邦銀行約定「自動代扣繳」，非超商條碼代收或稅款",
+        "各項稅款、超商與全聯不計入回饋"
+      ],
+      "bonusConditions": [
+        {
+          "title": "電子帳單與生活代扣繳設定",
+          "requiresRegistration": false,
+          "condition": "須申辦電子化帳單並向聯邦銀行約定公用事業自動代扣繳，享 1% 刷卡金（月上限 NT$100）；新申辦指定代扣登錄再贈最高 NT$250。",
+          "capNote": "生活代扣回饋上限 NT$100/月（月扣 NT$10,000）",
+          "period": "2027/1/1–2027/6/30"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "聯邦綠卡官方介紹",
+          "url": "https://card.ubot.com.tw/CardDetail/cardDetail204",
+          "type": "html"
+        },
+        {
+          "label": "2027 聯邦綠卡活動頁",
+          "url": "https://activity.ubot.com.tw/2027GreenCard/index.htm",
+          "type": "html"
+        }
+      ]
+    },
+    {
+      "id": "kgi-mobuy",
+      "name": "凱基 魔 BUY 悠遊鈦金卡",
+      "shortName": "凱基魔 BUY",
+      "issuer": "凱基銀行",
+      "issuerCode": "kgi",
+      "accentColor": "#2563EB",
+      "rewardCurrency": "現金點",
+      "rewardUnit": "點",
+      "roundingMode": "round_half_up",
+      "foreignFeeRate": 0.015,
+      "settlementCurrency": "TWD",
+      "euUkPhysicalIncluded": true,
+      "effectiveFrom": "2027-01-01",
+      "effectiveTo": "2027-12-31",
+      "nextMilestoneDate": "2027-12-31",
+      "nextMilestoneLabel": "13 大行動支付國內一般消費最高 4%（2027 全年）",
+      "switchablePlans": false,
+      "plans": [
+        {
+          "id": "mobuy_mobile_4pct",
+          "name": "13 大行動支付國內一般消費 4%",
+          "rateLabel": "基本 0.7% 無上限 + 行動支付 3.3%（月上限 300 點）",
+          "effectiveFrom": "2027-01-01",
+          "effectiveTo": "2027-12-31",
+          "switchable": false,
+          "highlights": [
+            "涵蓋 Apple Pay、Google Pay、LINE Pay、街口、全支付、悠遊付、icash Pay、OPEN錢包、橘子支付、Pi 拍錢包等 13 大行動支付",
+            "每月登錄且當月行動支付累積滿 NT$3,000，享合計 4% 現金點（月刷 NT$9,090 封頂）",
+            "國外一般消費 2% 無上限；國內一般消費 0.7% 無上限"
+          ]
+        }
+      ],
+      "generalHighlights": [
+        "行動支付涵蓋最廣神卡：全支付、悠遊付、街口、LINE Pay、Apple Pay 等 13 種一次包辦 4%",
+        "2027 全年權益已公布（1/1–12/31），現金點 1 點 = NT$1 折抵帳單"
+      ],
+      "exclusions": [
+        "須「每月登錄」且當月適用行動支付國內一般消費累積滿 NT$3,000 始享 +3.3% 加碼",
+        "官方一般消費條款排除稅款、公用事業代繳、超商代收與全聯；現金點每 500 點兌換 NT$500 刷卡金"
+      ],
+      "bonusConditions": [
+        {
+          "title": "13 大行動支付 4% 每月登錄與滿額門檻",
+          "requiresRegistration": true,
+          "condition": "須於每月月底前至凱基官網完成登錄，且當月 13 大行動支付國內一般消費累積滿 NT$3,000，享基本 0.7% + 加碼 3.3%（每月上限 300 點）。",
+          "capNote": "行動支付加碼上限 300 點/月（刷 NT$9,090）",
+          "period": "2027/1/1–2027/12/31"
+        }
+      ],
+      "officialLinks": [
+        {
+          "label": "凱基魔 BUY 卡官方介紹",
+          "url": "https://www.kgibank.com.tw/zh-tw/personal/credit-card/list/more-buy-credit-card",
           "type": "html"
         }
       ]

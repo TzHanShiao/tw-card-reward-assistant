@@ -29,6 +29,10 @@ export const ALL_SUPPORTED_CARD_IDS: readonly CardId[] = [
   'ctbc-uniopen',
   'cathay-shopee',
   'sinopac-baobei',
+  'taishin-jkopay',
+  'chb-mylove',
+  'ubot-green',
+  'kgi-mobuy',
 ] as const;
 
 const DateRegex = /^\d{4}-\d{2}-\d{2}$/;
@@ -84,6 +88,10 @@ const CardIdSchema = z.enum([
   'ctbc-uniopen',
   'cathay-shopee',
   'sinopac-baobei',
+  'taishin-jkopay',
+  'chb-mylove',
+  'ubot-green',
+  'kgi-mobuy',
 ]);
 
 const IssuerCodeSchema = z.enum([
@@ -97,6 +105,8 @@ const IssuerCodeSchema = z.enum([
   'dbs',
   'ctbc',
   'firstbank',
+  'chb',
+  'kgi',
 ]);
 
 const CapGroupSchema = z.object({

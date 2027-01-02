@@ -20,6 +20,8 @@ const ISSUER_FILTERS = [
   { id: 'dbs', label: '星展' },
   { id: 'ctbc', label: '中信' },
   { id: 'firstbank', label: '一銀' },
+  { id: 'chb', label: '彰銀' },
+  { id: 'kgi', label: '凱基' },
 ] as const;
 
 export function WalletRulesView({ ruleset }: WalletRulesViewProps) {

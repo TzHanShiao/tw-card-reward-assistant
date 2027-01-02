@@ -2558,12 +2558,910 @@ function evaluateSinopacBaobei(
   });
 }
 
+const CHB_MYLOVE_PAYS: ReadonlySet<PaymentMethod> = new Set([
+  'taiwan_pay',
+  'google_pay',
+  'line_pay',
+  'jkopay',
+  'easy_wallet',
+]);
+
+const KGI_MOBUY_PAYS: ReadonlySet<PaymentMethod> = new Set([
+  'apple_pay',
+  'google_pay',
+  'line_pay',
+  'jkopay',
+  'pxpay_plus',
+  'easy_wallet',
+  'icash_pay',
+  'open_wallet',
+  'my_famipay',
+]);
+
+/**
+ * 23. 台新 街口聯名卡（豬富卡）
+ */
+function evaluateTaishinJkopay(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const tags = getMerchantTags(query);
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const isJkoJpPayPay = query.region === 'JP' && query.paymentMethod === 'jkopay';
+  const fxFeeRate = foreign && !isJkoJpPayPay ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+  const capImpacts: CapImpact[] = [];
+
+  if (
+    query.paymentMethod === 'easycard_autoload' ||
+    query.category === 'easycard_autoload' ||
+    query.installmentType !== 'none' ||
+    query.category === 'insurance' ||
+    query.category === 'convenience_store' ||
+    query.merchantId === 'pxmart'
+  ) {
+    const reason =
+      query.installmentType !== 'none'
+        ? '台新街口卡分期交易不計街口幣回饋（0%）'
+        : query.category === 'insurance'
+          ? '保費非台新街口卡回饋項目（建議改用永豐保倍卡／幣倍卡 1.2%）'
+          : '超商門市、全聯與悠遊卡自動加值非台新街口卡回饋項目（0%）';
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: reason,
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '街口幣',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings,
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  // 街口 App 繳費／繳稅專區（0.15% 無上限 + 滿千 +2%，月上限 20 元街口幣）
+  if (query.category === 'utility_bill' || query.category === 'tax') {
+    if (query.paymentMethod !== 'jkopay' && query.paymentMethod !== 'card') {
+      return buildResult(card, {
+        eligible: false,
+        exclusionReason: '台新街口卡繳稅費回饋限於「街口支付 App 繳費專區」扣款，請改選街口支付',
+        requiresPlanSwitch: false,
+        grossRate: 0,
+        fxFeeRate: 0,
+        netRate: 0,
+        grossRewardTWD: 0,
+        fxFeeTWD: 0,
+        netRewardTWD: 0,
+        rawPointsOrMiles: 0,
+        rewardUnitLabel: '街口幣',
+        currencyMatchBonus: false,
+        capImpacts: [],
+        warnings: [],
+        formulaExplanation: '非街口 App 繳費專區 0%',
+        matchedRuleLabel: '需改用街口 App',
+      });
+    }
+
+    const base = roundReward(amount * 0.0015, 'round_half_up');
+    const used = getUsedReward(profile, 'taishin-jko-bill', query.txDate);
+    const rem = Math.max(0, 20 - used);
+    const rawBonus = amount >= 1000 ? roundReward(amount * 0.02, 'round_half_up') : 0;
+    const earnedBonus = Math.min(rawBonus, rem);
+    const clipped = Math.max(0, rawBonus - earnedBonus);
+
+    if (query.paymentMethod !== 'jkopay') {
+      warnings.push('請開啟「街口支付 App → 繳費專區」並以台新街口卡扣款，始享繳稅費回饋。');
+    }
+    if (amount < 1000) {
+      warnings.push('當月街口 App 繳費專區累積滿 NT$1,000 再享 +2% 加碼（每月上限 20 街口幣）。');
+    }
+    if (query.category === 'tax') {
+      warnings.push('街口繳稅適用牌照稅、房屋稅、地價稅與燃料費等項目（綜所稅依當年度公告為準）。');
+    }
+    if (clipped > 0) {
+      warnings.push(`本月街口繳費 +2% 加碼剩餘 ${rem} 街口幣，超額部分維持基本 0.15% 無上限。`);
+    }
+
+    capImpacts.push({
+      capGroupId: 'taishin-jko-bill',
+      capGroupName: '台新街口卡 App 繳稅費滿千 +2% 上限',
+      resetCadence: 'calendar_month',
+      maxRewardTWD: 20,
+      usedRewardBeforeTWD: used,
+      remainingBeforeTWD: rem,
+      earnedRewardTWD: earnedBonus,
+      clippedRewardTWD: clipped,
+      hardCliffApplied: false,
+    });
+
+    const grossRewardTWD = base + earnedBonus;
+    const planLabel =
+      amount >= 1000 ? '街口 App 繳費專區 2.15%' : '街口 App 繳費基本 0.15%';
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: planLabel,
+      requiresPlanSwitch: false,
+      switchInstruction:
+        query.paymentMethod !== 'jkopay'
+          ? '請改由「街口支付 App 繳費專區」綁定台新街口卡付款'
+          : undefined,
+      grossRate: amount > 0 ? grossRewardTWD / amount : 0.0015,
+      fxFeeRate: 0,
+      netRate: amount > 0 ? grossRewardTWD / amount : 0.0015,
+      grossRewardTWD,
+      fxFeeTWD: 0,
+      netRewardTWD: grossRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '街口幣',
+      currencyMatchBonus: true,
+      currencyMatchBadge:
+        query.paymentMethod === 'jkopay' ? '街口 App 繳稅費免登錄' : '需改用街口 App 繳費',
+      capImpacts,
+      warnings,
+      formulaExplanation: `基本 0.15% ${base} 幣${earnedBonus > 0 ? ` + 滿千加碼 2% ${earnedBonus} 幣（上限 20）` : ''}`,
+      matchedRuleLabel: planLabel,
+    });
+  }
+
+  // 日本 PayPay（透過街口 App 綁台新街口卡）：1% 無上限 + 1% 加碼 + 免 1.5% 海外手續費
+  if (isJkoJpPayPay) {
+    const base = roundReward(amount * 0.01, 'round_half_up');
+    const bonus = roundReward(amount * 0.01, 'round_half_up');
+    const grossRewardTWD = base + bonus;
+    warnings.push('日本 PayPay 透過街口 App 綁定台新街口卡享免 1.5% 海外交易手續費，另依檔期有加碼上限。');
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: '日本 PayPay 2%（免 1.5% FX 費）',
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : 0.02,
+      fxFeeRate: 0,
+      netRate: amount > 0 ? grossRewardTWD / amount : 0.02,
+      grossRewardTWD,
+      fxFeeTWD: 0,
+      netRewardTWD: grossRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '街口幣',
+      currencyMatchBonus: true,
+      currencyMatchBadge: '日本 PayPay 免 1.5% FX 費',
+      capImpacts,
+      warnings,
+      formulaExplanation: `基本 1% ${base} 幣 + PayPay 加碼 1% ${bonus} 幣（免 1.5% 海外手續費）`,
+      matchedRuleLabel: '日本 PayPay 2% + 免 FX',
+    });
+  }
+
+  // 精選通路免切換 3.5%（1% 無上限 + 2.5% 加碼，月上限 10,000 街口幣）
+  const isPhysicalOnlyFeatured =
+    (query.merchantId === 'cosmed' || query.merchantId === 'simplemart') &&
+    query.channel !== 'physical';
+  const isFeatured =
+    !isPhysicalOnlyFeatured &&
+    (tags.has('taishin_jko_35') ||
+      query.category === 'department_store' ||
+      query.category === 'transit' ||
+      query.category === 'travel_ota');
+
+  const base = roundReward(amount * 0.01, 'round_half_up');
+  let earnedBonus = 0;
+
+  if (isPhysicalOnlyFeatured) {
+    warnings.push('康是美／美廉社 3.5% 限實體門市交易，線上消費回歸一般 1% 無上限。');
+  }
+
+  if (isFeatured) {
+    const used = getUsedReward(profile, 'taishin-jko-featured', query.txDate);
+    const rem = Math.max(0, 10000 - used);
+    const rawBonus = roundReward(amount * 0.025, 'round_half_up');
+    earnedBonus = Math.min(rawBonus, rem);
+    const clipped = Math.max(0, rawBonus - earnedBonus);
+    capImpacts.push({
+      capGroupId: 'taishin-jko-featured',
+      capGroupName: '台新街口卡精選通路 +2.5% 上限',
+      resetCadence: 'calendar_month',
+      maxRewardTWD: 10000,
+      usedRewardBeforeTWD: used,
+      remainingBeforeTWD: rem,
+      earnedRewardTWD: earnedBonus,
+      clippedRewardTWD: clipped,
+      hardCliffApplied: false,
+    });
+  }
+
+  const grossRewardTWD = base + earnedBonus;
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  const planName = isFeatured ? '精選通路免切換 3.5%' : '國內外一般消費 1% 無上限';
+
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: planName,
+    requiresPlanSwitch: false,
+    grossRate: amount > 0 ? grossRewardTWD / amount : isFeatured ? 0.035 : 0.01,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : (isFeatured ? 0.035 : 0.01) - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: '街口幣',
+    currencyMatchBonus: isFeatured,
+    currencyMatchBadge: isFeatured ? '免切換 3.5% 高上限' : undefined,
+    capImpacts,
+    warnings,
+    formulaExplanation: `基本 1% ${base} 幣${earnedBonus > 0 ? ` + 精選 2.5% ${earnedBonus} 幣` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: planName,
+  });
+}
+
+/**
+ * 24. 彰化銀行 My 樂現金回饋卡
+ */
+function evaluateChbMylove(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const tags = getMerchantTags(query);
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+  const capImpacts: CapImpact[] = [];
+
+  if (
+    query.paymentMethod === 'easycard_autoload' ||
+    query.category === 'easycard_autoload' ||
+    query.installmentType !== 'none' ||
+    query.category === 'convenience_store' ||
+    query.merchantId === 'pxmart'
+  ) {
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: '超商、全聯、分期或悠遊卡自動加值不計彰銀 My 樂一般現金回饋',
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings,
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  // 台灣Pay 掃碼繳稅專案（常態牌照/房屋/地價稅筆筆贈 NT$50）
+  if (query.category === 'tax') {
+    if (query.paymentMethod !== 'taiwan_pay' && query.paymentMethod !== 'card') {
+      return buildResult(card, {
+        eligible: false,
+        exclusionReason: '彰銀 My 樂繳稅優惠限搭配「台灣Pay」掃碼付款',
+        requiresPlanSwitch: false,
+        grossRate: 0,
+        fxFeeRate: 0,
+        netRate: 0,
+        grossRewardTWD: 0,
+        fxFeeTWD: 0,
+        netRewardTWD: 0,
+        rawPointsOrMiles: 0,
+        rewardUnitLabel: '元',
+        currencyMatchBonus: false,
+        capImpacts: [],
+        warnings: [],
+        formulaExplanation: '非台灣Pay 繳稅 0%',
+        matchedRuleLabel: '需用台灣Pay',
+      });
+    }
+    const bonus = amount > 0 ? Math.min(amount, 50) : 0;
+    if (query.paymentMethod !== 'taiwan_pay') {
+      warnings.push('請改用「台灣Pay」綁定彰銀 My 樂卡掃碼繳稅（牌照／房屋／地價稅常態筆筆贈 NT$50）。');
+    }
+    warnings.push('台灣Pay 繳稅筆筆贈 NT$50（免手續費）依各稅期官方活動名額與登錄規定為準。');
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: '台灣Pay 掃碼繳稅（每筆贈 NT$50）',
+      requiresPlanSwitch: false,
+      switchInstruction:
+        query.paymentMethod !== 'taiwan_pay'
+          ? '請開啟台灣Pay App 掃描稅單條碼並以彰銀 My 樂卡付款'
+          : undefined,
+      grossRate: amount > 0 ? bonus / amount : 0,
+      fxFeeRate: 0,
+      netRate: amount > 0 ? bonus / amount : 0,
+      grossRewardTWD: bonus,
+      fxFeeTWD: 0,
+      netRewardTWD: bonus,
+      rawPointsOrMiles: bonus,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: true,
+      currencyMatchBadge:
+        query.paymentMethod === 'taiwan_pay' ? '台灣Pay 繳稅 NT$50/筆' : '需改用台灣Pay 繳稅',
+      capImpacts: [],
+      warnings,
+      formulaExplanation: `台灣Pay 掃碼繳稅專案：每筆固定贈 NT$${bonus} 刷卡金`,
+      matchedRuleLabel: '台灣Pay 繳稅 NT$50/筆',
+    });
+  }
+
+  // 生活繳費：僅中華／台哥大／遠傳電信費自動代扣 2.5%，水電瓦斯不計
+  if (query.category === 'utility_bill') {
+    if (!tags.has('telecom_bill')) {
+      return buildResult(card, {
+        eligible: false,
+        exclusionReason:
+          '彰銀 My 樂不含水電瓦斯等公用事業代繳（電信費自動代扣享 2.5%，水電瓦斯建議用台新街口卡或聯邦綠卡）',
+        requiresPlanSwitch: false,
+        grossRate: 0,
+        fxFeeRate: 0,
+        netRate: 0,
+        grossRewardTWD: 0,
+        fxFeeTWD: 0,
+        netRewardTWD: 0,
+        rawPointsOrMiles: 0,
+        rewardUnitLabel: '元',
+        currencyMatchBonus: false,
+        capImpacts: [],
+        warnings: [],
+        formulaExplanation: '水電瓦斯排除 0%',
+        matchedRuleLabel: '排除項目',
+      });
+    }
+
+    if (query.paymentMethod !== 'card') {
+      return buildResult(card, {
+        eligible: false,
+        exclusionReason: '彰銀 My 樂電信費 2.5% 須向彰銀約定「信用卡自動扣繳」（不適用行動支付單次代繳）',
+        requiresPlanSwitch: false,
+        grossRate: 0,
+        fxFeeRate: 0,
+        netRate: 0,
+        grossRewardTWD: 0,
+        fxFeeTWD: 0,
+        netRewardTWD: 0,
+        rawPointsOrMiles: 0,
+        rewardUnitLabel: '元',
+        currencyMatchBonus: false,
+        capImpacts: [],
+        warnings: [],
+        formulaExplanation: '非自動代扣 0%',
+        matchedRuleLabel: '需設定自動代扣',
+      });
+    }
+
+    const base = roundReward(amount * 0.005, 'round_half_up');
+    const used = getUsedReward(profile, 'chb-mylove-6cat', query.txDate);
+    const rem = Math.max(0, 250 - used);
+    const rawBonus = roundReward(amount * 0.02, 'round_half_up');
+    const earnedBonus = Math.min(rawBonus, rem);
+    const clipped = Math.max(0, rawBonus - earnedBonus);
+    capImpacts.push({
+      capGroupId: 'chb-mylove-6cat',
+      capGroupName: '彰銀 My 樂 6 大通路與電信代扣加碼上限',
+      resetCadence: 'calendar_month',
+      maxRewardTWD: 250,
+      usedRewardBeforeTWD: used,
+      remainingBeforeTWD: rem,
+      earnedRewardTWD: earnedBonus,
+      clippedRewardTWD: clipped,
+      hardCliffApplied: false,
+    });
+    warnings.push('適用中華電信、台灣大哥大、遠傳電信資費自動扣繳（須符合數位帳單與存款任務）。');
+
+    const grossRewardTWD = base + earnedBonus;
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: '指定電信自動代扣 2.5%',
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : 0.025,
+      fxFeeRate: 0,
+      netRate: amount > 0 ? grossRewardTWD / amount : 0.025,
+      grossRewardTWD,
+      fxFeeTWD: 0,
+      netRewardTWD: grossRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: true,
+      currencyMatchBadge: '電信自動代扣 2.5%',
+      capImpacts,
+      warnings,
+      formulaExplanation: `基本 0.5% NT$${base} + 電信代扣加碼 2% NT$${earnedBonus}`,
+      matchedRuleLabel: '電信自動代扣 2.5%',
+    });
+  }
+
+  // 保費 1.1% 無上限
+  if (query.category === 'insurance') {
+    const gross = roundReward(amount * 0.011, 'round_half_up');
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: '保費代繳 1.1% 無上限',
+      requiresPlanSwitch: false,
+      grossRate: 0.011,
+      fxFeeRate: 0,
+      netRate: 0.011,
+      grossRewardTWD: gross,
+      fxFeeTWD: 0,
+      netRewardTWD: gross,
+      rawPointsOrMiles: gross,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings: [],
+      formulaExplanation: `保費代繳 1.1% = NT$${gross}`,
+      matchedRuleLabel: '保費 1.1% 無上限',
+    });
+  }
+
+  // 6 大行動支付每月 1 日登錄 3.5%
+  const isChbMobilePay = !foreign && CHB_MYLOVE_PAYS.has(query.paymentMethod);
+  if (isChbMobilePay) {
+    const base = roundReward(amount * 0.005, 'round_half_up');
+    let earnedBonus = 0;
+    const registered = profile.popularCards.chbMyLoveRegistered !== false;
+    if (registered) {
+      const used = getUsedReward(profile, 'chb-mylove-pay', query.txDate);
+      const rem = Math.max(0, 200 - used);
+      const rawBonus = roundReward(amount * 0.03, 'round_half_up');
+      earnedBonus = Math.min(rawBonus, rem);
+      capImpacts.push({
+        capGroupId: 'chb-mylove-pay',
+        capGroupName: '彰銀 My 樂 6 大行動支付 +3% 上限',
+        resetCadence: 'calendar_month',
+        maxRewardTWD: 200,
+        usedRewardBeforeTWD: used,
+        remainingBeforeTWD: rem,
+        earnedRewardTWD: earnedBonus,
+        clippedRewardTWD: Math.max(0, rawBonus - earnedBonus),
+        hardCliffApplied: false,
+      });
+      warnings.push('6 大行動支付 +3% 須於每月 1 日 08:00–24:00 至彰銀官網完成登錄（月上限 NT$200）。');
+    } else {
+      warnings.push('目前設定為「未完成每月 1 日行動支付登錄」，僅計基本 0.5%。');
+    }
+    const grossRewardTWD = base + earnedBonus;
+    const label = registered ? '6 大行動支付登錄 3.5%' : '國內一般 0.5%（未登錄）';
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: label,
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : registered ? 0.035 : 0.005,
+      fxFeeRate: 0,
+      netRate: amount > 0 ? grossRewardTWD / amount : registered ? 0.035 : 0.005,
+      grossRewardTWD,
+      fxFeeTWD: 0,
+      netRewardTWD: grossRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: registered,
+      currencyMatchBadge: registered ? '6 大行動支付 3.5%' : undefined,
+      capImpacts,
+      warnings,
+      formulaExplanation: `基本 0.5% NT$${base}${earnedBonus > 0 ? ` + 行動支付 3% NT$${earnedBonus}` : ''}`,
+      matchedRuleLabel: label,
+    });
+  }
+
+  // 國外 3.5% / 國內 6 大通路 3% / 一般 0.5%
+  const baseRate = foreign ? 0.01 : 0.005;
+  const base = roundReward(amount * baseRate, 'round_half_up');
+  const isDomestic6Cat =
+    !foreign &&
+    (query.category === 'dining' ||
+      query.category === 'department_store' ||
+      query.category === 'hypermarket' ||
+      query.category === 'supermarket' ||
+      query.category === 'ecommerce_tw');
+
+  let earnedBonus = 0;
+  if (foreign || isDomestic6Cat) {
+    const used = getUsedReward(profile, 'chb-mylove-6cat', query.txDate);
+    const rem = Math.max(0, 250 - used);
+    const rawBonus = roundReward(amount * 0.025, 'round_half_up');
+    earnedBonus = Math.min(rawBonus, rem);
+    capImpacts.push({
+      capGroupId: 'chb-mylove-6cat',
+      capGroupName: '彰銀 My 樂 6 大通路加碼上限',
+      resetCadence: 'calendar_month',
+      maxRewardTWD: 250,
+      usedRewardBeforeTWD: used,
+      remainingBeforeTWD: rem,
+      earnedRewardTWD: earnedBonus,
+      clippedRewardTWD: Math.max(0, rawBonus - earnedBonus),
+      hardCliffApplied: false,
+    });
+  }
+
+  const grossRewardTWD = base + earnedBonus;
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  const label = foreign
+    ? '國外 6 大通路 3.5%'
+    : isDomestic6Cat
+      ? '國內 6 大通路 3%'
+      : '國內一般 0.5% 無上限';
+
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: label,
+    requiresPlanSwitch: false,
+    grossRate: amount > 0 ? grossRewardTWD / amount : baseRate,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : baseRate - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: '元',
+    currencyMatchBonus: false,
+    capImpacts,
+    warnings,
+    formulaExplanation: `基本 ${(baseRate * 100).toFixed(1)}% NT$${base}${earnedBonus > 0 ? ` + 6大通路 2.5% NT$${earnedBonus}` : ''}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: label,
+  });
+}
+
+/**
+ * 25. 聯邦 綠卡
+ */
+function evaluateUbotGreen(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+  const capImpacts: CapImpact[] = [];
+
+  if (
+    query.paymentMethod === 'easycard_autoload' ||
+    query.category === 'easycard_autoload' ||
+    query.installmentType !== 'none' ||
+    query.category === 'convenience_store' ||
+    query.merchantId === 'pxmart' ||
+    query.category === 'tax' ||
+    query.category === 'insurance'
+  ) {
+    const reason =
+      query.category === 'tax'
+        ? '聯邦綠卡生活代扣不含各項稅款（稅款請改用台新街口卡或彰銀 My 樂搭配台灣Pay）'
+        : '超商、全聯、保費、分期或悠遊卡自動加值不計聯邦綠卡刷卡金回饋';
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: reason,
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings,
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  // 生活帳單自動代扣繳 1%（水／電／瓦斯／電信／路邊停車，月上限 NT$100）
+  if (query.category === 'utility_bill') {
+    if (query.paymentMethod !== 'card') {
+      return buildResult(card, {
+        eligible: false,
+        exclusionReason:
+          '聯邦綠卡生活繳費 1% 限向聯邦銀行設定「信用卡自動代扣繳」（請將支付方式設為實體卡／線上刷卡）',
+        requiresPlanSwitch: false,
+        grossRate: 0,
+        fxFeeRate: 0,
+        netRate: 0,
+        grossRewardTWD: 0,
+        fxFeeTWD: 0,
+        netRewardTWD: 0,
+        rawPointsOrMiles: 0,
+        rewardUnitLabel: '元',
+        currencyMatchBonus: false,
+        capImpacts: [],
+        warnings: [],
+        formulaExplanation: '非自動代扣 0%',
+        matchedRuleLabel: '需設定自動代扣',
+      });
+    }
+
+    const used = getUsedReward(profile, 'ubot-green-bill', query.txDate);
+    const rem = Math.max(0, 100 - used);
+    const raw = roundReward(amount * 0.01, 'round_half_up');
+    const earned = Math.min(raw, rem);
+    const clipped = Math.max(0, raw - earned);
+
+    capImpacts.push({
+      capGroupId: 'ubot-green-bill',
+      capGroupName: '聯邦綠卡生活代扣 1% 上限',
+      resetCadence: 'calendar_month',
+      maxRewardTWD: 100,
+      usedRewardBeforeTWD: used,
+      remainingBeforeTWD: rem,
+      earnedRewardTWD: earned,
+      clippedRewardTWD: clipped,
+      hardCliffApplied: false,
+    });
+    warnings.push('須申辦電子帳單並向聯邦銀行約定水／電／瓦斯／中華台哥大遠傳電信／路邊停車自動代扣（月上限 NT$100）。');
+
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: '生活帳單自動代扣 1%（免搶名額）',
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? earned / amount : 0.01,
+      fxFeeRate: 0,
+      netRate: amount > 0 ? earned / amount : 0.01,
+      grossRewardTWD: earned,
+      fxFeeTWD: 0,
+      netRewardTWD: earned,
+      rawPointsOrMiles: earned,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: true,
+      currencyMatchBadge: '生活代扣 1% 免登錄',
+      capImpacts,
+      warnings,
+      formulaExplanation: `生活代扣 1% = NT$${raw}${clipped > 0 ? `（上限截斷至 NT$${earned}）` : ''}`,
+      matchedRuleLabel: '生活代扣 1%',
+    });
+  }
+
+  // 綠色指定通路（台灣高鐵等）最高 6%（月上限 NT$200）
+  if (!foreign && query.category === 'transit') {
+    const base = roundReward(amount * 0.01, 'round_half_up');
+    const bonus = Math.min(roundReward(amount * 0.05, 'round_half_up'), 200);
+    const grossRewardTWD = base + bonus;
+    warnings.push('綠色消費（高鐵／電動車充電／共享運具／指定有機門市）加碼 +5% 每月上限 NT$200，須申辦電子帳單。');
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: '綠色指定通路 6%',
+      requiresPlanSwitch: false,
+      grossRate: amount > 0 ? grossRewardTWD / amount : 0.06,
+      fxFeeRate: 0,
+      netRate: amount > 0 ? grossRewardTWD / amount : 0.06,
+      grossRewardTWD,
+      fxFeeTWD: 0,
+      netRewardTWD: grossRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '元',
+      currencyMatchBonus: true,
+      currencyMatchBadge: '高鐵綠色消費 6%',
+      capImpacts: [],
+      warnings,
+      formulaExplanation: `基本 1% NT$${base} + 綠色加碼 5% NT$${bonus}`,
+      matchedRuleLabel: '綠色指定通路 6%',
+    });
+  }
+
+  // 國內 1% / 國外 2% 無上限
+  const rate = foreign ? 0.02 : 0.01;
+  const grossRewardTWD = roundReward(amount * rate, 'round_half_up');
+  const netRewardTWD = grossRewardTWD - fxFeeTWD;
+  const label = foreign ? '國外一般 2% 無上限' : '國內一般 1% 無上限';
+
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: label,
+    requiresPlanSwitch: false,
+    grossRate: rate,
+    fxFeeRate,
+    netRate: amount > 0 ? netRewardTWD / amount : rate - fxFeeRate,
+    grossRewardTWD,
+    fxFeeTWD,
+    netRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: '元',
+    currencyMatchBonus: false,
+    capImpacts: [],
+    warnings,
+    formulaExplanation: `${label} NT$${grossRewardTWD}${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+    matchedRuleLabel: label,
+  });
+}
+
+/**
+ * 26. 凱基 魔 BUY 悠遊鈦金卡
+ */
+function evaluateKgiMobuy(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const amount = Math.max(0, query.amountTWD);
+  const foreign = isForeignTx(query);
+  const fxFeeRate = foreign ? card.foreignFeeRate : 0;
+  const fxFeeTWD = profile.includeFxFeeInNet ? Math.round(amount * fxFeeRate) : 0;
+  const warnings: string[] = [];
+  const capImpacts: CapImpact[] = [];
+
+  if (
+    query.paymentMethod === 'easycard_autoload' ||
+    query.category === 'easycard_autoload' ||
+    query.installmentType !== 'none' ||
+    query.category === 'convenience_store' ||
+    query.merchantId === 'pxmart' ||
+    query.category === 'tax' ||
+    query.category === 'utility_bill' ||
+    query.category === 'insurance'
+  ) {
+    const reason =
+      query.category === 'tax' || query.category === 'utility_bill'
+        ? '凱基魔 BUY 行動支付 4% 限國內一般消費，官方排除稅款、公用事業與超商代收（繳費請改用台新街口卡或聯邦綠卡）'
+        : '超商、全聯、保費、分期或悠遊卡自動加值不計凱基魔 BUY 現金點回饋';
+    return buildResult(card, {
+      eligible: false,
+      exclusionReason: reason,
+      requiresPlanSwitch: false,
+      grossRate: 0,
+      fxFeeRate,
+      netRate: 0,
+      grossRewardTWD: 0,
+      fxFeeTWD,
+      netRewardTWD: -fxFeeTWD,
+      rawPointsOrMiles: 0,
+      rewardUnitLabel: '現金點',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings,
+      formulaExplanation: '排除項目 0%',
+      matchedRuleLabel: '排除項目',
+    });
+  }
+
+  // 國外一般消費 2% 無上限
+  if (foreign) {
+    const grossRewardTWD = roundReward(amount * 0.02, 'round_half_up');
+    const netRewardTWD = grossRewardTWD - fxFeeTWD;
+    return buildResult(card, {
+      eligible: true,
+      appliedPlanName: '國外一般 2% 無上限',
+      requiresPlanSwitch: false,
+      grossRate: 0.02,
+      fxFeeRate,
+      netRate: amount > 0 ? netRewardTWD / amount : 0.02 - fxFeeRate,
+      grossRewardTWD,
+      fxFeeTWD,
+      netRewardTWD,
+      rawPointsOrMiles: grossRewardTWD,
+      rewardUnitLabel: '現金點',
+      currencyMatchBonus: false,
+      capImpacts: [],
+      warnings: ['現金點每 500 點折抵 NT$500 刷卡金。'],
+      formulaExplanation: `國外一般 2% = ${grossRewardTWD} 點${fxFeeTWD > 0 ? ` − 海外費 NT$${fxFeeTWD}` : ''}`,
+      matchedRuleLabel: '國外 2% 無上限',
+    });
+  }
+
+  const base = roundReward(amount * 0.007, 'round_half_up');
+  const isSupportedMobilePay = KGI_MOBUY_PAYS.has(query.paymentMethod);
+  const registered = profile.popularCards.kgiMoBuyRegistered !== false;
+  let earnedBonus = 0;
+
+  if (isSupportedMobilePay && registered) {
+    const used = getUsedReward(profile, 'kgi-mobuy-pay', query.txDate);
+    const rem = Math.max(0, 300 - used);
+    const rawBonus = roundReward(amount * 0.033, 'round_half_up');
+    earnedBonus = Math.min(rawBonus, rem);
+    const clipped = Math.max(0, rawBonus - earnedBonus);
+    capImpacts.push({
+      capGroupId: 'kgi-mobuy-pay',
+      capGroupName: '凱基魔 BUY 13 大行動支付 +3.3% 上限',
+      resetCadence: 'calendar_month',
+      maxRewardTWD: 300,
+      usedRewardBeforeTWD: used,
+      remainingBeforeTWD: rem,
+      earnedRewardTWD: earnedBonus,
+      clippedRewardTWD: clipped,
+      hardCliffApplied: false,
+    });
+    if (amount < 3000) {
+      warnings.push('須每月登錄且當月 13 大行動支付國內一般消費累積滿 NT$3,000 始享 +3.3%（月上限 300 點）。');
+    } else {
+      warnings.push('須於每月月底前至凱基官網完成登錄；現金點每 500 點兌換 NT$500 刷卡金。');
+    }
+  } else if (isSupportedMobilePay && !registered) {
+    warnings.push('目前設定為「未完成每月登錄」，僅計國內基本 0.7%。');
+  }
+
+  const grossRewardTWD = base + earnedBonus;
+  const label =
+    isSupportedMobilePay && registered
+      ? '13 大行動支付 4%'
+      : '國內一般 0.7% 無上限';
+
+  return buildResult(card, {
+    eligible: true,
+    appliedPlanName: label,
+    requiresPlanSwitch: false,
+    grossRate: amount > 0 ? grossRewardTWD / amount : isSupportedMobilePay && registered ? 0.04 : 0.007,
+    fxFeeRate: 0,
+    netRate: amount > 0 ? grossRewardTWD / amount : isSupportedMobilePay && registered ? 0.04 : 0.007,
+    grossRewardTWD,
+    fxFeeTWD: 0,
+    netRewardTWD: grossRewardTWD,
+    rawPointsOrMiles: grossRewardTWD,
+    rewardUnitLabel: '現金點',
+    currencyMatchBonus: isSupportedMobilePay && registered,
+    currencyMatchBadge: isSupportedMobilePay && registered ? '13 大行動支付 4%' : undefined,
+    capImpacts,
+    warnings,
+    formulaExplanation: `基本 0.7% ${base} 點${earnedBonus > 0 ? ` + 行動支付 3.3% ${earnedBonus} 點` : ''}`,
+    matchedRuleLabel: label,
+  });
+}
+
+function buildBillTaxExclusionResult(
+  card: CardRuleDefinition,
+  query: QueryContext,
+  profile: UserProfile,
+): RecommendationResult {
+  const isTax = query.category === 'tax';
+  const scopeHint =
+    profile.compareScope === 'owned_only'
+      ? '（可至設定開啟「比對全部卡片」查看台新街口卡／聯邦綠卡／彰銀My樂）'
+      : '';
+  const exclusionReason = isTax
+    ? `各項政府稅款非本卡一般消費回饋項目（建議改用台新街口卡透過街口 App 或彰銀 My 樂搭配台灣Pay 繳稅）${scopeHint}`
+    : `水電／瓦斯／電信等公用事業代繳非本卡一般消費回饋項目（建議改用台新街口卡、聯邦綠卡或彰銀 My 樂）${scopeHint}`;
+
+  return buildResult(card, {
+    eligible: false,
+    exclusionReason,
+    requiresPlanSwitch: false,
+    grossRate: 0,
+    fxFeeRate: 0,
+    netRate: 0,
+    grossRewardTWD: 0,
+    fxFeeTWD: 0,
+    netRewardTWD: 0,
+    rawPointsOrMiles: 0,
+    rewardUnitLabel: card.rewardUnit,
+    currencyMatchBonus: false,
+    capImpacts: [],
+    warnings: [],
+    formulaExplanation: isTax ? '稅款排除 0%' : '公用事業／帳單排除 0%',
+    matchedRuleLabel: '排除項目',
+  });
+}
+
 export function evaluateCard(
   card: CardRuleDefinition,
   query: QueryContext,
   profile: UserProfile,
   ruleset: CardRuleset,
 ): RecommendationResult {
+  // Standard Taiwan cards exclude direct government taxes & public utility bills from general rewards.
+  // Dedicated bill/tax specialist cards handle these categories explicitly inside their own evaluators.
+  if (
+    (query.category === 'tax' || query.category === 'utility_bill') &&
+    card.id !== 'taishin-jkopay' &&
+    card.id !== 'chb-mylove' &&
+    card.id !== 'ubot-green' &&
+    card.id !== 'kgi-mobuy'
+  ) {
+    return buildBillTaxExclusionResult(card, query, profile);
+  }
+
   switch (card.id) {
     case 'cathay-cube':
       return evaluateCathayCube(card, query, profile);
@@ -2607,5 +3505,13 @@ export function evaluateCard(
       return evaluateCathayShopee(card, query, profile);
     case 'sinopac-baobei':
       return evaluateSinopacBaobei(card, query, profile);
+    case 'taishin-jkopay':
+      return evaluateTaishinJkopay(card, query, profile);
+    case 'chb-mylove':
+      return evaluateChbMylove(card, query, profile);
+    case 'ubot-green':
+      return evaluateUbotGreen(card, query, profile);
+    case 'kgi-mobuy':
+      return evaluateKgiMobuy(card, query, profile);
   }
 }

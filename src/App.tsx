@@ -2,7 +2,6 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import {
   Activity,
   BookOpen,
-  Cloud,
   CreditCard,
   Monitor,
   Settings,
@@ -393,43 +392,10 @@ export default function App() {
             : 'min-h-screen sm:max-w-3xl sm:rounded-3xl sm:border sm:border-slate-200 sm:shadow-xl sm:overflow-hidden'
         }`}
       >
-        {/* Top App Bar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between bg-[#0f52ba] px-4 py-3 text-white shadow-xs">
-          <div>
-            <h1 className="text-[15px] font-extrabold tracking-tight leading-tight">
-              刷卡回饋快查｜台灣信用卡助理
-            </h1>
-            <p className="text-[11px] text-blue-100">
-              {profile.preview2027 ? '2027 H1 新制預覽' : '2026–2027 現行條款'} ·{' '}
-              {profile.compareScope === 'all_cards'
-                ? `比較全部 ${rulesetState.ruleset.cards.length} 張收錄卡`
-                : `僅比對持有 ${profile.enabledCardIds.length} / ${rulesetState.ruleset.cards.length} 張`}
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5">
-            {cloudUser && (
-              <span
-                title="已登入雲端同步"
-                className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/90 px-2 py-0.5 text-[10px] font-bold text-white"
-              >
-                <Cloud className="h-3 w-3" />
-                {syncStatus === 'syncing' ? '同步中' : '已同步'}
-              </span>
-            )}
-            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold">
-              v{rulesetState.ruleset.rulesetVersion.slice(0, 10)}
-            </span>
-          </div>
-        </header>
-
-        {/* Scrollable Content Area */}
+        {/* Scrollable Content Area (Full vertical space without bulky top title bar) */}
         <main className="flex-1 overflow-y-auto px-3 pt-3 pb-20">
           {activeTab === 'quick' && (
-            <QuickCheckView
-              ruleset={rulesetState.ruleset}
-              profile={profile}
-              onUpdateProfile={setProfile}
-            />
+            <QuickCheckView ruleset={rulesetState.ruleset} profile={profile} />
           )}
           {activeTab !== 'quick' && (
             <Suspense fallback={<TabLoadingFallback />}>

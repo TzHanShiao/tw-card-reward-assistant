@@ -150,7 +150,7 @@ describe('M2 Deterministic 8-Card Reward Engine & Parser', () => {
     expect(ownedOut.results).toHaveLength(8);
 
     const allOut = recommendCards(qJp, { ...profile, compareScope: 'all_cards' }, ruleset);
-    expect(allOut.results).toHaveLength(22);
+    expect(allOut.results).toHaveLength(26);
 
     const kumamon = allOut.results.find((r) => r.cardId === 'esun-kumamon')!;
     const fubonJ = allOut.results.find((r) => r.cardId === 'fubon-j')!;
@@ -220,6 +220,78 @@ describe('M2 Deterministic 8-Card Reward Engine & Parser', () => {
     const baobei = insuranceQ.results.find((r) => r.cardId === 'sinopac-baobei')!;
     expect(baobei.grossRate).toBeCloseTo(0.012, 4);
     expect(baobei.grossRewardTWD).toBe(120);
+  });
+
+  it('evaluates bill/tax specialist cards (台新街口卡, 彰銀 My 樂, 聯邦綠卡, 凱基魔 BUY) and excludes standard cards on bills/taxes', () => {
+    const profile = { ...createDefaultProfile(), compareScope: 'all_cards' as const };
+
+    // 1. 生活繳費（水電費 NT$1,000）via 街口支付 -> 台新街口卡 2.15% (2 + 20 = 22), standard cards excluded (0%)
+    const utilityJko = recommendCards(
+      parseQuickQuery('水電費 1000 街口', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    expect(utilityJko.topPick?.cardId).toBe('taishin-jkopay');
+    expect(utilityJko.topPick?.grossRewardTWD).toBe(22);
+    expect(utilityJko.results.find((r) => r.cardId === 'cathay-cube')!.eligible).toBe(false);
+    expect(utilityJko.results.find((r) => r.cardId === 'sinopac-dawho')!.eligible).toBe(false);
+
+    // 2. 生活繳費（水電費 NT$5,000 自動代扣 card）-> 聯邦綠卡 1% (NT$50) beats 台新街口卡 (8 + 20 = 28)
+    const utilityAutopay = recommendCards(
+      parseQuickQuery('水電費 5000', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    expect(utilityAutopay.topPick?.cardId).toBe('ubot-green');
+    expect(utilityAutopay.topPick?.grossRewardTWD).toBe(50);
+
+    // 3. 電信費（中華電信 NT$1,000 自動代扣）-> 彰銀 My 樂 2.5% (NT$25) #1
+    const telecomOut = recommendCards(
+      parseQuickQuery('中華電信 1000', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    expect(telecomOut.topPick?.cardId).toBe('chb-mylove');
+    expect(telecomOut.topPick?.grossRewardTWD).toBe(25);
+
+    // 4. 繳稅（房屋稅 NT$5,000 台灣Pay）-> 彰銀 My 樂 NT$50 #1; standard cards excluded
+    const taxTaiwanPay = recommendCards(
+      parseQuickQuery('房屋稅 5000 台灣Pay', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    expect(taxTaiwanPay.topPick?.cardId).toBe('chb-mylove');
+    expect(taxTaiwanPay.topPick?.grossRewardTWD).toBe(50);
+    expect(taxTaiwanPay.results.find((r) => r.cardId === 'taishin-richart')!.eligible).toBe(false);
+
+    // 5. 台新街口卡：精選通路（Uber Eats 3.5%）與日本 PayPay（2% + 免 1.5% FX）
+    const jkoFeatured = recommendCards(
+      parseQuickQuery('Uber Eats 1000', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    const jkoCard = jkoFeatured.results.find((r) => r.cardId === 'taishin-jkopay')!;
+    expect(jkoCard.grossRate).toBeCloseTo(0.035, 4);
+    expect(jkoCard.grossRewardTWD).toBe(35);
+
+    const jkoPayPay = recommendCards(
+      parseQuickQuery('日本藥妝 10000 日幣 街口', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    const jkoJp = jkoPayPay.results.find((r) => r.cardId === 'taishin-jkopay')!;
+    expect(jkoJp.fxFeeTWD).toBe(0);
+    expect(jkoJp.grossRate).toBeCloseTo(0.02, 3);
+
+    // 6. 凱基魔 BUY：國內 13 大行動支付（一般通路 NT$3,000 街口）享 4% (120 點)
+    const kgiMobile = recommendCards(
+      parseQuickQuery('一般通路消費 3000 街口', { txDate: '2027-01-02' }).query,
+      profile,
+      ruleset,
+    );
+    const kgiCard = kgiMobile.results.find((r) => r.cardId === 'kgi-mobuy')!;
+    expect(kgiCard.grossRate).toBeCloseTo(0.04, 4);
+    expect(kgiCard.grossRewardTWD).toBe(120);
   });
 
   it('auto-resets billing-cycle cap usage once txDate passes the configured bank statement closing day', () => {

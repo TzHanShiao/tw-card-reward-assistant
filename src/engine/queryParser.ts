@@ -48,6 +48,7 @@ const PAYMENT_PATTERNS: Array<{ pattern: RegExp; method: PaymentMethod; label: s
   { pattern: /玉山\s*wallet/i, method: 'esun_wallet_twqr', label: '玉山 Wallet' },
   { pattern: /悠遊付/i, method: 'easy_wallet', label: '悠遊付' },
   { pattern: /icash\s*pay/i, method: 'icash_pay', label: 'icash Pay' },
+  { pattern: /台灣\s*pay|taiwan\s*pay/i, method: 'taiwan_pay', label: '台灣Pay' },
   { pattern: /famipay|全盈/i, method: 'my_famipay', label: 'FamiPay' },
   { pattern: /悠遊卡自動加值|自動加值/i, method: 'easycard_autoload', label: '悠遊卡自動加值' },
 ];

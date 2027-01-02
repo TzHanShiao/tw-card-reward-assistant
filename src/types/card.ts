@@ -21,6 +21,7 @@ export type PaymentMethod =
   | 'esun_wallet_twqr'
   | 'easy_wallet'
   | 'icash_pay'
+  | 'taiwan_pay'
   | 'plus_pay'
   | 'skm_pay'
   | 'easycard_autoload'
@@ -50,7 +51,11 @@ export type CardId =
   | 'fubon-costco'
   | 'ctbc-uniopen'
   | 'cathay-shopee'
-  | 'sinopac-baobei';
+  | 'sinopac-baobei'
+  | 'taishin-jkopay'
+  | 'chb-mylove'
+  | 'ubot-green'
+  | 'kgi-mobuy';
 
 export type IssuerCode =
   | 'cathay'
@@ -62,7 +67,9 @@ export type IssuerCode =
   | 'ubot'
   | 'dbs'
   | 'ctbc'
-  | 'firstbank';
+  | 'firstbank'
+  | 'chb'
+  | 'kgi';
 
 export type RoundingMode = 'floor' | 'round_half_up' | 'ceil' | 'none';
 export type CapResetCadence = 'billing_cycle' | 'calendar_month';
@@ -242,6 +249,8 @@ export interface UserProfile {
     ubotAutoDebit: boolean;
     ubotRegistered: boolean;
     kumamonRegistered: boolean;
+    chbMyLoveRegistered?: boolean;
+    kgiMoBuyRegistered?: boolean;
   };
   planMode: 'optimal_switch' | 'current_plan_only';
   includeFxFeeInNet: boolean;

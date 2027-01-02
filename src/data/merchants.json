@@ -67,7 +67,7 @@
     "defaultChannel": "physical",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
-    "tags": ["uniopen_group", "cube_dining", "taishin_everyday"]
+    "tags": ["uniopen_group", "cube_dining", "taishin_everyday", "taishin_jko_35"]
   },
   {
     "id": "sushiro",
@@ -317,7 +317,7 @@
     "defaultChannel": "online",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
-    "tags": ["online", "dining", "cube_dining", "taishin_digital", "ubear_online"]
+    "tags": ["online", "dining", "cube_dining", "taishin_digital", "ubear_online", "taishin_jko_35"]
   },
   {
     "id": "foodpanda",
@@ -327,7 +327,7 @@
     "defaultChannel": "online",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
-    "tags": ["online", "dining", "cube_dining", "taishin_digital", "ubear_online"]
+    "tags": ["online", "dining", "cube_dining", "taishin_digital", "ubear_online", "taishin_jko_35"]
   },
   {
     "id": "taobao",
@@ -417,7 +417,7 @@
     "defaultChannel": "online",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
-    "tags": ["cube_travel", "taishin_everyday", "ubear_online"]
+    "tags": ["cube_travel", "taishin_everyday", "ubear_online", "taishin_jko_35"]
   },
   {
     "id": "department_store",
@@ -427,7 +427,7 @@
     "defaultChannel": "physical",
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
-    "tags": ["cube_dining", "taishin_big_spend"]
+    "tags": ["cube_dining", "taishin_big_spend", "taishin_jko_35"]
   },
   {
     "id": "airline",
@@ -457,7 +457,7 @@
     "defaultChannel": "online",
     "defaultRegion": "OTHER_FOREIGN",
     "defaultCurrency": "TWD",
-    "tags": ["travel", "cube_travel", "sinopac_dual_selected", "taishin_travel", "ubear_online"]
+    "tags": ["travel", "cube_travel", "sinopac_dual_selected", "taishin_travel", "ubear_online", "taishin_jko_35"]
   },
   {
     "id": "jp_retail",
@@ -580,5 +580,45 @@
     "defaultRegion": "TW",
     "defaultCurrency": "TWD",
     "tags": ["general"]
+  },
+  {
+    "id": "generic_utility_bill",
+    "name": "生活繳費（水電／瓦斯／停車）",
+    "aliases": ["繳費", "生活繳費", "水電費", "水電", "水費", "電費", "台電", "台水", "瓦斯費", "瓦斯", "天然氣", "第四台", "有線電視", "停車費", "路邊停車", "健保費", "公用事業"],
+    "category": "utility_bill",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["utility_bill"]
+  },
+  {
+    "id": "telecom_bill",
+    "name": "電信費（中華／台哥大／遠傳）",
+    "aliases": ["電信費", "電信", "中華電信", "台灣大哥大", "台哥大", "遠傳", "遠傳電信", "手機費", "門號費", "網路費"],
+    "category": "utility_bill",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["utility_bill", "telecom_bill"]
+  },
+  {
+    "id": "generic_tax",
+    "name": "繳稅（綜所／房屋／牌照／地價）",
+    "aliases": ["繳稅", "報稅", "稅款", "綜所稅", "所得稅", "房屋稅", "牌照稅", "地價稅", "燃料費", "汽燃費"],
+    "category": "tax",
+    "defaultChannel": "online",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["tax"]
+  },
+  {
+    "id": "simplemart",
+    "name": "美廉社",
+    "aliases": ["美廉社", "simple mart", "simplemart"],
+    "category": "supermarket",
+    "defaultChannel": "physical",
+    "defaultRegion": "TW",
+    "defaultCurrency": "TWD",
+    "tags": ["taishin_jko_35"]
   }
 ]

@@ -146,6 +146,46 @@ const CAP_TRACKER_ITEMS: Array<{
     issuer: 'ctbc',
     cardIds: ['ctbc-uniopen'],
   },
+  {
+    id: 'taishin-jko-bill',
+    label: '台新街口卡 App 繳稅費滿千 +2%',
+    maxFor: () => 20,
+    cadence: 'calendar_month',
+    issuer: 'taishin',
+    cardIds: ['taishin-jkopay'],
+  },
+  {
+    id: 'chb-mylove-pay',
+    label: '彰銀 My 樂 6 大行動支付 +3%',
+    maxFor: () => 200,
+    cadence: 'calendar_month',
+    issuer: 'chb',
+    cardIds: ['chb-mylove'],
+  },
+  {
+    id: 'chb-mylove-6cat',
+    label: '彰銀 My 樂 6 大通路／電信代扣',
+    maxFor: () => 250,
+    cadence: 'calendar_month',
+    issuer: 'chb',
+    cardIds: ['chb-mylove'],
+  },
+  {
+    id: 'ubot-green-bill',
+    label: '聯邦綠卡生活帳單代扣 1%',
+    maxFor: () => 100,
+    cadence: 'calendar_month',
+    issuer: 'ubot',
+    cardIds: ['ubot-green'],
+  },
+  {
+    id: 'kgi-mobuy-pay',
+    label: '凱基魔 BUY 13 大行動支付 +3.3%',
+    maxFor: () => 300,
+    cadence: 'calendar_month',
+    issuer: 'kgi',
+    cardIds: ['kgi-mobuy'],
+  },
 ];
 
 function getCardConditionSummary(cardId: CardId, profile: UserProfile): string | null {
@@ -199,6 +239,18 @@ function getCardConditionSummary(cardId: CardId, profile: UserProfile): string |
       return '蝦皮站內 4%（大促 10%）';
     case 'sinopac-baobei':
       return '保費 1.2% 無上限';
+    case 'taishin-jkopay':
+      return '街口繳稅費 2.15% / 精選 3.5%';
+    case 'chb-mylove':
+      return profile.popularCards.chbMyLoveRegistered !== false
+        ? '行動支付已登錄 3.5% · 電信 2.5%'
+        : '未登錄行動支付 · 電信 2.5%';
+    case 'ubot-green':
+      return '水電電信代扣 1% / 綠色 6%';
+    case 'kgi-mobuy':
+      return profile.popularCards.kgiMoBuyRegistered !== false
+        ? '13大行動支付已登錄 4%'
+        : '未登錄行動支付 0.7%';
     default:
       return null;
   }
@@ -729,6 +781,46 @@ export function SettingsProfileView({
           </label>
         );
 
+      case 'chb-mylove':
+        return (
+          <label className="inline-flex items-center gap-1.5 text-xs text-slate-700">
+            <input
+              type="checkbox"
+              checked={profile.popularCards.chbMyLoveRegistered !== false}
+              onChange={(e) =>
+                onUpdateProfile({
+                  ...profile,
+                  popularCards: {
+                    ...profile.popularCards,
+                    chbMyLoveRegistered: e.target.checked,
+                  },
+                })
+              }
+            />
+            <span>每月 1 日 6 大行動支付 3.5% 活動已登錄</span>
+          </label>
+        );
+
+      case 'kgi-mobuy':
+        return (
+          <label className="inline-flex items-center gap-1.5 text-xs text-slate-700">
+            <input
+              type="checkbox"
+              checked={profile.popularCards.kgiMoBuyRegistered !== false}
+              onChange={(e) =>
+                onUpdateProfile({
+                  ...profile,
+                  popularCards: {
+                    ...profile.popularCards,
+                    kgiMoBuyRegistered: e.target.checked,
+                  },
+                })
+              }
+            />
+            <span>每月 13 大行動支付 4% 活動已登錄（月累積滿 NT$3,000）</span>
+          </label>
+        );
+
       default:
         return (
           <p className="text-[11px] text-slate-500">
@@ -938,7 +1030,7 @@ export function SettingsProfileView({
                     加入其他收錄卡片（{unheldCards.length} 張未持有）
                   </div>
                   <div className="text-[10px] text-slate-500">
-                    富邦 Costco / J、中信 uniopen、國泰蝦皮、永豐保倍、聯邦吉鶴等
+                    台新街口、聯邦綠卡、彰銀 My 樂、凱基魔 BUY、富邦 Costco 等
                   </div>
                 </div>
               </div>
@@ -957,7 +1049,7 @@ export function SettingsProfileView({
                     type="text"
                     value={cardSearch}
                     onChange={(e) => setCardSearch(e.target.value)}
-                    placeholder="搜尋銀行或卡片（如 Costco、uniopen、蝦皮、富邦）"
+                    placeholder="搜尋銀行或卡片（如 街口、綠卡、My 樂、魔 BUY、Costco）"
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
                   />
                 </div>
@@ -993,6 +1085,114 @@ export function SettingsProfileView({
                 )}
               </div>
             )}
+          </div>
+
+          {/* Calculation & Comparison Mode Preferences (moved from QuickCheckView) */}
+          <div
+            data-testid="calculation-preferences-card"
+            className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs space-y-2.5"
+          >
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900">試算與比對偏好</h3>
+              <p className="text-[11px] text-slate-500">
+                以下為快查頁的固定比對規則，設定好即可長期沿用，不佔用首頁空間
+              </p>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5">
+                <div className="min-w-0">
+                  <div className="font-bold text-slate-900">比對卡片範圍</div>
+                  <div className="text-[10px] text-slate-500">
+                    僅比對已勾選的持有卡，或展開比對全部收錄卡
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-testid="toggle-compare-scope"
+                  onClick={() =>
+                    onUpdateProfile({
+                      ...profile,
+                      compareScope: profile.compareScope === 'owned_only' ? 'all_cards' : 'owned_only',
+                    })
+                  }
+                  className={`shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
+                    profile.compareScope === 'owned_only'
+                      ? 'bg-amber-100 text-amber-900 border border-amber-200'
+                      : 'bg-purple-100 text-purple-900 border border-purple-200'
+                  }`}
+                >
+                  {profile.compareScope === 'owned_only'
+                    ? `僅比對持有 (${profile.enabledCardIds.length})`
+                    : `比對全部 (${ruleset.cards.length} 張)`}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5">
+                <div className="min-w-0">
+                  <div className="font-bold text-slate-900">切換方案卡試算模式</div>
+                  <div className="text-[10px] text-slate-500">
+                    CUBE / Richart 自動找最佳方案，或僅依目前方案計息
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-testid="toggle-plan-mode"
+                  onClick={() =>
+                    onUpdateProfile({
+                      ...profile,
+                      planMode:
+                        profile.planMode === 'optimal_switch'
+                          ? 'current_plan_only'
+                          : 'optimal_switch',
+                    })
+                  }
+                  className={`shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
+                    profile.planMode === 'optimal_switch'
+                      ? 'bg-blue-100 text-blue-900 border border-blue-200'
+                      : 'bg-slate-200 text-slate-700'
+                  }`}
+                >
+                  {profile.planMode === 'optimal_switch' ? '最佳切換方案' : '僅依目前方案'}
+                </button>
+              </div>
+
+              <label className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 cursor-pointer">
+                <div className="min-w-0">
+                  <div className="font-bold text-slate-900">淨回饋扣除 1.5% 海外手續費</div>
+                  <div className="text-[10px] text-slate-500">
+                    海外刷卡與外商網站自動計算扣除手續費後的真實淨回饋
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  data-testid="toggle-fx-fee"
+                  checked={profile.includeFxFeeInNet}
+                  onChange={(e) =>
+                    onUpdateProfile({ ...profile, includeFxFeeInNet: e.target.checked })
+                  }
+                  className="h-4 w-4 shrink-0 accent-emerald-600"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 cursor-pointer">
+                <div className="min-w-0">
+                  <div className="font-bold text-slate-900">預覽 2027 H1 新制權益</div>
+                  <div className="text-[10px] text-slate-500">
+                    強制以 2027/1/1 新制條款（如 CUBE 移出淘寶/Booking、Chill刷 2.0）試算
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  data-testid="toggle-preview-2027"
+                  checked={profile.preview2027}
+                  onChange={(e) =>
+                    onUpdateProfile({ ...profile, preview2027: e.target.checked })
+                  }
+                  className="h-4 w-4 shrink-0 accent-indigo-600"
+                />
+              </label>
+            </div>
           </div>
         </div>
       )}

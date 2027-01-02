@@ -105,7 +105,11 @@
               "fubon-costco",
               "ctbc-uniopen",
               "cathay-shopee",
-              "sinopac-baobei"
+              "sinopac-baobei",
+              "taishin-jkopay",
+              "chb-mylove",
+              "ubot-green",
+              "kgi-mobuy"
             ]
           },
           "name": { "type": "string", "minLength": 2 },
@@ -123,7 +127,9 @@
               "ubot",
               "dbs",
               "ctbc",
-              "firstbank"
+              "firstbank",
+              "chb",
+              "kgi"
             ]
           },
           "accentColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },

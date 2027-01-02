@@ -115,6 +115,8 @@ export function createDefaultProfile(): UserProfile {
       ubotAutoDebit: true,
       ubotRegistered: true,
       kumamonRegistered: true,
+      chbMyLoveRegistered: true,
+      kgiMoBuyRegistered: true,
     },
     planMode: 'optimal_switch',
     includeFxFeeInNet: true,
