@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyBOFLEkHlDs6UeNLgEOKFM3r_FZxH84PYM",
+  "appId": "1:366869190452:web:966949371fe287d3df3761",
+  "authDomain": "basic-strategy-ltpdm.firebaseapp.com",
+  "messagingSenderId": "366869190452",
+  "projectId": "basic-strategy-ltpdm",
+  "projectNumber": "366869190452",
+  "storageBucket": "basic-strategy-ltpdm.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "tw-card-reward-db"
+}

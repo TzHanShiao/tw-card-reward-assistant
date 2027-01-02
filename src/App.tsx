@@ -1,18 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   BookOpen,
+  Cloud,
   CreditCard,
   Monitor,
   Settings,
   Share2,
   Smartphone,
 } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import {
   loadActiveRuleset,
   loadUserProfile,
   saveUserProfile,
 } from './state/walletStore';
+import {
+  fetchUserPreferencesOnce,
+  saveUserPreferencesToCloud,
+  signInWithGoogle,
+  signOutCloud,
+  subscribeAuthState,
+  subscribeUserPreferences,
+  type SyncStatus,
+} from './services/cloudSync';
+import { isFirebaseReady } from './services/firebase';
 import type { CardRuleset, UserProfile } from './types/card';
 import { QuickCheckView } from './components/QuickCheckView';
 import { WalletRulesView } from './components/WalletRulesView';
@@ -39,9 +51,188 @@ export default function App() {
     source: 'bundled' | 'custom_or_ota';
   }>(() => loadActiveRuleset());
 
+  // Firebase Auth & Firestore sync state (optional, non-blocking)
+  const [user, setUser] = useState<User | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(
+    isFirebaseReady ? 'signed_out' : 'offline_local',
+  );
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [needsExternalBrowser, setNeedsExternalBrowser] = useState(false);
+
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
+  const rulesetVersionRef = useRef(rulesetState.ruleset.rulesetVersion);
+  rulesetVersionRef.current = rulesetState.ruleset.rulesetVersion;
+  const lastSyncedAtRef = useRef<string | null>(null);
+  lastSyncedAtRef.current = lastSyncedAt;
+  const skipNextCloudPushRef = useRef(false);
+  const initialSyncDoneRef = useRef(false);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
     saveUserProfile(profile);
   }, [profile]);
+
+  // Auth listener + initial pull + realtime subscription
+  useEffect(() => {
+    if (!isFirebaseReady) return;
+    let unsubDoc: (() => void) | null = null;
+    let cancelled = false;
+
+    const unsubAuth = subscribeAuthState(async (nextUser) => {
+      unsubDoc?.();
+      unsubDoc = null;
+      initialSyncDoneRef.current = false;
+      setUser(nextUser);
+      setSyncError(null);
+
+      if (!nextUser) {
+        setSyncStatus('signed_out');
+        setLastSyncedAt(null);
+        lastSyncedAtRef.current = null;
+        return;
+      }
+
+      setSyncStatus('syncing');
+      try {
+        const remote = await fetchUserPreferencesOnce(nextUser);
+        if (cancelled) return;
+        if (remote.exists && remote.profile) {
+          skipNextCloudPushRef.current = true;
+          setProfile(remote.profile);
+          const ts = remote.updatedAt ?? new Date().toISOString();
+          lastSyncedAtRef.current = ts;
+          setLastSyncedAt(ts);
+          setSyncStatus('synced');
+        } else {
+          // First sign-in: back up current local preferences to cloud
+          const ts = await saveUserPreferencesToCloud(
+            nextUser,
+            profileRef.current,
+            rulesetVersionRef.current,
+          );
+          if (cancelled) return;
+          lastSyncedAtRef.current = ts;
+          setLastSyncedAt(ts);
+          setSyncStatus('synced');
+        }
+        initialSyncDoneRef.current = true;
+
+        unsubDoc = subscribeUserPreferences(
+          nextUser,
+          (remoteProfile, updatedAt) => {
+            if (cancelled) return;
+            if (updatedAt && updatedAt === lastSyncedAtRef.current) return;
+            skipNextCloudPushRef.current = true;
+            setProfile(remoteProfile);
+            if (updatedAt) {
+              lastSyncedAtRef.current = updatedAt;
+              setLastSyncedAt(updatedAt);
+            }
+            setSyncStatus('synced');
+          },
+          (err) => {
+            if (cancelled) return;
+            setSyncStatus('error');
+            setSyncError(err.message);
+          },
+        );
+      } catch (err) {
+        if (cancelled) return;
+        setSyncStatus('error');
+        setSyncError(err instanceof Error ? err.message : String(err));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      unsubDoc?.();
+      unsubAuth();
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, []);
+
+  // Debounced auto-push on local profile changes while signed in
+  useEffect(() => {
+    if (!user || !initialSyncDoneRef.current) return;
+    if (skipNextCloudPushRef.current) {
+      skipNextCloudPushRef.current = false;
+      return;
+    }
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(async () => {
+      setSyncStatus('syncing');
+      try {
+        const ts = await saveUserPreferencesToCloud(
+          user,
+          profile,
+          rulesetState.ruleset.rulesetVersion,
+        );
+        setLastSyncedAt(ts);
+        setSyncStatus('synced');
+        setSyncError(null);
+      } catch (err) {
+        setSyncStatus('error');
+        setSyncError(err instanceof Error ? err.message : String(err));
+      }
+    }, 700);
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, [profile, user, rulesetState.ruleset.rulesetVersion]);
+
+  const handleSignIn = useCallback(async () => {
+    setSyncError(null);
+    const res = await signInWithGoogle();
+    if (!res.ok) {
+      setNeedsExternalBrowser(Boolean(res.needsExternalBrowser));
+      setSyncError(res.error ?? '登入失敗');
+    } else {
+      setNeedsExternalBrowser(false);
+    }
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    await signOutCloud();
+    setSyncError(null);
+  }, []);
+
+  const handlePushNow = useCallback(async () => {
+    if (!user) return;
+    setSyncStatus('syncing');
+    try {
+      const ts = await saveUserPreferencesToCloud(
+        user,
+        profileRef.current,
+        rulesetVersionRef.current,
+      );
+      setLastSyncedAt(ts);
+      setSyncStatus('synced');
+      setSyncError(null);
+    } catch (err) {
+      setSyncStatus('error');
+      setSyncError(err instanceof Error ? err.message : String(err));
+    }
+  }, [user]);
+
+  const handlePullNow = useCallback(async () => {
+    if (!user) return;
+    setSyncStatus('syncing');
+    try {
+      const remote = await fetchUserPreferencesOnce(user);
+      if (remote.exists && remote.profile) {
+        skipNextCloudPushRef.current = true;
+        setProfile(remote.profile);
+        setLastSyncedAt(remote.updatedAt ?? new Date().toISOString());
+      }
+      setSyncStatus('synced');
+      setSyncError(null);
+    } catch (err) {
+      setSyncStatus('error');
+      setSyncError(err instanceof Error ? err.message : String(err));
+    }
+  }, [user]);
 
   const handleRulesetUpdated = (next: CardRuleset, source: 'bundled' | 'custom_or_ota') => {
     setRulesetState({ ruleset: next, source });
@@ -85,9 +276,20 @@ export default function App() {
                 : `僅比對持有 ${profile.enabledCardIds.length} / ${rulesetState.ruleset.cards.length} 張`}
             </p>
           </div>
-          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold">
-            v{rulesetState.ruleset.rulesetVersion.slice(0, 10)}
-          </span>
+          <div className="flex items-center gap-1.5">
+            {user && (
+              <span
+                title="已登入雲端同步"
+                className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/90 px-2 py-0.5 text-[10px] font-bold text-white"
+              >
+                <Cloud className="h-3 w-3" />
+                {syncStatus === 'syncing' ? '同步中' : '已同步'}
+              </span>
+            )}
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold">
+              v{rulesetState.ruleset.rulesetVersion.slice(0, 10)}
+            </span>
+          </div>
         </header>
 
         {/* Scrollable Content Area */}
@@ -115,6 +317,17 @@ export default function App() {
               profile={profile}
               onUpdateProfile={setProfile}
               onRulesetUpdated={handleRulesetUpdated}
+              cloudSync={{
+                user,
+                syncStatus,
+                lastSyncedAt,
+                syncError,
+                needsExternalBrowser,
+                onSignIn: handleSignIn,
+                onSignOut: handleSignOut,
+                onPushNow: handlePushNow,
+                onPullNow: handlePullNow,
+              }}
             />
           )}
           {activeTab === 'export' && <AIStudioExportView ruleset={rulesetState.ruleset} />}

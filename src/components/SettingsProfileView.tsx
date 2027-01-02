@@ -1,14 +1,30 @@
 import { useState } from 'react';
 import { Check, Download, RotateCcw, Search, Upload } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import { REQUIRED_CARD_IDS } from '../data/validator';
 import { clearCustomRuleset, createDefaultProfile, saveCustomRuleset } from '../state/walletStore';
+import type { SyncStatus } from '../services/cloudSync';
 import type { CardId, CardRuleset, UserProfile } from '../types/card';
+import { CloudSyncCard } from './CloudSyncCard';
+
+interface CloudSyncProps {
+  user: User | null;
+  syncStatus: SyncStatus;
+  lastSyncedAt: string | null;
+  syncError: string | null;
+  needsExternalBrowser: boolean;
+  onSignIn: () => void;
+  onSignOut: () => void;
+  onPushNow: () => void;
+  onPullNow: () => void;
+}
 
 interface SettingsProfileViewProps {
   ruleset: CardRuleset;
   profile: UserProfile;
   onUpdateProfile: (next: UserProfile) => void;
   onRulesetUpdated: (next: CardRuleset, source: 'bundled' | 'custom_or_ota') => void;
+  cloudSync?: CloudSyncProps;
 }
 
 const CAP_TRACKER_ITEMS: Array<{ id: string; label: string; maxFor: (p: UserProfile) => number; cadence: string }> = [
@@ -55,6 +71,7 @@ export function SettingsProfileView({
   profile,
   onUpdateProfile,
   onRulesetUpdated,
+  cloudSync,
 }: SettingsProfileViewProps) {
   const [importStatus, setImportStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
@@ -123,6 +140,9 @@ export function SettingsProfileView({
 
   return (
     <div className="space-y-3 pb-4">
+      {/* Firebase Auth + Firestore Cloud Sync */}
+      {cloudSync && <CloudSyncCard {...cloudSync} />}
+
       {/* Prominent Top-Level Card Holding Selector */}
       <div
         data-testid="card-holding-selector"

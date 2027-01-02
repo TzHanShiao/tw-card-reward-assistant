@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "basic-strategy-ltpdm",
+    "production": "basic-strategy-ltpdm"
+  }
+}

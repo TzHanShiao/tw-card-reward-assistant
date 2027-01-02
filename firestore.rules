@@ -1,0 +1,177 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: userPreferences
+// Document ID: {ownerId} (must equal Firebase Auth UID: request.auth.uid)
+// Fields:
+//   - ownerId: string (required, immutable, 1..128 chars, must equal request.auth.uid and document ID)
+//   - enabledCardIds: list<string> (optional, max 30 items, each string 1..64 chars)
+//   - compareScope: string (required, enum: 'owned_only' | 'all_cards')
+//   - profileJson: string (required, 1..50000 chars) - validated JSON serialization of UserProfile
+//   - rulesetVersion: string (optional, 1..64 chars) - active ruleset version when saved
+//   - updatedAt: string (required, ISO 8601 format, max 40 chars) - last sync timestamp
+//
+// Notes:
+//   - This app uses a hybrid architecture: credit card rules live on GitHub Pages
+//     static OTA; Firestore stores only per-user personal preferences.
+//   - No collection listing is allowed to prevent enumerating other users' documents.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the document path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Ensure specified immutable fields are not modified on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length bounds on a required string value
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional string field (if present, must be string within length bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate ISO 8601 date string format (max 40 chars).
+    // NOTE: Regex validates format only, not logical calendar dates (e.g., Feb 31).
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() >= 19 &&
+        dateStr.size() <= 40 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})?$");
+    }
+
+    // Validate a single card ID entry in a list if the index exists
+    function isValidCardIdItem(items, idx) {
+      return items.size() <= idx || isValidString(items[idx], 1, 64);
+    }
+
+    // Validate enabledCardIds chunk helpers (keeps expression depth low)
+    function isValidCardIdChunk0(items) {
+      return isValidCardIdItem(items, 0) && isValidCardIdItem(items, 1) &&
+             isValidCardIdItem(items, 2) && isValidCardIdItem(items, 3) &&
+             isValidCardIdItem(items, 4) && isValidCardIdItem(items, 5) &&
+             isValidCardIdItem(items, 6) && isValidCardIdItem(items, 7) &&
+             isValidCardIdItem(items, 8) && isValidCardIdItem(items, 9);
+    }
+
+    function isValidCardIdChunk1(items) {
+      return isValidCardIdItem(items, 10) && isValidCardIdItem(items, 11) &&
+             isValidCardIdItem(items, 12) && isValidCardIdItem(items, 13) &&
+             isValidCardIdItem(items, 14) && isValidCardIdItem(items, 15) &&
+             isValidCardIdItem(items, 16) && isValidCardIdItem(items, 17) &&
+             isValidCardIdItem(items, 18) && isValidCardIdItem(items, 19);
+    }
+
+    function isValidCardIdChunk2(items) {
+      return isValidCardIdItem(items, 20) && isValidCardIdItem(items, 21) &&
+             isValidCardIdItem(items, 22) && isValidCardIdItem(items, 23) &&
+             isValidCardIdItem(items, 24) && isValidCardIdItem(items, 25) &&
+             isValidCardIdItem(items, 26) && isValidCardIdItem(items, 27) &&
+             isValidCardIdItem(items, 28) && isValidCardIdItem(items, 29);
+    }
+
+    // Validate optional enabledCardIds list (max 30 items, each string 1..64 chars)
+    function isValidOptionalCardIdList(data) {
+      return !('enabledCardIds' in data) || (
+        data.enabledCardIds is list &&
+        data.enabledCardIds.size() <= 30 &&
+        isValidCardIdChunk0(data.enabledCardIds) &&
+        isValidCardIdChunk1(data.enabledCardIds) &&
+        isValidCardIdChunk2(data.enabledCardIds)
+      );
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidUserPreference(data, ownerId) {
+      return hasOnlyAllowedFields([
+               'ownerId',
+               'enabledCardIds',
+               'compareScope',
+               'profileJson',
+               'rulesetVersion',
+               'updatedAt'
+             ]) &&
+             hasRequiredFields([
+               'ownerId',
+               'compareScope',
+               'profileJson',
+               'updatedAt'
+             ]) &&
+             isValidString(data.ownerId, 1, 128) &&
+             data.ownerId == ownerId &&
+             data.ownerId == request.auth.uid &&
+             isValidOptionalCardIdList(data) &&
+             (data.compareScope is string && data.compareScope in ['owned_only', 'all_cards']) &&
+             isValidString(data.profileJson, 1, 50000) &&
+             isValidOptionalString(data, 'rulesetVersion', 1, 64) &&
+             isValidDateString(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /userPreferences/{ownerId} {
+      // Owner-only single-document reads; deny listing to prevent enumeration
+      allow get: if isOwner(ownerId);
+      allow list: if false;
+
+      // Owner-only create with strict schema, ownership, type, and size validation
+      allow create: if isOwner(ownerId) &&
+                       isValidUserPreference(request.resource.data, ownerId);
+
+      // Owner-only update with full validation and immutable ownerId enforcement
+      allow update: if isOwner(ownerId) &&
+                       isValidUserPreference(request.resource.data, ownerId) &&
+                       areImmutableFieldsUnchanged(['ownerId']) &&
+                       request.resource.data.ownerId == resource.data.ownerId;
+
+      // Owner-only delete
+      allow delete: if isOwner(ownerId);
+    }
+
+    // ===============================================================
+    // Default Deny All Other Paths
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
